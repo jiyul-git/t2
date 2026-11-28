@@ -41,6 +41,8 @@ jobs:
           sh tools/gto_fulltree/ft_coord_setup.sh > /tmp/setup.log 2>&1 || { tail -20 /tmp/setup.log; exit 1; }
           sh tools/gto_fulltree/ft_board_setup.sh > /tmp/bsetup.log 2>&1 || { tail -20 /tmp/bsetup.log; exit 1; }
           git show origin/claude/lab_autopilot:tools/gto_fulltree/lab_autopilot/autopilot.py > /dev/null 2>&1 || true
+          # 시험(FT_STEP_TEST_OK=1): 새 저장(ok_n 바뀜)이 생기면 바로 끊어 다음 작업이 이어받는지 본다
+          if [ -n "${FT_STEP_TEST_OK:-}" ]; then W=/home/user/gto_ckpt/ft${ST}c/solve_s$((K+1)); s0=$(cat $W/ok_n 2>/dev/null); ( while [ "$(cat $W/ok_n 2>/dev/null)" = "$s0" ]; do sleep 20; done; echo "TEST_CUT at $(cat $W/ok_n)"; sleep 5; pkill -TERM -f "ft_step.sh $K"; pkill -TERM -f "ft_solve.sh"; pkill -TERM -f t2_pf_solve ) & fi
           timeout -s TERM ${FT_STEP_TIMEOUT:-320m} env FT_STACK=$ST FT_LAUNCH=0 bash tools/gto_fulltree/ft_step.sh $K 2>&1 | tail -5 | tee /tmp/step.out
           grep -q STEP_READY /tmp/step.out
           echo done=1 >> $GITHUB_OUTPUT
@@ -117,6 +119,8 @@ jobs:
           sh tools/gto_fulltree/ft_coord_setup.sh > /tmp/setup.log 2>&1 || { tail -20 /tmp/setup.log; exit 1; }
           sh tools/gto_fulltree/ft_board_setup.sh > /tmp/bsetup.log 2>&1 || { tail -20 /tmp/bsetup.log; exit 1; }
           git show origin/claude/lab_autopilot:tools/gto_fulltree/lab_autopilot/autopilot.py > /dev/null 2>&1 || true
+          # 시험(FT_STEP_TEST_OK=1): 새 저장(ok_n 바뀜)이 생기면 바로 끊어 다음 작업이 이어받는지 본다
+          if [ -n "${FT_STEP_TEST_OK:-}" ]; then W=/home/user/gto_ckpt/ft${ST}c/solve_s$((K+1)); s0=$(cat $W/ok_n 2>/dev/null); ( while [ "$(cat $W/ok_n 2>/dev/null)" = "$s0" ]; do sleep 20; done; echo "TEST_CUT at $(cat $W/ok_n)"; sleep 5; pkill -TERM -f "ft_step.sh $K"; pkill -TERM -f "ft_solve.sh"; pkill -TERM -f t2_pf_solve ) & fi
           timeout -s TERM ${FT_STEP_TIMEOUT:-320m} env FT_STACK=$ST FT_LAUNCH=0 bash tools/gto_fulltree/ft_step.sh $K 2>&1 | tail -5 | tee /tmp/step.out
           grep -q STEP_READY /tmp/step.out
           echo done=1 >> $GITHUB_OUTPUT
@@ -193,6 +197,8 @@ jobs:
           sh tools/gto_fulltree/ft_coord_setup.sh > /tmp/setup.log 2>&1 || { tail -20 /tmp/setup.log; exit 1; }
           sh tools/gto_fulltree/ft_board_setup.sh > /tmp/bsetup.log 2>&1 || { tail -20 /tmp/bsetup.log; exit 1; }
           git show origin/claude/lab_autopilot:tools/gto_fulltree/lab_autopilot/autopilot.py > /dev/null 2>&1 || true
+          # 시험(FT_STEP_TEST_OK=1): 새 저장(ok_n 바뀜)이 생기면 바로 끊어 다음 작업이 이어받는지 본다
+          if [ -n "${FT_STEP_TEST_OK:-}" ]; then W=/home/user/gto_ckpt/ft${ST}c/solve_s$((K+1)); s0=$(cat $W/ok_n 2>/dev/null); ( while [ "$(cat $W/ok_n 2>/dev/null)" = "$s0" ]; do sleep 20; done; echo "TEST_CUT at $(cat $W/ok_n)"; sleep 5; pkill -TERM -f "ft_step.sh $K"; pkill -TERM -f "ft_solve.sh"; pkill -TERM -f t2_pf_solve ) & fi
           timeout -s TERM ${FT_STEP_TIMEOUT:-320m} env FT_STACK=$ST FT_LAUNCH=0 bash tools/gto_fulltree/ft_step.sh $K 2>&1 | tail -5 | tee /tmp/step.out
           grep -q STEP_READY /tmp/step.out
           echo done=1 >> $GITHUB_OUTPUT
@@ -269,6 +275,8 @@ jobs:
           sh tools/gto_fulltree/ft_coord_setup.sh > /tmp/setup.log 2>&1 || { tail -20 /tmp/setup.log; exit 1; }
           sh tools/gto_fulltree/ft_board_setup.sh > /tmp/bsetup.log 2>&1 || { tail -20 /tmp/bsetup.log; exit 1; }
           git show origin/claude/lab_autopilot:tools/gto_fulltree/lab_autopilot/autopilot.py > /dev/null 2>&1 || true
+          # 시험(FT_STEP_TEST_OK=1): 새 저장(ok_n 바뀜)이 생기면 바로 끊어 다음 작업이 이어받는지 본다
+          if [ -n "${FT_STEP_TEST_OK:-}" ]; then W=/home/user/gto_ckpt/ft${ST}c/solve_s$((K+1)); s0=$(cat $W/ok_n 2>/dev/null); ( while [ "$(cat $W/ok_n 2>/dev/null)" = "$s0" ]; do sleep 20; done; echo "TEST_CUT at $(cat $W/ok_n)"; sleep 5; pkill -TERM -f "ft_step.sh $K"; pkill -TERM -f "ft_solve.sh"; pkill -TERM -f t2_pf_solve ) & fi
           timeout -s TERM ${FT_STEP_TIMEOUT:-320m} env FT_STACK=$ST FT_LAUNCH=0 bash tools/gto_fulltree/ft_step.sh $K 2>&1 | tail -5 | tee /tmp/step.out
           grep -q STEP_READY /tmp/step.out
           echo done=1 >> $GITHUB_OUTPUT
