@@ -1,12 +1,13 @@
 # 한 단계 전체를 GitHub Actions 한 번 실행으로(AI 토큰 0): ft_step.sh(collect k → 표 → 트리 풀이 k+1 → prepare) 후 같은 실행 안에서 보드 묶음을 전부 계산.
 # 사용: 브랜치 claude/gha_step_<이름> 에 gha_step.txt("<STACK> <k> <조정 브랜치> [환경=값 ...]")와 이 파일을 두고 푸시. 결과는 조정 브랜치·보드 브랜치로 푸시된다.
-# 보드 작업이 6시간 안에 못 끝나면 그 작업만 "Re-run failed jobs"(이어서 함). 트리 풀이가 6시간을 넘기면 실패 — 그 스택은 조정 세션이 로컬에서 ft_step.sh 로.
+# 보드 작업이 6시간 안에 못 끝나면 그 작업만 "Re-run failed jobs"(이어서 함). 트리 풀이가 6시간을 넘기면 중간 상태(solve-ft<ST>-s<K1> 아티팩트)를 남기고 끝남 → 다시 띄우면(감시 봇) 이어서 품.
 name: ft-step
 on:
   push:
     branches: ['claude/gha_step_*']
 permissions:
   contents: write
+  actions: read
 jobs:
   step:
     runs-on: ubuntu-latest
@@ -17,6 +18,16 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.11' }
+      - name: restore partial tree solve (6시간 제한으로 끊긴 이전 실행)
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          read ST K BR EXTRA < gha_step.txt; K1=$((K+1)); W=/home/user/gto_ckpt/ft${ST}c/solve_s$K1
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=solve-ft$ST-s$K1&per_page=20" --jq '[.artifacts[]|select(.expired|not)]|sort_by(.created_at)|reverse|.[0].id // empty')
+          if [ -n "$id" ]; then
+            sudo mkdir -p /home/user && sudo chown "$USER" /home/user; mkdir -p $W
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > /tmp/p.zip && unzip -oq /tmp/p.zip -d $W && rm /tmp/p.zip
+            cp $W/ck_ok.gtop $W/ck.gtop; cat $W/ok_n > $W/next_n; echo "RESTORED solve_s$K1 at $(cat $W/ok_n)"
+          else echo "no partial solve"; fi
       - name: step
         run: |
           read ST K BR EXTRA < gha_step.txt
@@ -28,9 +39,28 @@ jobs:
           sh tools/gto_fulltree/ft_coord_setup.sh > /tmp/setup.log 2>&1 || { tail -20 /tmp/setup.log; exit 1; }
           sh tools/gto_fulltree/ft_board_setup.sh > /tmp/bsetup.log 2>&1 || { tail -20 /tmp/bsetup.log; exit 1; }
           git show origin/claude/lab_autopilot:tools/gto_fulltree/lab_autopilot/autopilot.py > /dev/null 2>&1 || true
-          FT_STACK=$ST FT_LAUNCH=0 bash tools/gto_fulltree/ft_step.sh $K 2>&1 | tail -5 | tee /tmp/step.out
+          timeout -s TERM 320m env FT_STACK=$ST FT_LAUNCH=0 bash tools/gto_fulltree/ft_step.sh $K 2>&1 | tail -5 | tee /tmp/step.out
           grep -q STEP_READY /tmp/step.out
           echo "ST=$ST" >> $GITHUB_ENV; echo "K1=$((K+1))" >> $GITHUB_ENV
+      - name: save partial tree solve
+        if: always()
+        run: |
+          read ST K BR EXTRA < gha_step.txt; K1=$((K+1)); W=/home/user/gto_ckpt/ft${ST}c/solve_s$K1; O=/tmp/partial
+          echo "PST=$ST" >> $GITHUB_ENV; echo "PK1=$K1" >> $GITHUB_ENV; rm -rf $O; mkdir -p $O
+          if [ -s $W/ok_n ] && [ -s $W/ck_ok.gtop ] && [ ! -s $W/dump.jsonl ]; then
+            n=$(cat $W/ok_n); cp $W/ck_ok.gtop $W/ok_n $O/; [ -s $W/final_n ] && cp $W/final_n $O/
+            for f in $W/solve_*.json $W/exact_*.json; do [ -f "$f" ] || continue; m=$(basename $f .json); m=${m#*_}; [ "$m" -le "$n" ] && cp $f $O/; done
+            echo "SAVE_PARTIAL $n"; ls $O | head
+          fi
+      - name: upload partial tree solve
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: solve-ft${{ env.PST }}-s${{ env.PK1 }}
+          path: /tmp/partial
+          retention-days: 7
+          compression-level: 1
+          if-no-files-found: ignore
       - name: save tree checkpoint (다음 단계 이어 풀기 시험용, 30일)
         uses: actions/upload-artifact@v4
         with:
