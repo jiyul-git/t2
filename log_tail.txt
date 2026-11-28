@@ -98,3 +98,10 @@ JobFail: 원격 명령으로 취소
 11-28 20:25:22 lab autopilot 시작 (live) 코어 6, 보드 2×워커 3, nice 19, 코드 0abdd43f33
 11-28 20:30:41 봇을 다시 시작합니다(새 코드 46bf54941c)
 11-28 20:30:44 lab autopilot 시작 (live) 코어 6, 보드 2×워커 3, nice 19, 코드 46bf54941c
+11-28 20:30:46 감시 60 읽기 실패: 'Hub' object has no attribute 'heads'
+11-28 20:30:46 감시 100 읽기 실패: 'Hub' object has no attribute 'heads'
+11-28 20:35:35 특별 작업 시작: {'id': '3way_9c8d2c', 'kind': '3way_full', 'board': '9c8d2c', 'iters': 300}
+11-28 22:34:29 감시: 100bb step:1 → GitHub Actions 시작 claude/gha_step_100_s2_11281334
+11-29 00:07:25 감시: 60bb boards:6 → GitHub Actions 시작 claude/gha_ft_60_s6_11281507
+11-29 00:38:36 감시: 60bb boards:6 → GitHub Actions 시작 claude/gha_ft_60_s6_11281538
+11-29 01:09:46 감시: 60bb boards:6 → GitHub Actions 시작 claude/gha_ft_60_s6_11281609

@@ -1,10 +1,10 @@
 {
  "schema": "lab_status_v1",
- "status": "ok",
- "time": "2026-11-28T11:30:44Z",
+ "status": "error",
+ "time": "2026-11-28T16:40:47Z",
  "host": "DESKTOP-FUUG7O5",
  "owner": "t2-lab",
- "uptime_h": 0.0,
+ "uptime_h": 5.2,
  "mode": "live",
  "code_release": "46bf54941c",
  "code_sha": "46bf54941",
@@ -14,7 +14,7 @@
  },
  "cpu": {
   "budget": 6,
-  "in_use": 0,
+  "in_use": 6,
   "load": [
    0.5185546875,
    0.57763671875,
@@ -22,14 +22,730 @@
   ]
  },
  "mem_avail_gb": null,
- "disk_free_gb": 86.1,
+ "disk_free_gb": 83.9,
  "paused": {
   "all": false,
   "stacks": []
  },
- "jobs": [],
- "stacks": {},
- "alerts": [],
+ "jobs": [
+  {
+   "stack": "special",
+   "step": 0,
+   "unit": "3way_9c8d2c",
+   "started": "2026-11-28T11:35:35Z",
+   "progress": "9c8d2c 반복 최대 300",
+   "cpu_idle_min": 0,
+   "file_idle_min": 9
+  }
+ ],
+ "stacks": {
+  "30": {
+   "phase": "boards",
+   "why": "보드 번호 4/20 끝",
+   "step": 2,
+   "coord_tip_age_h": 308.6,
+   "stall_streak": 0,
+   "boards": {
+    "1": {
+     "done": true,
+     "bundles": {
+      "s2_t00_A": "done",
+      "s2_t10_A": "done",
+      "s2_t20_A": "done"
+     },
+     "tip_age_h": 35.8,
+     "claim": null
+    },
+    "2": {
+     "done": true,
+     "bundles": {
+      "s2_t00_B": "done",
+      "s2_t10_B": "done",
+      "s2_t20_B": "done"
+     },
+     "tip_age_h": 35.8,
+     "claim": null
+    },
+    "3": {
+     "done": true,
+     "bundles": {
+      "s2_t01_A": "done",
+      "s2_t11_A": "done",
+      "s2_t21_A": "done"
+     },
+     "tip_age_h": 22.2,
+     "claim": null
+    },
+    "4": {
+     "done": true,
+     "bundles": {
+      "s2_t01_B": "done",
+      "s2_t11_B": "done",
+      "s2_t21_B": "done"
+     },
+     "tip_age_h": 22.2,
+     "claim": null
+    },
+    "5": {
+     "done": false,
+     "bundles": {
+      "s2_t02_A": "none",
+      "s2_t12_A": "none",
+      "s2_t22_A": "none"
+     },
+     "tip_age_h": 472.4,
+     "claim": null
+    },
+    "6": {
+     "done": false,
+     "bundles": {
+      "s2_t02_B": "none",
+      "s2_t12_B": "none",
+      "s2_t22_B": "none"
+     },
+     "tip_age_h": 392.0,
+     "claim": null
+    },
+    "7": {
+     "done": false,
+     "bundles": {
+      "s2_t03_A": "none",
+      "s2_t13_A": "none",
+      "s2_t23_A": "none"
+     },
+     "tip_age_h": 391.0,
+     "claim": null
+    },
+    "8": {
+     "done": false,
+     "bundles": {
+      "s2_t03_B": "none",
+      "s2_t13_B": "none",
+      "s2_t23_B": "none"
+     },
+     "tip_age_h": 386.2,
+     "claim": null
+    },
+    "9": {
+     "done": false,
+     "bundles": {
+      "s2_t04_A": "none",
+      "s2_t14_A": "none"
+     },
+     "tip_age_h": 384.5,
+     "claim": null
+    },
+    "10": {
+     "done": false,
+     "bundles": {
+      "s2_t04_B": "none",
+      "s2_t14_B": "none"
+     },
+     "tip_age_h": 380.5,
+     "claim": null
+    },
+    "11": {
+     "done": false,
+     "bundles": {
+      "s2_t05_A": "none",
+      "s2_t15_A": "none"
+     },
+     "tip_age_h": 373.0,
+     "claim": null
+    },
+    "12": {
+     "done": false,
+     "bundles": {
+      "s2_t05_B": "none",
+      "s2_t15_B": "none"
+     },
+     "tip_age_h": 369.9,
+     "claim": null
+    },
+    "13": {
+     "done": false,
+     "bundles": {
+      "s2_t06_A": "none",
+      "s2_t16_A": "none"
+     },
+     "tip_age_h": 364.1,
+     "claim": null
+    },
+    "14": {
+     "done": false,
+     "bundles": {
+      "s2_t06_B": "none",
+      "s2_t16_B": "none"
+     },
+     "tip_age_h": 361.1,
+     "claim": null
+    },
+    "15": {
+     "done": false,
+     "bundles": {
+      "s2_t07_A": "none",
+      "s2_t17_A": "none"
+     },
+     "tip_age_h": 356.0,
+     "claim": null
+    },
+    "16": {
+     "done": false,
+     "bundles": {
+      "s2_t07_B": "none",
+      "s2_t17_B": "none"
+     },
+     "tip_age_h": 321.7,
+     "claim": null
+    },
+    "17": {
+     "done": false,
+     "bundles": {
+      "s2_t08_A": "none",
+      "s2_t18_A": "none"
+     },
+     "tip_age_h": 315.9,
+     "claim": null
+    },
+    "18": {
+     "done": false,
+     "bundles": {
+      "s2_t08_B": "none",
+      "s2_t18_B": "none"
+     },
+     "tip_age_h": 312.7,
+     "claim": null
+    },
+    "19": {
+     "done": false,
+     "bundles": {
+      "s2_t09_A": "none",
+      "s2_t19_A": "none"
+     },
+     "tip_age_h": 308.8,
+     "claim": null
+    },
+    "20": {
+     "done": false,
+     "bundles": {
+      "s2_t09_B": "none",
+      "s2_t19_B": "none"
+     },
+     "tip_age_h": 471.7,
+     "claim": null
+    }
+   }
+  },
+  "40": {
+   "phase": "boards",
+   "why": "보드 번호 0/20 끝",
+   "step": 6,
+   "coord_tip_age_h": 35.3,
+   "stall_streak": 0,
+   "boards": {
+    "1": {
+     "done": false,
+     "bundles": {
+      "s6_t00_A": "partial",
+      "s6_t10_A": "partial",
+      "s6_t20_A": "partial",
+      "s6_t30_A": "partial"
+     },
+     "tip_age_h": 35.3,
+     "claim": null
+    },
+    "2": {
+     "done": false,
+     "bundles": {
+      "s6_t00_B": "partial",
+      "s6_t10_B": "partial",
+      "s6_t20_B": "partial",
+      "s6_t30_B": "none"
+     },
+     "tip_age_h": 35.3,
+     "claim": null
+    },
+    "3": {
+     "done": false,
+     "bundles": {
+      "s6_t01_A": "partial",
+      "s6_t11_A": "partial",
+      "s6_t21_A": "partial",
+      "s6_t31_A": "none"
+     },
+     "tip_age_h": 35.3,
+     "claim": null
+    },
+    "4": {
+     "done": false,
+     "bundles": {
+      "s6_t01_B": "partial",
+      "s6_t11_B": "partial",
+      "s6_t21_B": "partial",
+      "s6_t31_B": "partial"
+     },
+     "tip_age_h": 35.3,
+     "claim": null
+    },
+    "5": {
+     "done": false,
+     "bundles": {
+      "s6_t02_A": "partial",
+      "s6_t12_A": "partial",
+      "s6_t22_A": "partial",
+      "s6_t32_A": "partial"
+     },
+     "tip_age_h": 24.9,
+     "claim": null
+    },
+    "6": {
+     "done": false,
+     "bundles": {
+      "s6_t02_B": "partial",
+      "s6_t12_B": "partial",
+      "s6_t22_B": "partial",
+      "s6_t32_B": "partial"
+     },
+     "tip_age_h": 35.3,
+     "claim": null
+    },
+    "7": {
+     "done": false,
+     "bundles": {
+      "s6_t03_A": "partial",
+      "s6_t13_A": "partial",
+      "s6_t23_A": "none",
+      "s6_t33_A": "partial"
+     },
+     "tip_age_h": 34.9,
+     "claim": null
+    },
+    "8": {
+     "done": false,
+     "bundles": {
+      "s6_t03_B": "partial",
+      "s6_t13_B": "none",
+      "s6_t23_B": "partial",
+      "s6_t33_B": "none"
+     },
+     "tip_age_h": 35.3,
+     "claim": null
+    },
+    "9": {
+     "done": false,
+     "bundles": {
+      "s6_t04_A": "partial",
+      "s6_t14_A": "none",
+      "s6_t24_A": "partial",
+      "s6_t34_A": "none"
+     },
+     "tip_age_h": 35.3,
+     "claim": null
+    },
+    "10": {
+     "done": false,
+     "bundles": {
+      "s6_t04_B": "partial",
+      "s6_t14_B": "none",
+      "s6_t24_B": "none",
+      "s6_t34_B": "none"
+     },
+     "tip_age_h": 45.5,
+     "claim": null
+    },
+    "11": {
+     "done": false,
+     "bundles": {
+      "s6_t05_A": "partial",
+      "s6_t15_A": "none",
+      "s6_t25_A": "none"
+     },
+     "tip_age_h": 44.1,
+     "claim": null
+    },
+    "12": {
+     "done": false,
+     "bundles": {
+      "s6_t05_B": "partial",
+      "s6_t15_B": "none",
+      "s6_t25_B": "none"
+     },
+     "tip_age_h": 44.1,
+     "claim": null
+    },
+    "13": {
+     "done": false,
+     "bundles": {
+      "s6_t06_A": "partial",
+      "s6_t16_A": "none",
+      "s6_t26_A": "none"
+     },
+     "tip_age_h": 39.6,
+     "claim": null
+    },
+    "14": {
+     "done": false,
+     "bundles": {
+      "s6_t06_B": "partial",
+      "s6_t16_B": "none",
+      "s6_t26_B": "none"
+     },
+     "tip_age_h": 25.3,
+     "claim": null
+    },
+    "15": {
+     "done": false,
+     "bundles": {
+      "s6_t07_A": "partial",
+      "s6_t17_A": "none",
+      "s6_t27_A": "none"
+     },
+     "tip_age_h": 43.6,
+     "claim": null
+    },
+    "16": {
+     "done": false,
+     "bundles": {
+      "s6_t07_B": "partial",
+      "s6_t17_B": "none",
+      "s6_t27_B": "none"
+     },
+     "tip_age_h": 43.3,
+     "claim": null
+    },
+    "17": {
+     "done": false,
+     "bundles": {
+      "s6_t08_A": "partial",
+      "s6_t18_A": "none",
+      "s6_t28_A": "none"
+     },
+     "tip_age_h": 46.4,
+     "claim": null
+    },
+    "18": {
+     "done": false,
+     "bundles": {
+      "s6_t08_B": "partial",
+      "s6_t18_B": "none",
+      "s6_t28_B": "none"
+     },
+     "tip_age_h": 43.6,
+     "claim": null
+    },
+    "19": {
+     "done": false,
+     "bundles": {
+      "s6_t09_A": "partial",
+      "s6_t19_A": "none",
+      "s6_t29_A": "none"
+     },
+     "tip_age_h": 43.8,
+     "claim": null
+    },
+    "20": {
+     "done": false,
+     "bundles": {
+      "s6_t09_B": "partial",
+      "s6_t19_B": "none",
+      "s6_t29_B": "none"
+     },
+     "tip_age_h": 44.1,
+     "claim": null
+    }
+   }
+  },
+  "60": {
+   "phase": "collect",
+   "why": "묶음 전부 끝 → collect",
+   "step": 4,
+   "coord_tip_age_h": 313.1,
+   "stall_streak": 0,
+   "boards": {
+    "1": {
+     "done": true,
+     "bundles": {
+      "s4_t03_A": "done",
+      "s4_t19_A": "done",
+      "s4_t29_A": "done",
+      "s4_t39_A": "done"
+     },
+     "tip_age_h": 320.2,
+     "claim": null
+    },
+    "2": {
+     "done": true,
+     "bundles": {
+      "s4_t03_B": "done",
+      "s4_t19_B": "done",
+      "s4_t29_B": "done",
+      "s4_t39_B": "done"
+     },
+     "tip_age_h": 307.4,
+     "claim": null
+    },
+    "3": {
+     "done": true,
+     "bundles": {
+      "s4_t04_A": "done",
+      "s4_t18_A": "done",
+      "s4_t28_A": "done",
+      "s4_t38_A": "done"
+     },
+     "tip_age_h": 323.7,
+     "claim": null
+    },
+    "4": {
+     "done": true,
+     "bundles": {
+      "s4_t04_B": "done",
+      "s4_t18_B": "done",
+      "s4_t28_B": "done",
+      "s4_t38_B": "done"
+     },
+     "tip_age_h": 321.4,
+     "claim": null
+    },
+    "5": {
+     "done": true,
+     "bundles": {
+      "s4_t00_A": "done",
+      "s4_t17_A": "done",
+      "s4_t27_A": "done",
+      "s4_t37_A": "done"
+     },
+     "tip_age_h": 319.0,
+     "claim": null
+    },
+    "6": {
+     "done": true,
+     "bundles": {
+      "s4_t00_B": "done",
+      "s4_t17_B": "done",
+      "s4_t27_B": "done",
+      "s4_t37_B": "done"
+     },
+     "tip_age_h": 324.3,
+     "claim": null
+    },
+    "7": {
+     "done": true,
+     "bundles": {
+      "s4_t01_A": "done",
+      "s4_t10_A": "done",
+      "s4_t20_A": "done",
+      "s4_t30_A": "done"
+     },
+     "tip_age_h": 317.7,
+     "claim": null
+    },
+    "8": {
+     "done": true,
+     "bundles": {
+      "s4_t01_B": "done",
+      "s4_t10_B": "done",
+      "s4_t20_B": "done",
+      "s4_t30_B": "done"
+     },
+     "tip_age_h": 310.1,
+     "claim": null
+    },
+    "9": {
+     "done": true,
+     "bundles": {
+      "s4_t02_A": "done",
+      "s4_t11_A": "done",
+      "s4_t21_A": "done",
+      "s4_t31_A": "done"
+     },
+     "tip_age_h": 318.7,
+     "claim": null
+    },
+    "10": {
+     "done": true,
+     "bundles": {
+      "s4_t02_B": "done",
+      "s4_t11_B": "done",
+      "s4_t21_B": "done",
+      "s4_t31_B": "done"
+     },
+     "tip_age_h": 317.8,
+     "claim": null
+    },
+    "11": {
+     "done": true,
+     "bundles": {
+      "s4_t05_A": "done",
+      "s4_t12_A": "done"
+     },
+     "tip_age_h": 323.7,
+     "claim": null
+    },
+    "12": {
+     "done": true,
+     "bundles": {
+      "s4_t05_B": "done",
+      "s4_t12_B": "done",
+      "s4_t22_B": "done",
+      "s4_t32_B": "done"
+     },
+     "tip_age_h": 320.4,
+     "claim": null
+    },
+    "13": {
+     "done": true,
+     "bundles": {
+      "s4_t06_A": "done",
+      "s4_t13_A": "done",
+      "s4_t23_A": "done",
+      "s4_t33_A": "done"
+     },
+     "tip_age_h": 307.0,
+     "claim": null
+    },
+    "14": {
+     "done": true,
+     "bundles": {
+      "s4_t06_B": "done",
+      "s4_t13_B": "done",
+      "s4_t23_B": "done",
+      "s4_t33_B": "done"
+     },
+     "tip_age_h": 318.5,
+     "claim": null
+    },
+    "15": {
+     "done": true,
+     "bundles": {
+      "s4_t07_A": "done",
+      "s4_t14_A": "done",
+      "s4_t24_A": "done",
+      "s4_t34_A": "done"
+     },
+     "tip_age_h": 317.7,
+     "claim": null
+    },
+    "16": {
+     "done": true,
+     "bundles": {
+      "s4_t07_B": "done",
+      "s4_t14_B": "done"
+     },
+     "tip_age_h": 324.1,
+     "claim": null
+    },
+    "17": {
+     "done": true,
+     "bundles": {
+      "s4_t08_A": "done",
+      "s4_t15_A": "done"
+     },
+     "tip_age_h": 323.2,
+     "claim": null
+    },
+    "18": {
+     "done": true,
+     "bundles": {
+      "s4_t08_B": "done",
+      "s4_t15_B": "done"
+     },
+     "tip_age_h": 324.3,
+     "claim": null
+    },
+    "19": {
+     "done": true,
+     "bundles": {
+      "s4_t09_A": "done",
+      "s4_t16_A": "done"
+     },
+     "tip_age_h": 328.2,
+     "claim": null
+    },
+    "20": {
+     "done": true,
+     "bundles": {
+      "s4_t09_B": "done",
+      "s4_t16_B": "done"
+     },
+     "tip_age_h": 320.2,
+     "claim": null
+    },
+    "21": {
+     "done": true,
+     "bundles": {
+      "s4_t22_A": "done",
+      "s4_t32_A": "done"
+     },
+     "tip_age_h": 326.1,
+     "claim": null
+    },
+    "22": {
+     "done": true,
+     "bundles": {
+      "s4_t24_B": "done",
+      "s4_t34_B": "done"
+     },
+     "tip_age_h": 325.6,
+     "claim": null
+    },
+    "23": {
+     "done": true,
+     "bundles": {
+      "s4_t25_A": "done",
+      "s4_t35_A": "done"
+     },
+     "tip_age_h": 324.3,
+     "claim": null
+    },
+    "24": {
+     "done": true,
+     "bundles": {
+      "s4_t25_B": "done",
+      "s4_t35_B": "done"
+     },
+     "tip_age_h": 320.9,
+     "claim": null
+    },
+    "25": {
+     "done": true,
+     "bundles": {
+      "s4_t26_A": "done",
+      "s4_t36_A": "done"
+     },
+     "tip_age_h": 318.3,
+     "claim": null
+    },
+    "26": {
+     "done": true,
+     "bundles": {
+      "s4_t26_B": "done",
+      "s4_t36_B": "done"
+     },
+     "tip_age_h": 35.3,
+     "claim": null
+    }
+   }
+  },
+  "100": {
+   "phase": "solve",
+   "why": "단계 2 표는 있음, 트리 풀이 없음",
+   "step": 2,
+   "coord_tip_age_h": 8.8,
+   "stall_streak": 0
+  }
+ },
+ "alerts": [
+  {
+   "code": "supervise_limit",
+   "severity": "error",
+   "key": "60|boards:6",
+   "msg": "60bb boards:6 을 24시간에 3번 다시 띄웠는데도 안 끝남 — 원인 확인 필요(GitHub Actions 로그)",
+   "since": "2026-11-28T16:40:45Z",
+   "last": "2026-11-28T16:40:45Z",
+   "count": 1,
+   "ctx": {}
+  }
+ ],
  "recent_errors": [],
  "control": {
   "applied": {
@@ -117,7 +833,38 @@
    }
   }
  },
- "supervise": {},
+ "supervise": {
+  "60": {
+   "launches": [
+    [
+     "boards:6",
+     1795878445.9196298
+    ],
+    [
+     "boards:6",
+     1795880316.2357888
+    ],
+    [
+     "boards:6",
+     1795882186.027737
+    ]
+   ],
+   "last": "2026-11-28T16:09:46Z claude/gha_ft_60_s6_11281609",
+   "phase": "boards 보드 번호 59/60 끝",
+   "action": "boards"
+  },
+  "100": {
+   "launches": [
+    [
+     "step:1",
+     1795872869.4435828
+    ]
+   ],
+   "last": "2026-11-28T13:34:29Z claude/gha_step_100_s2_11281334",
+   "phase": "solve 단계 2 표는 있음, 트리 풀이 없음",
+   "action": "busy"
+  }
+ },
  "special": {
   "queue": [
    "3way_9c8d2c",
