@@ -23,7 +23,7 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           read ST K BR EXTRA < gha_step.txt; K1=$((K+1)); W=/home/user/gto_ckpt/ft${ST}c/solve_s$K1
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq "[.artifacts[]|select((.expired|not) and (.name|startswith(\"solve-ft$ST-s$K1-\")))]|sort_by(.created_at)|reverse|.[0].id // empty")
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq "[.artifacts[]|select((.expired|not) and (.name|test(\"^solve-ft$ST-s$K1(-|$)\")))]|sort_by(.created_at)|reverse|.[0].id // empty")
           if [ -n "$id" ]; then
             sudo mkdir -p /home/user && sudo chown "$USER" /home/user; mkdir -p $W
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > /tmp/p.zip && unzip -oq /tmp/p.zip -d $W && rm /tmp/p.zip
@@ -99,7 +99,7 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           read ST K BR EXTRA < gha_step.txt; K1=$((K+1)); W=/home/user/gto_ckpt/ft${ST}c/solve_s$K1
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq "[.artifacts[]|select((.expired|not) and (.name|startswith(\"solve-ft$ST-s$K1-\")))]|sort_by(.created_at)|reverse|.[0].id // empty")
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq "[.artifacts[]|select((.expired|not) and (.name|test(\"^solve-ft$ST-s$K1(-|$)\")))]|sort_by(.created_at)|reverse|.[0].id // empty")
           if [ -n "$id" ]; then
             sudo mkdir -p /home/user && sudo chown "$USER" /home/user; mkdir -p $W
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > /tmp/p.zip && unzip -oq /tmp/p.zip -d $W && rm /tmp/p.zip
@@ -175,7 +175,7 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           read ST K BR EXTRA < gha_step.txt; K1=$((K+1)); W=/home/user/gto_ckpt/ft${ST}c/solve_s$K1
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq "[.artifacts[]|select((.expired|not) and (.name|startswith(\"solve-ft$ST-s$K1-\")))]|sort_by(.created_at)|reverse|.[0].id // empty")
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq "[.artifacts[]|select((.expired|not) and (.name|test(\"^solve-ft$ST-s$K1(-|$)\")))]|sort_by(.created_at)|reverse|.[0].id // empty")
           if [ -n "$id" ]; then
             sudo mkdir -p /home/user && sudo chown "$USER" /home/user; mkdir -p $W
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > /tmp/p.zip && unzip -oq /tmp/p.zip -d $W && rm /tmp/p.zip
@@ -251,7 +251,7 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           read ST K BR EXTRA < gha_step.txt; K1=$((K+1)); W=/home/user/gto_ckpt/ft${ST}c/solve_s$K1
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq "[.artifacts[]|select((.expired|not) and (.name|startswith(\"solve-ft$ST-s$K1-\")))]|sort_by(.created_at)|reverse|.[0].id // empty")
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq "[.artifacts[]|select((.expired|not) and (.name|test(\"^solve-ft$ST-s$K1(-|$)\")))]|sort_by(.created_at)|reverse|.[0].id // empty")
           if [ -n "$id" ]; then
             sudo mkdir -p /home/user && sudo chown "$USER" /home/user; mkdir -p $W
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > /tmp/p.zip && unzip -oq /tmp/p.zip -d $W && rm /tmp/p.zip
