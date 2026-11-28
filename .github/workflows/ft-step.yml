@@ -41,7 +41,7 @@ jobs:
           sh tools/gto_fulltree/ft_coord_setup.sh > /tmp/setup.log 2>&1 || { tail -20 /tmp/setup.log; exit 1; }
           sh tools/gto_fulltree/ft_board_setup.sh > /tmp/bsetup.log 2>&1 || { tail -20 /tmp/bsetup.log; exit 1; }
           git show origin/claude/lab_autopilot:tools/gto_fulltree/lab_autopilot/autopilot.py > /dev/null 2>&1 || true
-          timeout -s TERM 320m env FT_STACK=$ST FT_LAUNCH=0 bash tools/gto_fulltree/ft_step.sh $K 2>&1 | tail -5 | tee /tmp/step.out
+          timeout -s TERM ${FT_STEP_TIMEOUT:-320m} env FT_STACK=$ST FT_LAUNCH=0 bash tools/gto_fulltree/ft_step.sh $K 2>&1 | tail -5 | tee /tmp/step.out
           grep -q STEP_READY /tmp/step.out
           echo done=1 >> $GITHUB_OUTPUT
           echo "ST=$ST" >> $GITHUB_ENV; echo "K1=$((K+1))" >> $GITHUB_ENV
@@ -117,7 +117,7 @@ jobs:
           sh tools/gto_fulltree/ft_coord_setup.sh > /tmp/setup.log 2>&1 || { tail -20 /tmp/setup.log; exit 1; }
           sh tools/gto_fulltree/ft_board_setup.sh > /tmp/bsetup.log 2>&1 || { tail -20 /tmp/bsetup.log; exit 1; }
           git show origin/claude/lab_autopilot:tools/gto_fulltree/lab_autopilot/autopilot.py > /dev/null 2>&1 || true
-          timeout -s TERM 320m env FT_STACK=$ST FT_LAUNCH=0 bash tools/gto_fulltree/ft_step.sh $K 2>&1 | tail -5 | tee /tmp/step.out
+          timeout -s TERM ${FT_STEP_TIMEOUT:-320m} env FT_STACK=$ST FT_LAUNCH=0 bash tools/gto_fulltree/ft_step.sh $K 2>&1 | tail -5 | tee /tmp/step.out
           grep -q STEP_READY /tmp/step.out
           echo done=1 >> $GITHUB_OUTPUT
           echo "ST=$ST" >> $GITHUB_ENV; echo "K1=$((K+1))" >> $GITHUB_ENV
@@ -193,7 +193,7 @@ jobs:
           sh tools/gto_fulltree/ft_coord_setup.sh > /tmp/setup.log 2>&1 || { tail -20 /tmp/setup.log; exit 1; }
           sh tools/gto_fulltree/ft_board_setup.sh > /tmp/bsetup.log 2>&1 || { tail -20 /tmp/bsetup.log; exit 1; }
           git show origin/claude/lab_autopilot:tools/gto_fulltree/lab_autopilot/autopilot.py > /dev/null 2>&1 || true
-          timeout -s TERM 320m env FT_STACK=$ST FT_LAUNCH=0 bash tools/gto_fulltree/ft_step.sh $K 2>&1 | tail -5 | tee /tmp/step.out
+          timeout -s TERM ${FT_STEP_TIMEOUT:-320m} env FT_STACK=$ST FT_LAUNCH=0 bash tools/gto_fulltree/ft_step.sh $K 2>&1 | tail -5 | tee /tmp/step.out
           grep -q STEP_READY /tmp/step.out
           echo done=1 >> $GITHUB_OUTPUT
           echo "ST=$ST" >> $GITHUB_ENV; echo "K1=$((K+1))" >> $GITHUB_ENV
@@ -269,7 +269,7 @@ jobs:
           sh tools/gto_fulltree/ft_coord_setup.sh > /tmp/setup.log 2>&1 || { tail -20 /tmp/setup.log; exit 1; }
           sh tools/gto_fulltree/ft_board_setup.sh > /tmp/bsetup.log 2>&1 || { tail -20 /tmp/bsetup.log; exit 1; }
           git show origin/claude/lab_autopilot:tools/gto_fulltree/lab_autopilot/autopilot.py > /dev/null 2>&1 || true
-          timeout -s TERM 320m env FT_STACK=$ST FT_LAUNCH=0 bash tools/gto_fulltree/ft_step.sh $K 2>&1 | tail -5 | tee /tmp/step.out
+          timeout -s TERM ${FT_STEP_TIMEOUT:-320m} env FT_STACK=$ST FT_LAUNCH=0 bash tools/gto_fulltree/ft_step.sh $K 2>&1 | tail -5 | tee /tmp/step.out
           grep -q STEP_READY /tmp/step.out
           echo done=1 >> $GITHUB_OUTPUT
           echo "ST=$ST" >> $GITHUB_ENV; echo "K1=$((K+1))" >> $GITHUB_ENV
