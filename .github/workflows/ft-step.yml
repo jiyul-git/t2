@@ -88,7 +88,7 @@ jobs:
         run: tail -30 /home/user/gto_ckpt/ft*c/solve*.log 2>/dev/null || true; tail -5 /home/user/gto_ckpt/ft*c/prep*.log 2>/dev/null || true
   step2:
     needs: [step1]
-    if: ${{ always() && needs.step1.outputs.done != '1' }}
+    if: ${{ !cancelled() && needs.step1.outputs.done != '1' }}
     runs-on: ubuntu-latest
     timeout-minutes: 355
     outputs:
@@ -167,7 +167,7 @@ jobs:
         run: tail -30 /home/user/gto_ckpt/ft*c/solve*.log 2>/dev/null || true; tail -5 /home/user/gto_ckpt/ft*c/prep*.log 2>/dev/null || true
   step3:
     needs: [step1, step2]
-    if: ${{ always() && needs.step1.outputs.done != '1' && needs.step2.outputs.done != '1' }}
+    if: ${{ !cancelled() && needs.step1.outputs.done != '1' && needs.step2.outputs.done != '1' }}
     runs-on: ubuntu-latest
     timeout-minutes: 355
     outputs:
@@ -246,7 +246,7 @@ jobs:
         run: tail -30 /home/user/gto_ckpt/ft*c/solve*.log 2>/dev/null || true; tail -5 /home/user/gto_ckpt/ft*c/prep*.log 2>/dev/null || true
   step4:
     needs: [step1, step2, step3]
-    if: ${{ always() && needs.step1.outputs.done != '1' && needs.step2.outputs.done != '1' && needs.step3.outputs.done != '1' }}
+    if: ${{ !cancelled() && needs.step1.outputs.done != '1' && needs.step2.outputs.done != '1' && needs.step3.outputs.done != '1' }}
     runs-on: ubuntu-latest
     timeout-minutes: 355
     outputs:
@@ -325,7 +325,7 @@ jobs:
         run: tail -30 /home/user/gto_ckpt/ft*c/solve*.log 2>/dev/null || true; tail -5 /home/user/gto_ckpt/ft*c/prep*.log 2>/dev/null || true
   board:
     needs: [step1, step2, step3, step4]
-    if: ${{ always() && (needs.step1.outputs.done == '1' || needs.step2.outputs.done == '1' || needs.step3.outputs.done == '1' || needs.step4.outputs.done == '1') }}
+    if: ${{ !cancelled() && (needs.step1.outputs.done == '1' || needs.step2.outputs.done == '1' || needs.step3.outputs.done == '1' || needs.step4.outputs.done == '1') }}
     runs-on: ubuntu-latest
     timeout-minutes: 350
     strategy:
