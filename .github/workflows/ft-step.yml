@@ -22,8 +22,8 @@ jobs:
       - name: restore partial tree solve (6시간 제한으로 끊긴 이전 실행)
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          read ST K BR EXTRA < gha_step.txt; K1=$((K+1)); W=/home/user/gto_ckpt/ft${ST}c/solve_s$K1
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq "[.artifacts[]|select((.expired|not) and (.name|test(\"^solve-ft$ST-s$K1(-|$)\")))]|sort_by(.created_at)|reverse|.[0].id // empty")
+          read ST K BR EXTRA < gha_step.txt; K1=$((K+1)); W=/home/user/gto_ckpt/ft${ST}c/solve_s$K1; TAG=$(echo $BR | tr / _)
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq "[.artifacts[]|select((.expired|not) and (.name|test(\"^solve-ft$ST-s$K1(-$TAG-|$)\")))]|sort_by(.created_at)|reverse|.[0].id // empty")
           if [ -n "$id" ]; then
             sudo mkdir -p /home/user && sudo chown "$USER" /home/user; mkdir -p $W
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > /tmp/p.zip && unzip -oq /tmp/p.zip -d $W && rm /tmp/p.zip
@@ -51,7 +51,7 @@ jobs:
         if: always()
         run: |
           read ST K BR EXTRA < gha_step.txt; K1=$((K+1)); W=/home/user/gto_ckpt/ft${ST}c/solve_s$K1; O=/tmp/partial
-          echo "PST=$ST" >> $GITHUB_ENV; echo "PK1=$K1" >> $GITHUB_ENV; rm -rf $O; mkdir -p $O
+          echo "PST=$ST" >> $GITHUB_ENV; echo "PK1=$K1" >> $GITHUB_ENV; echo "PTAG=$(echo $BR | tr / _)" >> $GITHUB_ENV; rm -rf $O; mkdir -p $O
           if [ -s $W/ok_n ] && [ -s $W/ck_ok.gtop ]; then
             n=$(cat $W/ok_n); cp $W/ck_ok.gtop $W/ok_n $O/; [ -s $W/final_n ] && cp $W/final_n $O/; [ -s $W/dump.jsonl ] && cp $W/dump.jsonl $O/
             for f in $W/solve_*.json $W/exact_*.json; do [ -f "$f" ] || continue; m=$(basename $f .json); m=${m#*_}; [ "$m" -le "$n" ] && cp $f $O/; done
@@ -61,7 +61,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: solve-ft${{ env.PST }}-s${{ env.PK1 }}-${{ github.run_id }}-step1
+          name: solve-ft${{ env.PST }}-s${{ env.PK1 }}-${{ env.PTAG }}-${{ github.run_id }}-step1
           path: /tmp/partial
           retention-days: 7
           compression-level: 1
@@ -100,8 +100,8 @@ jobs:
       - name: restore partial tree solve (6시간 제한으로 끊긴 이전 실행)
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          read ST K BR EXTRA < gha_step.txt; K1=$((K+1)); W=/home/user/gto_ckpt/ft${ST}c/solve_s$K1
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq "[.artifacts[]|select((.expired|not) and (.name|test(\"^solve-ft$ST-s$K1(-|$)\")))]|sort_by(.created_at)|reverse|.[0].id // empty")
+          read ST K BR EXTRA < gha_step.txt; K1=$((K+1)); W=/home/user/gto_ckpt/ft${ST}c/solve_s$K1; TAG=$(echo $BR | tr / _)
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq "[.artifacts[]|select((.expired|not) and (.name|test(\"^solve-ft$ST-s$K1(-$TAG-|$)\")))]|sort_by(.created_at)|reverse|.[0].id // empty")
           if [ -n "$id" ]; then
             sudo mkdir -p /home/user && sudo chown "$USER" /home/user; mkdir -p $W
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > /tmp/p.zip && unzip -oq /tmp/p.zip -d $W && rm /tmp/p.zip
@@ -129,7 +129,7 @@ jobs:
         if: always()
         run: |
           read ST K BR EXTRA < gha_step.txt; K1=$((K+1)); W=/home/user/gto_ckpt/ft${ST}c/solve_s$K1; O=/tmp/partial
-          echo "PST=$ST" >> $GITHUB_ENV; echo "PK1=$K1" >> $GITHUB_ENV; rm -rf $O; mkdir -p $O
+          echo "PST=$ST" >> $GITHUB_ENV; echo "PK1=$K1" >> $GITHUB_ENV; echo "PTAG=$(echo $BR | tr / _)" >> $GITHUB_ENV; rm -rf $O; mkdir -p $O
           if [ -s $W/ok_n ] && [ -s $W/ck_ok.gtop ]; then
             n=$(cat $W/ok_n); cp $W/ck_ok.gtop $W/ok_n $O/; [ -s $W/final_n ] && cp $W/final_n $O/; [ -s $W/dump.jsonl ] && cp $W/dump.jsonl $O/
             for f in $W/solve_*.json $W/exact_*.json; do [ -f "$f" ] || continue; m=$(basename $f .json); m=${m#*_}; [ "$m" -le "$n" ] && cp $f $O/; done
@@ -139,7 +139,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: solve-ft${{ env.PST }}-s${{ env.PK1 }}-${{ github.run_id }}-step2
+          name: solve-ft${{ env.PST }}-s${{ env.PK1 }}-${{ env.PTAG }}-${{ github.run_id }}-step2
           path: /tmp/partial
           retention-days: 7
           compression-level: 1
@@ -178,8 +178,8 @@ jobs:
       - name: restore partial tree solve (6시간 제한으로 끊긴 이전 실행)
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          read ST K BR EXTRA < gha_step.txt; K1=$((K+1)); W=/home/user/gto_ckpt/ft${ST}c/solve_s$K1
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq "[.artifacts[]|select((.expired|not) and (.name|test(\"^solve-ft$ST-s$K1(-|$)\")))]|sort_by(.created_at)|reverse|.[0].id // empty")
+          read ST K BR EXTRA < gha_step.txt; K1=$((K+1)); W=/home/user/gto_ckpt/ft${ST}c/solve_s$K1; TAG=$(echo $BR | tr / _)
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq "[.artifacts[]|select((.expired|not) and (.name|test(\"^solve-ft$ST-s$K1(-$TAG-|$)\")))]|sort_by(.created_at)|reverse|.[0].id // empty")
           if [ -n "$id" ]; then
             sudo mkdir -p /home/user && sudo chown "$USER" /home/user; mkdir -p $W
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > /tmp/p.zip && unzip -oq /tmp/p.zip -d $W && rm /tmp/p.zip
@@ -207,7 +207,7 @@ jobs:
         if: always()
         run: |
           read ST K BR EXTRA < gha_step.txt; K1=$((K+1)); W=/home/user/gto_ckpt/ft${ST}c/solve_s$K1; O=/tmp/partial
-          echo "PST=$ST" >> $GITHUB_ENV; echo "PK1=$K1" >> $GITHUB_ENV; rm -rf $O; mkdir -p $O
+          echo "PST=$ST" >> $GITHUB_ENV; echo "PK1=$K1" >> $GITHUB_ENV; echo "PTAG=$(echo $BR | tr / _)" >> $GITHUB_ENV; rm -rf $O; mkdir -p $O
           if [ -s $W/ok_n ] && [ -s $W/ck_ok.gtop ]; then
             n=$(cat $W/ok_n); cp $W/ck_ok.gtop $W/ok_n $O/; [ -s $W/final_n ] && cp $W/final_n $O/; [ -s $W/dump.jsonl ] && cp $W/dump.jsonl $O/
             for f in $W/solve_*.json $W/exact_*.json; do [ -f "$f" ] || continue; m=$(basename $f .json); m=${m#*_}; [ "$m" -le "$n" ] && cp $f $O/; done
@@ -217,7 +217,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: solve-ft${{ env.PST }}-s${{ env.PK1 }}-${{ github.run_id }}-step3
+          name: solve-ft${{ env.PST }}-s${{ env.PK1 }}-${{ env.PTAG }}-${{ github.run_id }}-step3
           path: /tmp/partial
           retention-days: 7
           compression-level: 1
@@ -256,8 +256,8 @@ jobs:
       - name: restore partial tree solve (6시간 제한으로 끊긴 이전 실행)
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          read ST K BR EXTRA < gha_step.txt; K1=$((K+1)); W=/home/user/gto_ckpt/ft${ST}c/solve_s$K1
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq "[.artifacts[]|select((.expired|not) and (.name|test(\"^solve-ft$ST-s$K1(-|$)\")))]|sort_by(.created_at)|reverse|.[0].id // empty")
+          read ST K BR EXTRA < gha_step.txt; K1=$((K+1)); W=/home/user/gto_ckpt/ft${ST}c/solve_s$K1; TAG=$(echo $BR | tr / _)
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq "[.artifacts[]|select((.expired|not) and (.name|test(\"^solve-ft$ST-s$K1(-$TAG-|$)\")))]|sort_by(.created_at)|reverse|.[0].id // empty")
           if [ -n "$id" ]; then
             sudo mkdir -p /home/user && sudo chown "$USER" /home/user; mkdir -p $W
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > /tmp/p.zip && unzip -oq /tmp/p.zip -d $W && rm /tmp/p.zip
@@ -285,7 +285,7 @@ jobs:
         if: always()
         run: |
           read ST K BR EXTRA < gha_step.txt; K1=$((K+1)); W=/home/user/gto_ckpt/ft${ST}c/solve_s$K1; O=/tmp/partial
-          echo "PST=$ST" >> $GITHUB_ENV; echo "PK1=$K1" >> $GITHUB_ENV; rm -rf $O; mkdir -p $O
+          echo "PST=$ST" >> $GITHUB_ENV; echo "PK1=$K1" >> $GITHUB_ENV; echo "PTAG=$(echo $BR | tr / _)" >> $GITHUB_ENV; rm -rf $O; mkdir -p $O
           if [ -s $W/ok_n ] && [ -s $W/ck_ok.gtop ]; then
             n=$(cat $W/ok_n); cp $W/ck_ok.gtop $W/ok_n $O/; [ -s $W/final_n ] && cp $W/final_n $O/; [ -s $W/dump.jsonl ] && cp $W/dump.jsonl $O/
             for f in $W/solve_*.json $W/exact_*.json; do [ -f "$f" ] || continue; m=$(basename $f .json); m=${m#*_}; [ "$m" -le "$n" ] && cp $f $O/; done
@@ -295,7 +295,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: solve-ft${{ env.PST }}-s${{ env.PK1 }}-${{ github.run_id }}-step4
+          name: solve-ft${{ env.PST }}-s${{ env.PK1 }}-${{ env.PTAG }}-${{ github.run_id }}-step4
           path: /tmp/partial
           retention-days: 7
           compression-level: 1
