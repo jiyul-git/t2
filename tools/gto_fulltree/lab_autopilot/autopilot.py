@@ -631,7 +631,16 @@ def supervise_plan(S, sv, busy, claims, active_h):
                 continue                       # 누가(연구실 봇·GHA 작업자·세션) 잡고 있음
             if any(a is not None and a < active_h for x in left for _, a in b['holders'].get(x, [])):
                 continue                       # 최근 푸시가 있는 묶음 = 진행 중
-            jobs.append((n, left))
+            # 다른 보드 브랜치에 이어 하던 결과가 있으면 그 보드 번호로 띄운다(처음부터 다시 풀지 않게)
+            own = []
+            for x in left:
+                hb = [int(m.group(1)) for h, _ in b['holders'].get(x, []) for m in [re.search(r'_board_(\d+)$', h or '')] if m]
+                if hb and hb[0] != n:
+                    jobs.append((hb[0], [x]))
+                else:
+                    own.append(x)
+            if own:
+                jobs.append((n, own))
         return ('boards', jobs) if jobs else ('wait', '남은 묶음은 모두 진행 중')
     return ('wait', '%s: %s' % (ph, sv.why))
 

@@ -319,6 +319,9 @@ check('감시: 표만 있고 풀이 없음 → ft_step k-1', A.supervise_plan('1
 check('감시: 판정 멈춤 → hold', A.supervise_plan('60', _sv('halted', why='converged'), [], {}, 3)[0] == 'hold')
 r = A.supervise_plan('60', _sv('boards', boards=B), [], cl, 3)
 check('감시: 멈춘 묶음만 다시(끝남·최근 푸시·claim 제외)', r == ('boards', [(226, ['s6_t11_B'])]), str(r))
+B2 = {26: {'bundles': {'s6_t11_B': 'partial', 's6_t12_B': 'none'}, 'holders': {'s6_t11_B': [('claude/ft60_board_226', 10.0)], 's6_t12_B': []}}}
+r = A.supervise_plan('60', _sv('boards', boards=B2), [], {}, 3)
+check('감시: 다른 보드 브랜치에 이어 하던 묶음은 그 보드 번호로', r == ('boards', [(226, ['s6_t11_B']), (26, ['s6_t12_B'])]), str(r))
 
 # 자체 점검 + 업데이트 실패 시 이전 버전 유지
 r = subprocess.run([sys.executable, os.path.join(HERE, 'autopilot.py'), 'selfcheck'], capture_output=True, text=True, env=dict(os.environ, LAB_CONFIG=cfgp, FT_NO_PUSH='1'))
