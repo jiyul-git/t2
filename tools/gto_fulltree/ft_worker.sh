@@ -17,7 +17,9 @@ cd "$R"; G=/home/user/gto_ckpt; mkdir -p $G; L=$G/ft_worker.log; BL=$G/ft${ST}_b
 log() { echo "$(date -u +%H:%M) $*" >> $L; }
 # 1) 브랜치(이미 있으면 원격 것을 이어받음). git pull 은 모든 브랜치를 받으므로 쓰지 않는다.
 if [ "$(git rev-parse --abbrev-ref HEAD)" != "$BR" ]; then
-  if git fetch -q origin "$BR" 2>/dev/null; then git checkout -q -B "$BR" FETCH_HEAD
+  # 예전 단계의 보드 브랜치면 도구가 옛것 → 결과는 그대로 두고 기준 브랜치의 도구를 합친다(같은 계산 코드 보장)
+  if git fetch -q origin "$BR" 2>/dev/null; then git checkout -q -B "$BR" FETCH_HEAD &&
+    git fetch -q origin "$BASE" && { git merge-base --is-ancestor FETCH_HEAD HEAD || git merge -q --no-edit -X theirs FETCH_HEAD; }
   else git fetch -q origin "$BASE" && git checkout -q -B "$BR" FETCH_HEAD; fi || { echo "WORKER_FAIL branch"; exit 1; }
   log "branch $BR"
 fi
