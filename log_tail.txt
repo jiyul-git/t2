@@ -105,3 +105,6 @@ JobFail: 원격 명령으로 취소
 11-29 00:07:25 감시: 60bb boards:6 → GitHub Actions 시작 claude/gha_ft_60_s6_11281507
 11-29 00:38:36 감시: 60bb boards:6 → GitHub Actions 시작 claude/gha_ft_60_s6_11281538
 11-29 01:09:46 감시: 60bb boards:6 → GitHub Actions 시작 claude/gha_ft_60_s6_11281609
+11-29 02:17:03 새 봇 코드 a4ffcc395c 자체 점검 통과 — 진행 중인 묶음이 끝나는 대로 교체
+11-29 04:21:11 끝: ('special', 0, '3way_9c8d2c')
+11-29 04:21:13 봇을 다시 시작합니다(새 코드 a4ffcc395c)
