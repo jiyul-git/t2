@@ -1,0 +1,90 @@
+{
+ "bundle": "s6_t11_B",
+ "step": 6,
+ "term_sha256": "0f6eb1054bfe0fee4d91d0ea06338022d0da12c9ce62d41d2c47aac30ed3b4c2",
+ "panel_sha256": "f9451a84913b27c79b460f66c191df64571fc8685394bea33ff2ad1f143907b0",
+ "matrix": true,
+ "boards": 72,
+ "flop_failures_after_retry": [
+  "AhQdQs",
+  "QdQs6h",
+  "Qc4d4h",
+  "AsTc8d",
+  "AcTh8d",
+  "Ks9d6h"
+ ],
+ "retried": {
+  "AcAd2h": {
+   "first_pct_pot": 0.3719501419418408,
+   "retry_pct_pot": 0.2961358121817375,
+   "ok_after_retry": true
+  },
+  "AhQdQs": {
+   "first_pct_pot": 3.6928409985491295,
+   "retry_pct_pot": 3.2602505105220345,
+   "ok_after_retry": false
+  },
+  "Tc2h2s": {
+   "first_pct_pot": 0.4838427879704112,
+   "retry_pct_pot": 0.2967488799090534,
+   "ok_after_retry": true
+  },
+  "Kc8c8h": {
+   "first_pct_pot": 0.38041530058020023,
+   "retry_pct_pot": 0.29503582140957463,
+   "ok_after_retry": true
+  },
+  "QdQs6h": {
+   "first_pct_pot": 0.5086261007195659,
+   "retry_pct_pot": 0.8617819880420171,
+   "ok_after_retry": false
+  },
+  "Qc4d4h": {
+   "first_pct_pot": 0.4788426617860386,
+   "retry_pct_pot": 1.474290236018603,
+   "ok_after_retry": false
+  },
+  "AsTc8d": {
+   "first_pct_pot": 0.40765839717031227,
+   "retry_pct_pot": 0.3361684418258252,
+   "ok_after_retry": false
+  },
+  "AcTh8d": {
+   "first_pct_pot": 0.4596356423096218,
+   "retry_pct_pot": 0.33080250307857223,
+   "ok_after_retry": false
+  },
+  "AdKh5c": {
+   "first_pct_pot": 0.4193528810631547,
+   "retry_pct_pot": 0.2977615549719509,
+   "ok_after_retry": true
+  },
+  "Ks9d6h": {
+   "first_pct_pot": 0.6201818514971387,
+   "retry_pct_pot": 0.3334815865054038,
+   "ok_after_retry": false
+  },
+  "KcQd8h": {
+   "first_pct_pot": 0.3519353067984277,
+   "retry_pct_pot": 0.29361615354341847,
+   "ok_after_retry": true
+  },
+  "Kh7c2d": {
+   "first_pct_pot": 0.3550971665767628,
+   "retry_pct_pot": 0.2976715173657796,
+   "ok_after_retry": true
+  },
+  "Kd9s3s": {
+   "first_pct_pot": 0.5262959877118861,
+   "retry_pct_pot": 0.2751203997300366,
+   "ok_after_retry": true
+  }
+ },
+ "max_pct_pot": 3.2602505105220345,
+ "mean_pct_pot": 0.34727877459608636,
+ "values_sha256": "ee38ddd262e5aaec7a6a28be2829ba63c4deb69b4bffd1d9eaae9bc4cdd1ed25",
+ "matrix_sums_sha256": "0fbef361f4715c853034fe6771bb550dfa799cad0a80ed0db5bb3d8cab74b72e",
+ "session": "gha-46169519168",
+ "branch": "claude/ft60_board_226",
+ "wall_min_this_run": 157.0
+}
