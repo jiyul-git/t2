@@ -9,14 +9,16 @@ fail() { echo "PREFLIGHT_FAIL $*"; exit 1; }
 if [ "$LONG" = --long ] && { [ -d /root/.ccr ] || [ -n "${CLAUDE_CODE_REMOTE:-}" ]; }; then
   fail "클라우드 세션 컨테이너에서 긴 계산 금지 — GitHub Actions(ft-step.yml/ft-board.yml) 또는 연구실 봇으로"
 fi
-git fetch -q origin claude/ft_claims 2>/dev/null && c=$(git show FETCH_HEAD:claims/ft$ST/step$K/$U.json 2>/dev/null) && [ -n "$c" ] && \
-  echo "$c" | python3 -c "
+# claim 파일이 없으면 통과(예전엔 && 줄이 거짓이 되며 || fail 로 잘못 거부했음)
+c=""; git fetch -q origin claude/ft_claims 2>/dev/null && c=$(git show FETCH_HEAD:claims/ft$ST/step$K/$U.json 2>/dev/null)
+[ -z "$c" ] || echo "$c" | python3 -c "
 import json,sys,datetime as d,os
 c=json.load(sys.stdin); me=os.environ.get('FT_OWNER','')
 t=d.datetime.fromisoformat(c.get('t_heartbeat',c.get('t_claim')).replace('Z','+00:00'))
 age=(d.datetime.now(d.timezone.utc)-t).total_seconds()/3600
 sys.exit(1 if age<3 and c.get('owner')!=me else 0)" || fail "claim: ft$ST step$K $U 를 다른 쪽이 잡고 있음"
-git fetch -q origin claude/lab_status 2>/dev/null && git show FETCH_HEAD:status.json 2>/dev/null | python3 -c "
+j=""; git fetch -q origin claude/lab_status 2>/dev/null && j=$(git show FETCH_HEAD:status.json 2>/dev/null)
+[ -z "$j" ] || echo "$j" | python3 -c "
 import json,sys
 d=json.load(sys.stdin)
 sys.exit(1 if any(str(j['stack'])=='$ST' and int(j['step'])==$K and j['unit']=='$U' for j in d.get('jobs',[])) else 0)" || fail "연구실 봇이 ft$ST step$K $U 를 돌리는 중"
