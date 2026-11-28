@@ -46,7 +46,8 @@ launch() {
 done_all && { echo "WORKER_ALL_DONE"; exit 0; }
 # 공용 작업판(claude/ft_claims, 연구실 봇과 같은 규칙): 보드 번호를 잡고 30분마다 갱신. 남이 잡고 있으면 시작하지 않는다.
 K=$(awk -F'\t' -v b="${B%% *}" '$1==b{print $2}' data/ft$ST/step*/bundles.tsv 2>/dev/null | head -1)
-AP=$G/autopilot.py; git show origin/claude/lab_autopilot:tools/gto_fulltree/lab_autopilot/autopilot.py > $AP 2>/dev/null || { git fetch -q origin claude/lab_autopilot && git show FETCH_HEAD:tools/gto_fulltree/lab_autopilot/autopilot.py > $AP; }
+# 공용 작업판 claim 용 연구실 봇 코드(autopilot.py 혼자는 judge.py·config.json 없이 안 돌아 claim 이 조용히 실패했었음)
+mkdir -p $G/ap; AP=$G/ap/autopilot.py; git fetch -q origin claude/lab_autopilot && for f in autopilot.py judge.py config.json; do git show FETCH_HEAD:tools/gto_fulltree/lab_autopilot/$f > $G/ap/$f; done
 OWNER=${FT_OWNER:-worker-${FT_SESSION:-$(hostname)}}
 claim() { [ -z "$K" ] && return 0; [ "${FT_NO_PUSH:-}" = 1 ] && return 0; python3 $AP claim $ST $K board_$N --owner "$OWNER" > /dev/null 2>&1; }
 FT_OWNER="$OWNER" bash tools/gto_fulltree/ft_preflight.sh $ST "${K:-0}" board_$N --long > /tmp/ftw_pf.txt 2>&1 || { echo "WORKER_FAIL $(tail -1 /tmp/ftw_pf.txt)"; exit 1; }
