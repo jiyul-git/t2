@@ -118,3 +118,5 @@ JobFail: 원격 명령으로 취소
 11-29 04:31:19 감시 100 읽기 실패: 'Hub' object has no attribute 'heads'
 11-29 04:36:13 특별 작업 시작: {'id': '3way_AcKhJd', 'kind': '3way_full', 'board': 'AcKhJd', 'iters': 300}
 11-29 05:33:02 감시: 60bb step:6 → GitHub Actions 시작 claude/gha_step_60_s7_11282032
+11-29 15:31:48 끝: ('special', 0, '3way_AcKhJd')
+11-29 15:32:08 특별 작업 시작: {'id': '3way_7c6c4c', 'kind': '3way_full', 'board': '7c6c4c', 'iters': 300}
