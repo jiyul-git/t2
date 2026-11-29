@@ -1,0 +1,25 @@
+# 진단 전용(계산 방식 변경 아님): 100bb 2단계 트리 gap 정체 원인 — 표 변형 A/B 로 트리만 풀어 50회마다 gap 을 남긴다.
+name: ft-diag
+on:
+  push:
+    branches: ['claude/ft100_diag*']
+permissions: { contents: read }
+jobs:
+  solve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy: { fail-fast: false, matrix: { var: [A, B] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: solve
+        run: |
+          sudo mkdir -p /home/user && sudo chown "$USER" /home/user
+          pip install -q numpy==2.4.6
+          sh tools/gto_fulltree/ft_coord_setup.sh > /tmp/setup.log 2>&1 || { tail -20 /tmp/setup.log; exit 1; }
+          rm -rf data/ft100/step2/tables && cp -r data/ft100/step2/tables_${{ matrix.var }} data/ft100/step2/tables
+          FT_STACK=100 FT_WORK=/home/user/gto_ckpt/diag timeout 300m sh tools/gto_fulltree/ft_solve.sh 2 || true
+      - name: gaps
+        if: always()
+        run: for f in $(ls /home/user/gto_ckpt/diag/solve_s2/solve_*.json /home/user/gto_ckpt/diag/solve_s2/exact_*.json 2>/dev/null | sort -V); do echo "GAP ${{ matrix.var }} $(basename $f) $(python3 -c "import json;print(json.load(open('$f'))['gap_total'])")"; done
