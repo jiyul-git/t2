@@ -1,0 +1,46 @@
+
+=== 2026-11-29T06:32:12Z ionice -c 3 nice -n 19 cargo build --release --example t2_3way
+warning: field `folded` is never read
+  --> crates/solver/examples/t2_3way.rs:86:50
+   |
+86 |     FoldWin { winner: usize, contrib: [f64; NP], folded: [bool; NP] },
+   |     ------- field in this variant                ^^^^^^
+   |
+   = note: `TNode` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `key` is never read
+   --> crates/solver/examples/t2_3way.rs:105:5
+    |
+101 | struct Game {
+    |        ---- field in this struct
+...
+105 |     key: HashMap<String, usize>,
+    |     ^^^
+
+warning: field `rest` is never read
+    --> crates/solver/examples/t2_3way.rs:1138:5
+     |
+1128 | struct Engine {
+     |        ------ field in this struct
+...
+1138 |     rest: Vec<Card>,
+     |     ^^^^
+
+warning: `solver` (example "t2_3way") generated 3 warnings
+    Finished `release` profile [optimized] target(s) in 0.64s
+
+=== 2026-11-29T06:32:13Z ionice -c 3 nice -n 19 /home/user/calc/vendor/gtopen/target/release/examples/t2_3way solve /home/user/gto_ckpt/ft_3way/term.json 7c6c4c 300 /home/user/gto_ckpt/ft_3way/7c6c4c_full.json --every 25 --target 0.1
+engine: 26.875 GB (trunk 11.529, frontier 15.346), players [0, 1, 2], scheme mono-alt, build 0.2s, rss Some(0) kB
+it 25 expl 5.9202% pot, conservation 1.52e-8, 4288s (collect 0.0 frontier 0.0 trunk 3305.0 eval 983.3) rss Some(0)
+it 50 expl 1.6930% pot, conservation 1.55e-8, 8163s (collect 0.0 frontier 0.0 trunk 6237.8 eval 1924.7) rss Some(0)
+it 75 expl 0.7872% pot, conservation -3.67e-9, 11607s (collect 0.0 frontier 0.0 trunk 8747.9 eval 2859.3) rss Some(0)
+it 100 expl 0.4639% pot, conservation 5.70e-9, 14978s (collect 0.0 frontier 0.0 trunk 11178.4 eval 3799.3) rss Some(0)
+it 125 expl 0.4406% pot, conservation -9.50e-9, 18347s (collect 0.0 frontier 0.0 trunk 13586.2 eval 4760.6) rss Some(0)
+it 150 expl 0.4916% pot, conservation -1.49e-8, 21926s (collect 0.0 frontier 0.0 trunk 16218.6 eval 5706.8) rss Some(0)
+it 175 expl 0.3489% pot, conservation -2.10e-8, 25289s (collect 0.0 frontier 0.0 trunk 18643.3 eval 6645.5) rss Some(0)
+it 200 expl 0.2570% pot, conservation 1.55e-8, 28585s (collect 0.0 frontier 0.0 trunk 20998.2 eval 7586.8) rss Some(0)
+it 225 expl 0.1972% pot, conservation -1.56e-8, 31844s (collect 0.0 frontier 0.0 trunk 23327.9 eval 8516.1) rss Some(0)
+it 250 expl 0.1558% pot, conservation 2.74e-8, 35099s (collect 0.0 frontier 0.0 trunk 25649.0 eval 9449.7) rss Some(0)
+it 275 expl 0.1260% pot, conservation 1.31e-8, 38322s (collect 0.0 frontier 0.0 trunk 27938.4 eval 10383.2) rss Some(0)
+it 300 expl 0.1040% pot, conservation 1.08e-8, 41537s (collect 0.0 frontier 0.0 trunk 30218.6 eval 11317.9) rss Some(0)
