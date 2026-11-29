@@ -13,11 +13,14 @@ W=${FT_WORK:-/home/user/gto_ckpt/ft$ST}/solve_s$K; mkdir -p $W; cd $W
 M=$R/data/ft$ST/step$K/tables/manifest.json
 [ -f $M ] && export T2_CONT_FILE=$M && echo "tables: $M"
 export PREFLOP_EQ_SEED=202 PREFLOP_MULTIWAY_SEED=202 PREFLOP_EQ_SAMPLES=1200
+# 6시간 제한(GitHub Actions)으로 끊긴 뒤 이어 풀기: 덩어리가 끝날 때마다 ck_ok.gtop(그 덩어리 끝 상태)·ok_n 을 남긴다
+[ -s ck_ok.gtop ] && [ ! -s ck.gtop ] && cp ck_ok.gtop ck.gtop
 N=$(cat next_n 2>/dev/null || echo 50)
 while [ ! -s final_n ]; do
   [ -s solve_$N.json ] || { echo "s$K solve to $N $(date -u +%FT%TZ)"; PREFLOP_MW_SKIP_BELOW=1e-9 $E/t2_pf_solve $CFG $N ck.gtop solve_$N.json > solve_$N.log 2>&1; }
   G=$(python3 -c "import json; print(json.load(open('solve_$N.json'))['gap_total'])")
   echo "s$K iterations $N gap(skip) $G $(date -u +%FT%TZ)"
+  [ "$(cat ok_n 2>/dev/null)" = "$N" ] || { cp ck.gtop ck_ok.tmp && mv ck_ok.tmp ck_ok.gtop && echo $N > ok_n; }
   X=9
   if python3 -c "import sys; sys.exit(0 if $G <= 0.03 else 1)"; then
     [ -s exact_$N.json ] || { cp ck.gtop ck_exact.gtop; PREFLOP_MW_SKIP_BELOW=0 $E/t2_pf_solve $CFG $N ck_exact.gtop exact_$N.json > exact_$N.log 2>&1; rm -f ck_exact.gtop; }

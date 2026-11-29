@@ -1,0 +1,40 @@
+{
+ "rule": "retry exploitability <=0.6% pot accepted (accepted_above_target), else terminal stays static (ft_judge = lab autopilot rule)",
+ "boards": {
+  "s6_t11_A/KdQd7c": {
+   "first_pct_pot": 0.5454309773323716,
+   "retry_pct_pot": 0.3568418620105511,
+   "accepted": true
+  },
+  "s6_t11_B/AhQdQs": {
+   "first_pct_pot": 3.6928409985491295,
+   "retry_pct_pot": 3.2602505105220345,
+   "accepted": false
+  },
+  "s6_t11_B/QdQs6h": {
+   "first_pct_pot": 0.5086261007195659,
+   "retry_pct_pot": 0.8617819880420171,
+   "accepted": false
+  },
+  "s6_t11_B/Qc4d4h": {
+   "first_pct_pot": 0.4788426617860386,
+   "retry_pct_pot": 1.474290236018603,
+   "accepted": false
+  },
+  "s6_t11_B/AsTc8d": {
+   "first_pct_pot": 0.40765839717031227,
+   "retry_pct_pot": 0.3361684418258252,
+   "accepted": true
+  },
+  "s6_t11_B/AcTh8d": {
+   "first_pct_pot": 0.4596356423096218,
+   "retry_pct_pot": 0.33080250307857223,
+   "accepted": true
+  },
+  "s6_t11_B/Ks9d6h": {
+   "first_pct_pot": 0.6201818514971387,
+   "retry_pct_pot": 0.3334815865054038,
+   "accepted": true
+  }
+ }
+}
