@@ -26,7 +26,11 @@ async function run(blocked) {
     apply:p=>applied.push(p),
     setBusy:on=>{sandbox.S.busy=on;},
     noteSchedule:()=>{}, terminalFold:()=>false, paceMs:()=>0,
-    clearSeatClock:()=>{}, SEAT_CLOCKS:{}, seatClock:()=>{}, clearAllSeatClocks:()=>{}, showBotTurn:()=>{},
+    clearSeatClock:()=>{}, seatClock:()=>{}, clearAllSeatClocks:()=>{}, showBotTurn:()=>{},
+    // 단일 시계 재생기(2026-12-01): 서버 시각만 보고 기다린다. 이 검사는 순서/중복만 본다.
+    playbackPlan:(now,f)=>{const at=f.act_at_ms||f.at_ms||0;
+      return {atMs:at,waitMs:Math.max(0,at-now),late:at<=now};},
+    dropSeatRing:()=>{}, noteClockSample:()=>{},
     renderSeats:v=>frames.push(JSON.parse(JSON.stringify(v))),
     renderChips:()=>{},renderBoard:()=>{},renderPot:()=>{},renderHero:()=>{},
     bubbleAt:()=>{},markFold:()=>{},STREET:{river:'리버'},
