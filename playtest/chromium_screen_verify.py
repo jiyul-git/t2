@@ -367,6 +367,27 @@ def main():
                             band_seen = True
                             first_band = st['band']
                             shot('01_wait_start')
+                            # 같은 순간의 서버 관전 프레임(at_ms)과 화면 시계 오프셋을 같이 남긴다
+                            # — 나중에 화면 사건 시각과 맞춰 '1배속' 기울기를 잰다.
+                            try:
+                                _, _st = call('/api/state')
+                                _spec = _st.get('spectate') or {}
+                                result['spectate_at_band'] = {
+                                    't0': _spec.get('t0'),
+                                    'hand_no': _spec.get('hand_no'),
+                                    'frames': [{'at_ms': f.get('at_ms'),
+                                                'pot_total': f.get('pot_total'),
+                                                'board_len': len(f.get('board') or []),
+                                                'type': f.get('type'),
+                                                'seat': f.get('seat'),
+                                                'action': f.get('action')}
+                                               for f in (_spec.get('frames') or [])],
+                                    'clock_offset': page.evaluate('() => (S.clockOffset || 0)'),
+                                    'dom_perf_now': page.evaluate('() => performance.now()'),
+                                    'dom_wall_now': page.evaluate('() => Date.now()'),
+                                }
+                            except Exception as _e:
+                                result['spectate_at_band_error'] = str(_e)
                             print('[①-1] 대기 띠 %r (좌석 %d, 보드 %s, 팟 %r)' %
                                   (st['band'][0], st['nseats'], st['board'], st['pot']), flush=True)
                         elif kind == 'band' and (time.time() - t_wait) > 6:
