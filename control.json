@@ -1,5 +1,5 @@
 {
- "seq": 5,
+ "seq": 6,
  "commands": [
   {
    "id": "c1",
@@ -99,6 +99,14 @@
    "cmd": "cancel",
    "stack": "30",
    "unit": "board_8"
+  },
+  {
+   "id": "c17",
+   "cmd": "stack",
+   "stack": "40",
+   "enabled": true,
+   "boards": false,
+   "note": "40bb 보드는 GitHub Actions. 연구실은 모으기·트리 풀이 등 조정 단계만"
   }
  ]
 }
