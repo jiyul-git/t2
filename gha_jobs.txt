@@ -1,3 +1,4 @@
+# 2026-11-30 22:34Z 재시작: 30bb 2단계 먼저, 40bb 6단계 뒤(330분 제한으로 끊긴 것 이어 풀기)
 30 claude/ft30_gha_base 9 s2_t04_A s2_t14_A
 30 claude/ft30_gha_base 10 s2_t04_B s2_t14_B
 30 claude/ft30_gha_base 11 s2_t05_A s2_t15_A
