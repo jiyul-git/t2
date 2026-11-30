@@ -111,18 +111,97 @@ const paceMs = (e) => (e && e.action === 'fold'
 /* 관전(히어로 폴드) 뒤에도 서버 예정표(act_at_ms)를 그대로 따른다.
  * 화면 속도를 따로 압축하지 않는다 — 봇 생각 시간·좌석 시계와 어긋나지 않게 한다. */
 
-/* ---------------- 시간 규칙(T2_TIMING_V1) 좌석 시계 ----------------
- * 서버가 봇 액션마다 절대 예정 시각(act_at_ms)과 그 결정의 시계
- * (clock_started_ms, base_deadline_ms, bank_deadline_ms)를 보낸다.
- * 화면은 그 시각에 맞춰 재생한다(봇 모션은 생각 시간 안에 포함, 별도 템포 없음).
- * 좌석에는 남은 액션 시계 링만 그리고, 숫자는 마지막 10초에만, TIME BANK 는 실제로
- * 뱅크에 들어갔을 때만 보인다. 봇의 행동 예정 시각은 화면에 쓰지 않는다.
+/* ---------------- 좌석 액션 시계 (링) ----------------
+ * 시계는 하나다: 서버의 playback_timeline.HandClock 이 만든 절대 시각.
+ *   clock_started_ms = 그 좌석의 고민이 시작한 시각(링이 켜지는 시각)
+ *   act_at_ms        = 행동이 화면에 나타나는 시각(링이 꺼지는 시각)
+ * 서버는 다음 좌석의 clock_started 를 '이전 액션 시각 + 그 액션의 모션 + GAP' 뒤로
+ * 정한다. 그래서 링은 이전 모션(칩 이동·폴드·말풍선)이 끝난 뒤에만 켜진다.
+ *
+ * 화면은 시간을 더하지 않는다 — 지난 프레임은 즉시, 앞 프레임은 제 시각에.
+ * 링을 켜고 끄는 주체도 이 장부(seatRings) 하나뿐이다. 예전에 다섯 곳
+ * (스트림 알림·대기열 머리·다음 차례 예측·재접속 재그리기·행동 직후)이 각자
+ * 링을 켜고 끄면서 서로 지웠던 경로는 모두 이 장부로 합쳤다.
  */
 const serverNow = () => Date.now() + (S.clockOffset || 0);
 // 시계 선이 이름표 테두리를 덮는 폭(px). 0 이면 맞닿고, 0.5 는 안티앨리어싱 틈을 막는다.
 const CLOCK_OVERLAP_PX = 0.5;
-const SEAT_CLOCKS = {};
-const SEAT_PAINT = {};      // 좌석별 링 그리기 함수(테이블을 다시 그린 직후 바로 되살린다)
+
+/* 재생 계획: 이 프레임을 지금 그릴지, 몇 ms 뒤에 그릴지. 순수 함수다.
+ * "클라이언트는 시간을 더하지 않는다"는 계약이 이 두 줄이다 — 늦은 프레임도
+ * 기다리지 않고 즉시 그리고, 이른 프레임만 제 시각까지 기다린다.
+ * (검사기: ui/tools/verify_timeline_player_js.py 가 가짜 시계로 이 함수를 돌린다.) */
+function playbackPlan(nowMs, frame) {
+  const atMs = Number((frame && (frame.act_at_ms || frame.at_ms)) || 0);
+  const waitMs = atMs > nowMs ? atMs - nowMs : 0;
+  return { atMs: atMs, waitMs: waitMs, late: waitMs === 0 };
+}
+
+/* 이 이벤트가 자기 좌석의 링을 켜는 구간. 이 산출이 유일한 출처다. */
+function seatRingWindow(e) {
+  if (!e || e.seat === undefined || e.seat === null) return null;
+  const startMs = Number(e.clock_started_ms || 0);
+  if (!startMs) return null;
+  const baseMs = Number(e.base_deadline_ms || 0) || startMs;
+  const bankMs = Math.max(baseMs, Number(e.bank_deadline_ms || 0) || baseMs);
+  const untilMs = Number(e.act_at_ms || e.at_ms || 0) || bankMs;
+  return { seat: e.seat, startMs: startMs, baseMs: baseMs, bankMs: bankMs, untilMs: untilMs };
+}
+
+const seatRings = new Map();      // seat -> {startMs, baseMs, bankMs, untilMs}
+let seatRingTicker = null;
+
+function setSeatRing(w) {
+  if (!w) return;
+  // 이미 끝난 구간(지난 행동·재접속 직후의 옛 예정표)은 그리지 않는다.
+  if (serverNow() >= w.untilMs) return;
+  const cur = seatRings.get(String(w.seat));
+  // 같은 시계를 두 번 받아도(스트림 + 예정표 + bot_turn) 값이 같으므로 그대로 둔다.
+  if (cur && cur.startMs === w.startMs && cur.untilMs === w.untilMs) return;
+  seatRings.set(String(w.seat), w);
+  paintSeatRing(w.seat);
+  ensureSeatRingTicker();
+}
+
+/* 링을 끈다. startMs 를 주면 '그 시계'만 끈다 — 다른 차례의 링을 잘못 지우지 않는다. */
+function dropSeatRing(seat, startMs) {
+  const key = String(seat);
+  const cur = seatRings.get(key);
+  if (!cur) { paintSeatRing(seat, true); return; }
+  if (startMs && cur.startMs !== Number(startMs)) return;
+  seatRings.delete(key);
+  paintSeatRing(seat, true);
+}
+
+function paintSeatRing(seat, clearOnly) {
+  const pod = document.querySelector(`.pod[data-slot="${seat}"]`);
+  const host = pod && pod.querySelector('.seatno');
+  if (!host) return;
+  if (clearOnly || !seatRings.get(String(seat))) {
+    const c = host.querySelector(':scope > .actclock');
+    if (c) c.remove();
+    host.classList.remove('ac-on');
+    return;
+  }
+  const w = seatRings.get(String(seat));
+  boxClockPaint(host, w.startMs, w.baseMs, w.bankMs, serverNow());
+}
+
+function paintSeatRings() {
+  const now = serverNow();
+  seatRings.forEach((w, seat) => {
+    if (now >= w.untilMs) { seatRings.delete(seat); paintSeatRing(seat, true); return; }
+    paintSeatRing(seat);
+  });
+  if (!seatRings.size && seatRingTicker) { clearInterval(seatRingTicker); seatRingTicker = null; }
+}
+
+/* 링을 그리는 주기(하나). 좌석마다 setInterval 을 두지 않는다. */
+function ensureSeatRingTicker() {
+  if (seatRingTicker) return;
+  seatRingTicker = setInterval(paintSeatRings, 100);
+}
+
 
 /* 박스 테두리 시계(WPL 방식): 포지션·스택 박스 둘레의 선이 남은 액션 시계 비율만큼 줄어든다.
  * HERO 외 봇·다른 플레이어의 .pod .meta 에만 쓴다(HERO 는 기존 #turnclock 링 그대로).
@@ -167,15 +246,23 @@ function boxClockPaint(host, startMs, baseMs, bankMs, now) {
   // 모서리는 이름표 모서리와 같은 중심의 곡선(알약 모양이면 알약 그대로).
   const rTag = Math.min(px(cs.borderTopLeftRadius), bh / 2);
   rect.setAttribute('rx', Math.max(0, Math.min((h - sw) / 2, rTag + out - sw / 2)));
-  const frac = inBank
-    ? Math.max(0, (bankMs - now) / Math.max(1, bankMs - baseMs))
-    : Math.max(0, (baseMs - now) / Math.max(1, baseMs - startMs));
+  /* 호는 기본 구간·타임뱅크 구간을 **한 번도 리셋하지 않고** 이어서 줄어든다.
+   * total = 시작 → 마감(base + bank). 기본이 끝나는 순간 호는 그 자리에서 계속 갈 뿐
+   * 0%로 되돌아가지 않는다(예전엔 base 가 끝나면 호가 가득 찬 채로 다시 채워져
+   * '타이머가 리셋됐다 / 전환이 늦다'로 보였다).
+   * 숫자는 지금 구간의 남은 초 — 기본 중엔 기본 잔여, 타임뱅크에 들어가면 뱅크 잔여. */
+  const totalMs = Math.max(1, bankMs - startMs);
+  const frac = Math.max(0, Math.min(1, 1 - (now - startMs) / totalMs));
   rect.setAttribute('stroke-dasharray', `${(frac * 100).toFixed(2)} 100`);
-  const left = Math.max(0, Math.ceil(((bankMs > baseMs ? bankMs : baseMs) - now) / 1000));
+  const phaseEndMs = inBank ? bankMs : baseMs;
+  const left = Math.max(0, Math.ceil((phaseEndMs - now) / 1000));
   c.classList.toggle('urgent', left <= 10);
   const num = c.querySelector('.acnum');
-  num.textContent =
-    left <= 10 ? (inBank ? 'TIME BANK ' : '') + left : (inBank ? 'TIME BANK' : '');
+  // 숫자는 지금 구간의 남은 초(기본 중엔 기본 잔여, 타임뱅크에서는 뱅크 잔여).
+  // 이름표를 오래 가리지 않도록 마지막 10초에만 쓰고, 타임뱅크에서는 라벨을 항상 보인다.
+  num.textContent = left <= 10
+    ? (inBank ? 'TIME BANK ' : '') + left
+    : (inBank ? 'TIME BANK' : '');
   // 남은 시간 글자는 이름표 위에 겹쳐 이름 대신 보인다(.ac-on). 오른쪽 끝 좌석에서
   // 이름표보다 넓은 'TIME BANK 10' 이 화면 밖으로 나가면 그만큼 안쪽으로 민다.
   host.classList.toggle('ac-on', !!num.textContent);
@@ -189,42 +276,36 @@ function boxClockPaint(host, startMs, baseMs, bankMs, now) {
   }
 }
 
+/* 호환 이름들 — 링을 지우는 곳은 여전히 이 이름들을 부른다. 구현은 장부 하나뿐이다. */
 function clearSeatClock(seat) {
-  const k = String(seat);
-  if (SEAT_CLOCKS[k]) { clearInterval(SEAT_CLOCKS[k]); delete SEAT_CLOCKS[k]; }
-  delete SEAT_PAINT[k];
-  const pod = document.querySelector(`.pod[data-slot="${seat}"]`);
-  const c = pod && pod.querySelector('.seatno > .actclock');
-  if (c) c.remove();
-  const tag = pod && pod.querySelector('.seatno');
-  if (tag) tag.classList.remove('ac-on');
+  seatRings.delete(String(seat));
+  paintSeatRing(seat, true);
 }
 
-// 스트림 도중 끊김·오류·핸드 종료 때 남은 링을 한꺼번에 지운다.
+// 스트림 도중 끊김·오류·핸드 종료·재동기화 때 남은 링을 한꺼번에 지운다.
 function clearAllSeatClocks() {
-  Object.keys(SEAT_CLOCKS).forEach(clearSeatClock);
+  seatRings.clear();
+  document.querySelectorAll('.pod[data-slot] .seatno').forEach((host) => {
+    const c = host.querySelector(':scope > .actclock');
+    if (c) c.remove();
+    host.classList.remove('ac-on');
+  });
+  if (seatRingTicker) { clearInterval(seatRingTicker); seatRingTicker = null; }
 }
 
-// startMs 가 아직 미래여도 된다(boxClockPaint 가 시작 전에는 그리지 않고, 시작 시각에 나타난다).
-function seatClock(seat, startMs, baseMs, bankMs) {
-  clearSeatClock(seat);
-  const paint = () => {
-    const pod = document.querySelector(`.pod[data-slot="${seat}"]`);
-    boxClockPaint(pod && pod.querySelector('.seatno'), startMs, baseMs, bankMs, serverNow());
-  };
-  paint();
-  SEAT_PAINT[String(seat)] = paint;
-  SEAT_CLOCKS[String(seat)] = setInterval(paint, 100);
+// 호환 이름: 좌석 시계를 그 구간으로 켠다. startMs 가 미래여도 된다(boxClockPaint 가 시작 전에는 그리지 않는다).
+function seatClock(seat, startMs, baseMs, bankMs, untilMs) {
+  setSeatRing({ seat: seat, startMs: Number(startMs), baseMs: Number(baseMs || startMs),
+                bankMs: Number(bankMs || baseMs || startMs), untilMs: Number(untilMs || bankMs || baseMs) });
 }
 
-/* 봇 차례 시작 알림(bot_turn). 서버가 봇 판단을 계산하기 *전에* 보낸다 — 재생 대기열·템포와 무관하게
- * 도착하는 즉시 그 좌석 링을 돌린다. 판단 계산과 링은 동시에 진행되고, 행동(bot_action)은 대기열이
- * 예정 시각(act_at_ms)에 재생하면서 링을 지운다. 계산이 예정 시각보다 늦게 끝나면 끝나는 즉시 행동한다.
- * 시계 값은 뒤따르는 bot_action 과 같아서 링이 튀지 않는다.
+/* 봇 차례 시작 알림(bot_turn). 서버가 봇 판단을 계산하기 *전에* 보낸다 — 도착하는 즉시
+ * 그 좌석의 링 구간을 장부에 넣는다. 판단 계산과 링은 동시에 진행되고, 행동이 재생될 때
+ * 장부에서 빠진다. 실제로 링이 보이기 시작하는 시각은 서버가 정한 clock_started 이다.
  */
 function showBotTurn(e) {
-  if (!e || e.seat === undefined || !e.clock_started_ms) return;
-  seatClock(e.seat, e.clock_started_ms, e.base_deadline_ms, e.bank_deadline_ms);
+  const w = seatRingWindow(e);
+  if (w) setSeatRing(w);
 }
 
 /* 예정표 조회. 서버가 준 봇 이벤트(스트림·응답 payload 의 bot_schedule)를 액션 기준으로 찾는다.
@@ -232,9 +313,6 @@ function showBotTurn(e) {
  * 첫 핸드만 고정 템포인 예외를 두지 않는다. 예정표가 없으면(시간 규칙 off) 기존 템포.
  */
 S.sched = {};
-// street 이벤트의 at_ms 는 서버의 보드 공개 시간(2초)이 끝나는 시각 = 다음 사람 시계 시작이다.
-// 보드는 그보다 이만큼 먼저 깔아, 칩 수거·보드 모션(약 0.7초)이 끝난 직후 시계가 시작되게 한다.
-const BOARD_LEAD_MS = 1000;
 const schedKeys = (e) => [
   [e.street || '', e.seat, e.action, Number(e.amount || 0)].join('|'),
   ['*', e.seat, e.action, Number(e.amount || 0)].join('|')
@@ -242,9 +320,13 @@ const schedKeys = (e) => [
 function noteSchedule(list) {
   S.streetSchedule = {};
   (list || []).forEach((ev) => {
-    if (ev && ev.kind === 'street' && ev.at_ms) S.streetSchedule[ev.street] = ev.at_ms - BOARD_LEAD_MS;
-    if (!ev || !ev.act_at_ms) return;
+    if (!ev) return;
+    // street 이벤트의 at_ms 는 보드가 깔리는 시각이다(모션 900ms 뒤에 다음 시계).
+    if (ev.kind === 'street' && ev.at_ms) S.streetSchedule[ev.street] = ev.at_ms;
+    if (!ev.act_at_ms) return;
     schedKeys(ev).forEach((k) => { S.sched[k] = ev; });
+    // 예정표도 링 구간의 출처다(재접속·새 핸드). 장부가 같은 값을 다시 받아도 무시한다.
+    showBotTurn(ev);
   });
 }
 function schedOf(e) {
@@ -252,19 +334,17 @@ function schedOf(e) {
   const ks = schedKeys(e);
   return S.sched[ks[0]] || S.sched[ks[1]] || null;
 }
-// 예정 시각 전이면 좌석 시계를 보이고 retry 를 예약한 뒤 true. 아니면 링을 지우고 false.
+// 예정 시각 전이면 링 구간을 장부에 넣고 retry 를 예약한 뒤 true. 아니면 false(즉시 그린다).
 function schedWait(e, retry) {
   const t = schedOf(e);
   if (!t) return false;
-  const w = t.act_at_ms - serverNow();
-  if (w > 20) {
-    if (!SEAT_CLOCKS[String(e.seat)] && t.clock_started_ms) {
-      seatClock(e.seat, t.clock_started_ms, t.base_deadline_ms, t.bank_deadline_ms);
-    }
-    S.timers.push(setTimeout(retry, w));
+  const plan = playbackPlan(serverNow(), t);
+  if (plan.waitMs > 0) {
+    showBotTurn(t);
+    S.timers.push(setTimeout(retry, plan.waitMs));
     return true;
   }
-  clearSeatClock(e.seat);
+  dropSeatRing(e.seat, t.clock_started_ms);
   return false;
 }
 const schedPace = (e, fallback) => (schedOf(e) ? 0 : fallback);
@@ -294,18 +374,6 @@ function resumeStreetWait(street, retry) {
   if (wait <= 20) return false;
   S.timers.push(setTimeout(retry, wait));
   return true;
-}
-
-/* 재접속: 아직 끝나지 않은 봇 예정표는 링만 이어서 보여 준다(상태는 이미 최종이다). */
-function replayBotSchedule(schedule) {
-  (schedule || []).forEach((e) => {
-    if (!e.act_at_ms || e.seat === undefined) return;
-    const now = serverNow();
-    if (e.act_at_ms <= now) return;
-    const show = () => seatClock(e.seat, e.clock_started_ms, e.base_deadline_ms, e.bank_deadline_ms);
-    if (e.clock_started_ms <= now) show(); else setTimeout(show, e.clock_started_ms - now);
-    setTimeout(() => clearSeatClock(e.seat), e.act_at_ms - now);
-  });
 }
 
 const fmt = (n) => (n === null || n === undefined || isNaN(n))
@@ -740,7 +808,9 @@ function renderSeats(v) {
   fitSeatsInView(box);
   // renderSeats 가 좌석을 통째로 다시 그리면 링도 지워진다 — 다음 0.1초 주기를 기다리지 않고 바로 되살린다
   // (봇 차례 알림으로 링이 다른 이벤트 재생과 겹쳐 돌 때 깜빡이지 않게).
-  Object.values(SEAT_PAINT).forEach((f) => f());
+  // renderSeats 가 좌석을 통째로 다시 그리면 링도 지워진다 — 다음 0.1초 주기를 기다리지 않고
+  // 바로 되살린다(장부가 가진 구간만 다시 그린다. 추측 링은 없다).
+  paintSeatRings();
   PokerVisuals.scheduleGaze();
 }
 
@@ -2013,7 +2083,7 @@ function drawFrame(v, bets, folded) {
 }
 
 function finalFrame(v) {
-  // 보드는 다음 시계 시작보다 먼저 깔리므로(BOARD_LEAD_MS) 재생이 HERO 차례보다 먼저 끝날 수 있다.
+  // 보드는 다음 시계 시작보다 먼저 깔리므로 재생이 HERO 차례보다 먼저 끝날 수 있다.
   // HERO 버튼은 서버가 정한 차례 시각(bot_ready_at_ms)에 띄운다 — 그 전 액션은 서버가 거절한다.
   if (v && v.type === 'decision' && S.timingOn && S.botReadyAtMs && serverNow() < S.botReadyAtMs - 20) {
     const ep = S.epoch || 0;
@@ -2345,31 +2415,9 @@ function applyEntry(ss, e) {
   if (st.stack === 0) st.allin = true;
 }
 
-/* 다음에 행동할 좌석 예측(화면 전용). 서버는 봇 판단을 계산하기 직전에야 그 봇의 시계 신호(bot_turn)를
- * 보내는데, 폰 서버는 그 전에 핸드를 처음부터 다시 훑느라 수 초가 걸려 링이 늦거나 아예 안 보였다
- * (2026-10-28 영상: 레이즈 뒤 SB·BB 가 각 4~5초 링 없이 생각). 화면이 아는 좌석 상태로 다음 차례를 계산해
- * 서버와 같은 시각부터 링을 먼저 돌리고, 진짜 신호가 오면 정확한 값으로 바꾼다.
- * acted: 이번 스트리트에 이미 행동한 좌석. 블라인드는 행동이 아니다(BB 옵션). HERO 좌석은 돌려주지 않는다. */
-function predictNextActor(ss, afterSeat, acted, heroSeat) {
-  if (!ss) return null;
-  const inHand = ss.seats.filter((x) => x.in_hand !== false);
-  if (inHand.length <= 1) return null;
-  const maxBet = Math.max(0, ...ss.seats.map((x) => x.bet || 0));
-  const canAct = inHand.filter((x) => !x.allin);
-  const needs = (x) => (x.bet || 0) < maxBet || !acted.has(x.seat);
-  if (canAct.length <= 1 && !(canAct[0] && (canAct[0].bet || 0) < maxBet)) return null;
-  const order = ss.seats.map((x) => x.seat).sort((a, b) => a - b);
-  const i0 = order.indexOf(afterSeat);
-  for (let k = 1; k < order.length; k++) {
-    const st = ss.seats.find((x) => x.seat === order[(i0 + k + order.length) % order.length]);
-    if (st && st.in_hand !== false && !st.allin && needs(st)) return st.seat === heroSeat ? null : st.seat;
-  }
-  return null;
-}
-function botBaseMs() {
-  return (S.actionBaseMs && S.actionStartMs && S.actionBaseMs > S.actionStartMs)
-    ? S.actionBaseMs - S.actionStartMs : 15000;
-}
+/* 예전에는 화면이 다음 차례를 추측해 링을 먼저 켰다(predictNextActor). 그 추측이
+ * 서버의 진짜 차례와 어긋나면 링이 두 번 켜지고 서로 지웠다. 지금은 링 구간을
+ * 서버가 정한 clock_started 로만 장부(seatRings)에 넣는다 — 추측 링은 없다. */
 
 function heroRequestEntry(v, action, amount) {
   if (!v || v.type !== 'decision' || action === null) return null;
@@ -3631,6 +3679,7 @@ function stopActionClock() {
   S.timeoutSubmitting = false;
   S.actionBaseMs = null;
   S.actionStartMs = null;
+  S.heroClock = null;
   const el = $('#turnclock');
   if (el) {
     el.hidden = true;
@@ -3644,23 +3693,36 @@ function heroTimeoutAction(v) {
   return legal.fold ? 'fold' : legal.check ? 'check' : 'fold';
 }
 
+/* HERO 시계의 단일 상태. 시작·기본 끝·마감이 한 덩어리로 와서 따로 늦게 도착할 수 없다.
+ * 서버가 주는 hero_clock 이 원본이고, 옛 응답(필드 세 개)이면 그걸로 같은 모양을 만든다. */
+function heroClockState() {
+  if (S.heroClock) return S.heroClock;
+  if (!S.actionDeadlineMs) return null;
+  const startMs = Number(S.actionStartMs || 0);
+  const baseMs = Number(S.actionBaseMs || S.actionDeadlineMs);
+  const deadlineMs = Number(S.actionDeadlineMs);
+  if (!startMs || baseMs < startMs || deadlineMs < baseMs) return null;
+  return { started_ms: startMs, base_deadline_ms: baseMs, deadline_ms: deadlineMs };
+}
+
 function paintActionClock() {
   const el = $('#turnclock');
   if (!el || !S.actionDeadlineMs || S.actionToken !== S.token) return;
   const now = serverNow();
-  if (S.timingOn && S.actionStartMs && now < S.actionStartMs) {
-    el.hidden = true;
-    return;
-  }
-  const leftMs = Math.max(0, S.actionDeadlineMs - now);
-  const sec = Math.max(0, Math.ceil(leftMs / 1000));
-  if (S.timingOn && S.actionBaseMs) {
-    // 시간 규칙: 링만 줄어들다가 마지막 10초부터 숫자. 기본 시간이 지나면 TIME BANK.
-    const inBank = now >= S.actionBaseMs && S.actionDeadlineMs > S.actionBaseMs;
-    const start = S.actionStartMs || (S.actionBaseMs - 18000);
-    const frac = inBank
-      ? Math.max(0, (S.actionDeadlineMs - now) / Math.max(1, S.actionDeadlineMs - S.actionBaseMs))
-      : Math.max(0, (S.actionBaseMs - now) / Math.max(1, S.actionBaseMs - start));
+  const hc = S.timingOn ? heroClockState() : null;
+  if (hc) {
+    if (now < hc.started_ms) {
+      el.hidden = true;
+      return;
+    }
+    /* 호는 기본 구간과 타임뱅크를 이어서 한 번도 리셋하지 않고 줄어든다.
+     * total = 시작 → 마감. 기본이 끝나는 순간 호는 그 자리에서 계속 갈 뿐이다.
+     * 숫자는 지금 구간의 남은 초: 기본 중엔 기본 잔여, 타임뱅크에서는 뱅크 잔여. */
+    const totalMs = Math.max(1, hc.deadline_ms - hc.started_ms);
+    const frac = Math.max(0, Math.min(1, 1 - (now - hc.started_ms) / totalMs));
+    const inBank = now >= hc.base_deadline_ms && hc.deadline_ms > hc.base_deadline_ms;
+    const phaseEnd = inBank ? hc.deadline_ms : hc.base_deadline_ms;
+    const sec = Math.max(0, Math.ceil((phaseEnd - now) / 1000));
     el.hidden = false;
     el.classList.add('ring');
     el.classList.toggle('bank', inBank);
@@ -3668,15 +3730,35 @@ function paintActionClock() {
     el.textContent = (inBank ? 'TIME BANK ' : '') + sec + '초';
     el.classList.toggle('urgent', sec <= 5);
   } else {
+    const sec = Math.max(0, Math.ceil(Math.max(0, S.actionDeadlineMs - now) / 1000));
     el.hidden = false;
     el.textContent = sec + '초';
     el.classList.toggle('urgent', sec <= 5);
   }
 
-  if (leftMs <= 0 && !S.timeoutSubmitting && S.view && S.view.type === 'decision') {
+  if (S.actionDeadlineMs - now <= 0 && !S.timeoutSubmitting && S.view && S.view.type === 'decision') {
     S.timeoutSubmitting = true;
     closeRaise();
     send(heroTimeoutAction(S.view), 0);
+  }
+}
+
+/* 서버 시각 표본. 응답마다 오프셋을 덮어쓰면 왕복 편차(±RTT/2)만큼 링 시작·재생 판정이
+ * 매번 태엽처럼 흔들린다. 가장 빨리 돌아온 표본만 채택해 한 값을 유지한다. */
+function noteClockSample(serverNowMs, sentAtMs, recvAtMs) {
+  const nowMs = serverNowMs === undefined || serverNowMs === null ? 0 : Number(serverNowMs);
+  if (!nowMs) return;
+  if (!sentAtMs) {
+    // 왕복 시간을 모르는 표본은 처음 한 번만 쓴다.
+    if (!S.clockSample) S.clockOffset = nowMs - Date.now();
+    return;
+  }
+  const sent = Number(sentAtMs), recv = Number(recvAtMs || Date.now());
+  const rtt = Math.max(0, recv - sent);
+  const offset = nowMs - (sent + recv) / 2;
+  if (!S.clockSample || rtt <= S.clockSample.rtt) {
+    S.clockSample = {rtt: rtt, offset: offset};
+    S.clockOffset = offset;
   }
 }
 
@@ -3685,10 +3767,26 @@ function noteTiming(t) {
   if (!t) return;
   noteTournamentClock(t);
   S.timingOn = !!t.timing_on;
-  if (t.server_now_ms) S.clockOffset = t.server_now_ms - Date.now();
-  if (t.action_base_deadline_ms) S.actionBaseMs = Number(t.action_base_deadline_ms);
-  if (t.action_started_ms) S.actionStartMs = Number(t.action_started_ms);
+  if (t.server_now_ms) noteClockSample(t.server_now_ms);
+  // HERO 시계는 한 덩어리(hero_clock)로만 받는다. 옛 필드도 호환을 위해 반영한다.
+  if (t.hero_clock) {
+    S.heroClock = {started_ms: Number(t.hero_clock.started_ms),
+                   base_deadline_ms: Number(t.hero_clock.base_deadline_ms),
+                   deadline_ms: Number(t.hero_clock.deadline_ms),
+                   token: t.hero_clock.token};
+    S.actionStartMs = S.heroClock.started_ms;
+    S.actionBaseMs = S.heroClock.base_deadline_ms;
+  } else {
+    if (t.action_base_deadline_ms) S.actionBaseMs = Number(t.action_base_deadline_ms);
+    if (t.action_started_ms) S.actionStartMs = Number(t.action_started_ms);
+  }
   if (t.bot_ready_at_ms !== undefined) S.botReadyAtMs = t.bot_ready_at_ms ? Number(t.bot_ready_at_ms) : 0;
+  /* 이 응답의 마감 시각. 응답의 token 과 그 시계의 token 이 같을 때만 받는다 —
+   * 다른 차례의 마감을 이 화면에 붙이지 않는다. */
+  const responseToken = (t.token !== undefined ? t.token : S.token);
+  if (t.action_deadline_ms && (t.action_token === undefined || t.action_token === responseToken)) {
+    S.actionDeadlineMs = Number(t.action_deadline_ms);
+  }
 }
 
 function startActionClock(deadlineMs, token) {
@@ -3702,31 +3800,18 @@ function startActionClock(deadlineMs, token) {
   S.actionTimer = setInterval(paintActionClock, 100);
 }
 
-async function armActionClock(v) {
+/* HERO 차례 화면을 띄우는 순간의 시계. 서버가 결정 응답에 이미 실어 보내므로
+ * 예전처럼 /api/action-clock 을 한 번 더 왕복하며 시작 시각을 늦추지 않는다. */
+function armActionClock(v) {
   if (S.actionSubmitted) return;
-  if (!v || v.type !== 'decision' || S.token == null || S.actionArmPending) return;
-  const token = S.token;
-  if (S.actionToken === token && S.actionDeadlineMs) {
+  if (!v || v.type !== 'decision' || S.token == null) return;
+  if (S.actionToken === S.token && S.actionDeadlineMs) {
     paintActionClock();
     return;
   }
-  S.actionArmPending = true;
-  try {
-    const response = await fetch('/api/action-clock', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({token: token})
-    });
-    if (!response.ok) return;
-    const data = await response.json();
-    if (token !== S.token || !S.view || S.view.type !== 'decision') return;
-    noteTiming(data);
-    startActionClock(data.action_deadline_ms, token);
-  } catch (_) {
-    // 서버가 원본이다. 연결 복구 시 render/apply가 같은 token을 다시 arm한다.
-  } finally {
-    S.actionArmPending = false;
-  }
+  S.actionStartMs = S.heroClock ? S.heroClock.started_ms : S.actionStartMs;
+  S.actionBaseMs = S.heroClock ? S.heroClock.base_deadline_ms : S.actionBaseMs;
+  if (S.actionDeadlineMs) startActionClock(S.actionDeadlineMs, S.token);
 }
 
 async function readReady() {
@@ -3738,12 +3823,9 @@ async function readReady() {
     const ready = await response.json();
     noteTiming(ready);
     if (ready.bot_schedule) noteSchedule(ready.bot_schedule);
-    /* 남은 봇 시계는 매번 이어서 보여 준다. 예전에는 S.scheduleReplayed 로 한 번만
-     * 실행해서, 페이지 수명 중 두 번째 재동기화부터는 진행 중인 봇의 링이 사라진 채로
-     * 기다리게 됐다(2026-12-01). replayBotSchedule 은 아직 오지 않은 이벤트만 그린다. */
-    if (ready.timing_on && ready.bot_schedule && ready.bot_schedule.length) {
-      replayBotSchedule(ready.bot_schedule);
-    }
+    /* 남은 봇 시계는 예정표에서 장부로 바로 들어간다(noteSchedule). 예전에는 재동기화마다
+     * 따로 링을 다시 그리는 함수가 있었는데, 그 함수와 다른 네 곳이 서로 링을 지웠다.
+     * 지금은 장부 하나가 남은 구간만 그린다. */
     paintTournamentClock();
     if (!S.actionSubmitted && ready.action_token === S.token && ready.action_deadline_ms && S.view && S.view.type === 'decision') {
       if (!S.actionDeadlineMs || Math.abs(S.actionDeadlineMs - Number(ready.action_deadline_ms)) > 250) {
@@ -4105,9 +4187,12 @@ async function req(path, body) {
         },
         body: JSON.stringify(body) }
     : {};
+  const sentAt = Date.now();
   const res = await fetch(path, init);
   let json = null;
   try { json = await res.json(); } catch (e) { json = null; }
+  // 왕복 시간을 아는 표본으로 서버 시각을 맞춘다(가장 빨리 돌아온 표본만 채택).
+  if (json && json.server_now_ms) noteClockSample(json.server_now_ms, sentAt, Date.now());
   return { status: res.status, json };
 }
 
@@ -4159,8 +4244,6 @@ function stepEventReceiver(onStart, onEvent, onFinal, onError, onTurn) {
 }
 
 async function callStepStream(body, msg) {
-  // Scheduled action times include thinking; allow a brief visible result frame.
-  const BOT_ACTION_FEEDBACK_MS = 550;
   // 화면이 다시 보이며 현재 상태로 맞추면(resyncLive) 이 스트림의 남은 재생은 버린다.
   const gen = S.resyncGen || 0;
   const stale = () => gen !== (S.resyncGen || 0);
@@ -4185,33 +4268,10 @@ async function callStepStream(body, msg) {
     shownLog.push(heroEntry);
   }
 
-  // 예측 링(predictNextActor). 진짜 신호(bot_turn/bot_action)가 오면 바뀌거나 지워진다.
-  let predicted = null;
-  const actedNow = () => new Set(shownLog.filter((x) => (x.street || ss.stage) === ss.stage).map((x) => x.seat));
-  const predictRing = (afterSeat, startMs) => {
-    if (!S.timingOn || !ss) return;
-    const seat = predictNextActor(ss, afterSeat, actedNow(), base && base.hero_seat);
-    if (seat === null || SEAT_CLOCKS[String(seat)]) return;
-    const start = startMs || serverNow();
-    seatClock(seat, start, start + botBaseMs(), start + botBaseMs());
-    predicted = seat;
-  };
-  const dropPrediction = (seat) => {
-    if (predicted !== null && predicted !== seat) clearSeatClock(predicted);
-    predicted = null;
-  };
-  if (ss && heroEntry) predictRing(base.hero_seat, serverNow());
-
   let queue = [];
   let playing = false;
   // 이미 재생한 봇 행동의 (좌석, 시계 시작). 늦게 도착한 bot_turn 을 걸러내는 기준이다.
-  // 예전에는 순번(turn_seq ≤ 재생한 행동 수)으로 걸렀는데, 미리 계산해 둔 봇 행동은 bot_turn 을 보내지 않아
-  // 순번이 밀렸다 — 그 뒤 실제로 계산하는 봇의 bot_turn 이 '이미 지난 것'으로 버려져 링 없이 기다렸다
-  // (2026-10-28 영상: BB 가 11초 생각하는 동안 링 없음).
   const playedTurns = new Set();
-  /* 이미 예정 시각이 지난 봇 이벤트(스트림 지연·서버 계산 지연)에 링을 한 번만 보여 주기
-   * 위한 표시. 같은 봇 차례를 두 번 붙잡지 않는다(무한 대기 방지). */
-  const lateRings = new Set();
   const turnKey = (e) => (e && e.seat !== undefined && e.clock_started_ms) ? e.seat + '|' + e.clock_started_ms : null;
   let heroPauseUntil = 0;
   let streamId = null;
@@ -4254,45 +4314,26 @@ async function callStepStream(body, msg) {
     }
     const head = queue[0];
 
-    // 시간 규칙: 예정 시각까지 기다린다(봇은 그동안 좌석 시계 링이 줄어든다).
-    const dueMs = head && (head.kind === 'street' ? (head.at_ms && head.at_ms - BOARD_LEAD_MS) : head.act_at_ms);
-    if (dueMs && serverNow() < dueMs - 20) {
+    /* 단일 시계 재생: 프레임의 서버 시각까지 기다린다. 그동안 봇 좌석 링은 장부가
+     * 자기 구간(clock_started → act_at)에서 그리고 있다. 예전에는 이 자리에서
+     * 다음 링을 미리 켜거나(_nx_), 늦은 이벤트에 0.55초를 더 붙였다(lateRings).
+     * 지금은 기다릴 때도 더할 때도 없다 — 예정보다 늦었으면 바로 그린다. */
+    const plan = head ? playbackPlan(serverNow(), head) : {waitMs: 0, late: true};
+    const dueMs = plan.atMs;
+    if (dueMs && plan.waitMs > 0) {
       playing = true;
-      if (head.kind !== 'street' && head.clock_started_ms) {
-        // 예측 링이 돌고 있었으면 서버의 정확한 시계(타임뱅크 포함)로 바꾼다.
-        if (!SEAT_CLOCKS[String(head.seat)] || predicted === head.seat) {
-          seatClock(head.seat, head.clock_started_ms, head.base_deadline_ms, head.bank_deadline_ms);
-          if (predicted === head.seat) predicted = null;
-        }
-      }
-      setTimeout(() => { playing = false; playNext(); }, Math.max(0, dueMs - serverNow()));
+      if (head.kind !== 'street') showBotTurn(head);   // 링 구간을 장부에 넣어 둔다(제 시각에 켜진다)
+      setTimeout(() => { playing = false; playNext(); }, plan.waitMs);
       return;
     }
+    // 이미 지난 액션이면 그 좌석의 링은 끝났다(행동이 보이는 순간 링은 꺼진다).
     if (head && head.kind !== 'street' && head.seat !== undefined) {
-      /* 예정 시각(act_at_ms)이 이미 지났다 — 스트림이 밀렸거나 서버 계산이 예정표를
-       * 앞질렀다는 뜻이다. 예전에는 이때 링 없이 곧바로 0.55초 피드백으로 넘어가서 누가
-       * 고민했는지 화면에 전혀 보이지 않았다(2026-12-01 영상: 봇 두 명이 0.53초 간격).
-       * 그 봇의 시계 시작(clock_started_ms)으로 링을 한 번 그리고, 행동을 보여 주기 전까지
-       * 짧게 유지한다. 표시 전용이다 — 서버 시각·기록·다음 차례는 그대로다. */
-      const lk = turnKey(head);
-      if (lk && head.act_at_ms && head.clock_started_ms && !lateRings.has(lk) &&
-          head.seat !== (base && base.hero_seat)) {
-        lateRings.add(lk);
-        if (!SEAT_CLOCKS[String(head.seat)] || predicted === head.seat) {
-          seatClock(head.seat, head.clock_started_ms, head.base_deadline_ms, head.bank_deadline_ms);
-          if (predicted === head.seat) predicted = null;
-        }
-        playing = true;
-        setTimeout(() => { playing = false; playNext(); }, BOT_ACTION_FEEDBACK_MS);
-        return;
-      }
-      clearSeatClock(head.seat);
+      dropSeatRing(head.seat, head.clock_started_ms);
     }
 
     /*
-     * HERO 액션 직후 같은 스트리트의 첫 봇 액션에는 짧은 호흡을 둔다.
-     * 단, HERO가 스트리트를 닫았다면 street 이벤트는 막지 않는다 —
-     * 보드는 즉시 공개하고, 새 스트리트 쪽 pause가 첫 봇 액션을 늦춘다.
+     * HERO 액션 직후 같은 스트리트의 첫 봇 액션에는 짧은 호흡을 둔다(예정표가 없는 경로만).
+     * 단, HERO가 스트리트를 닫았다면 street 이벤트는 막지 않는다.
      */
     if (head && !dueMs && head.kind !== 'street' && Date.now() < heroPauseUntil) {
       playing = true;
@@ -4305,7 +4346,6 @@ async function callStepStream(body, msg) {
 
     playing = true;
     const e = queue.shift();
-    if (e && e.seat !== undefined && e.kind !== 'street') dropPrediction(e.seat);
     if (turnKey(e)) playedTurns.add(turnKey(e));
     const oldStage = ss ? ss.stage : null;
 
@@ -4335,9 +4375,7 @@ async function callStepStream(body, msg) {
         '<span class="cur">' + (STREET[ss.stage] || ss.stage) + '</span> —';
       publishPrev();
 
-      // 새 스트리트 첫 차례: 버튼 다음부터. 시계는 보드 시간이 끝나는 at_ms 에 시작한다.
-      if (!queue.length && base) predictRing(base.button_seat, e.at_ms);
-      // 새 스트리트는 HERO 직후 pause와 중복시키지 않는다.
+      // 새 스트리트는 보드 모션(900ms)이 끝난 뒤 다음 좌석 시계가 켜진다.
       heroPauseUntil = 0;
       setTimeout(() => {
         playing = false;
@@ -4379,21 +4417,12 @@ async function callStepStream(body, msg) {
         });
         publishPrev();
 
-        // 다음 봇의 시계는 서버에서 이 행동 시각에 이미 시작됐다. 0.55초 피드백을 기다렸다가
-        // 대기열에서 꺼낼 때 링을 그리면 그만큼 아무 링도 없는 구간이 생긴다 — 바로 잇는다.
-        const nx = queue[0];
-        if (nx && nx.kind !== 'street' && nx.seat !== undefined && nx.clock_started_ms &&
-            nx.seat !== (base && base.hero_seat) && !SEAT_CLOCKS[String(nx.seat)]) {
-          seatClock(nx.seat, nx.clock_started_ms, nx.base_deadline_ms, nx.bank_deadline_ms);
-        } else if (!nx) {
-          predictRing(e.seat, e.act_at_ms);       // 서버가 아직 다음 봇을 계산하지 못했다
-        }
-
+        // 모션은 그대로 두고, 다음 프레임은 서버 시각에 맞춰 바로 이어 간다.
+        // (예정표가 없는 경로만 예전 템포를 쓴다 — 링은 장부가 자기 구간에서만 그린다.)
         setTimeout(() => {
           playing = false;
           playNext();
-        }, e.act_at_ms ? BOT_ACTION_FEEDBACK_MS
-           : terminalFold(ss, e) ? 0 : paceMs(e));
+        }, e.act_at_ms ? 0 : terminalFold(ss, e) ? 0 : paceMs(e));
       };
 
       // 새 스트리트는 기존 재생과 똑같이 보드를 먼저 확인한 뒤 첫 액션을 보여준다.
@@ -4486,11 +4515,9 @@ async function callStepStream(body, msg) {
     (payload) => { finalPayload = payload; maybeFinish(); },
     (error) => { streamError = error; resolveDrain(null); },
     (obj) => {
-      // 서버가 판단 계산을 시작하는 순간 그 좌석 시계 링을 바로 돌린다(HERO 액션 직후 0.8초 호흡을
-      // 기다리지 않는다 — 시계 시작은 서버가 이미 HERO 액션 수락 시각으로 정했다).
-      // 같은 좌석·같은 시계 시작의 행동이 이미 재생됐으면 무시한다.
+      // 봇 차례 시작 알림: 링 구간을 장부에 넣는다. 실제로 켜지는 시각은 서버가 정한
+      // clock_started 이고(이전 봇 모션이 끝난 뒤), 행동이 재생될 때 장부에서 빠진다.
       if (settled || stale() || playedTurns.has(turnKey(obj.event))) return;
-      if (obj.event) dropPrediction(obj.event.seat);
       showBotTurn(obj.event);
     }
   );
@@ -4505,7 +4532,7 @@ async function callStepStream(body, msg) {
       if (response.ok && !settled && !streamError) {
         const progress = await response.json();
         if (progressStopped || settled || streamError) return;
-        if (progress.server_now_ms) S.clockOffset = progress.server_now_ms - Date.now();
+        if (progress.server_now_ms) noteClockSample(progress.server_now_ms);
         (progress.messages || []).forEach(receive);
         progressCursor = Number(progress.cursor || progressCursor);
       }
@@ -4657,6 +4684,14 @@ async function call(path, body, msg, opts) {
     }
     if (r.status !== 200 || !r.json) {
       toast((r.json && r.json.error) || ('서버 오류 ' + r.status));
+      return null;
+    }
+    /* 늦게 도착한 대기 응답은 버린다.
+     * 보낼 때의 화면 세대(결정/결과를 반영할 때마다 +1)와 지금 세대가 다르면, 그 사이
+     * 방금 뜬 결정 화면이 있다는 뜻이다. 이 응답을 반영하면 대기 화면이 결정 화면과
+     * 예약된 재생·시계를 덮어쓴다. 폴링 자체는 다음 주기에 계속된다. */
+    if (r.json.waiting && opts && opts.gen !== undefined &&
+        opts.gen !== liveGeneration()) {
       return null;
     }
     apply(r.json);
@@ -4832,16 +4867,22 @@ function flushQueued() {
 
 function sync(quiet) {
   // 대기 중 폴링은 quiet — 0.8초마다 '상태를 받는 중…' 로딩 상자가 테이블을 가리면 안 된다.
-  call('/api/state', null, '상태를 받는 중…', {quiet: !!quiet});
+  // 요청 시점의 화면 세대를 함께 넘겨, 늦게 도착한 대기 응답이 방금 뜬 결정 화면을 덮지 않게 한다.
+  call('/api/state', null, '상태를 받는 중…', {quiet: !!quiet, gen: liveGeneration()});
 }
 
-/* ---------------- 입장 대기: 관전 미리보기 ----------------
- * 필드를 따라잡는(동기화) 동안에는 아직 내 결정 화면이 없다. 예전에는 그 구간을
- * 빈 펠트 + '토너먼트 대기' 시트로 덮어서, 입장했는데 화면에 아무것도 없었다.
- * 서버가 오프스크린 필드의 대표 테이블을 preview_view 로 내려 주면 그 테이블을
- * 액션·시계 없이 관전 모드로 그린다. 액션바 자리에는 얇은 상태 띠만 둔다.
- * preview_view 가 없는 응답(환불, 서버 미지원)은 기존 시트 경로 그대로다.
+/* ---------------- 입장 대기: 실제 핸드 1배속 관전 ----------------
+ * 필드를 따라잡는(동기화) 동안에는 아직 내 결정 화면이 없다. 예전에는 이 구간을
+ * 빈 펠트 + '토너먼트 대기' 시트로 덮었고, a65410a 뒤로는 필드의 **정지 스냅샷**을
+ * 보여 줬다(판이 진행되지 않았다).
  *
+ * 지금은 서버가 대표 테이블의 최근 완료 핸드를 `spectate` 프레임으로 내려 주고,
+ * 화면은 그 프레임을 서버 시각(t0 + at)에 맞춰 1배속으로 그린다 — 딜·베팅·보드·
+ * 쇼다운이 실제로 지나간다. `preview_view` 는 그 테이블의 모양(좌석·포지션·블라인드·
+ * 레벨)으로 남는다.
+ *
+ * 대기 응답은 **내 화면 상태(S.view/S.handNo/S.stage)를 덮지 않는다.** 늦게 도착한
+ * 대기 응답이 방금 뜬 결정 화면을 미리보기로 되돌리던 경합(§5-2)을 여기서 끊는다.
  * 표시 전용이다 — 서버 상태·엔진·기록은 그대로이고 여기서 보내는 요청도 없다.
  */
 function waitBandText(resp) {
@@ -4862,9 +4903,153 @@ function waitBandText(resp) {
   return {label: '관전 중' + (one ? ' · ' + one : ''), pct: null};
 }
 
+/* 관전 재생 상태. 같은 핸드(table_id|hand_no)를 다시 받으면 처음부터 되감지 않는다 —
+ * 0.8초마다 딜이 다시 시작하면 정지 화면과 다를 바 없다. */
+const SPECTATE = {
+  key: null,          // table_id|hand_no
+  t0: 0,              // 그 핸드의 프레임 0점(서버 절대 ms)
+  frames: [],
+  cursor: 0,
+  timer: null,
+  base: null,         // preview_view (좌석·포지션·레벨)
+  ss: null,           // {seats, potCenter, stage, boardShown, board}
+  stacks: {},         // seat -> 시작 스택
+  revealed: {},
+};
+
+function stopSpectate() {
+  if (SPECTATE.timer) clearInterval(SPECTATE.timer);
+  SPECTATE.timer = null;
+  SPECTATE.key = null;
+  SPECTATE.frames = [];
+  SPECTATE.cursor = 0;
+  SPECTATE.base = null;
+  SPECTATE.ss = null;
+}
+
+/* 관전 상태를 렌더 함수가 아는 뷰 모양으로 만든다. */
+function spectateView() {
+  const b = SPECTATE.base || {};
+  const ss = SPECTATE.ss;
+  if (!ss) return b;
+  const bets = ss.seats.reduce((a, x) => a + (x.bet || 0), 0);
+  return Object.assign({}, b, {
+    type: 'preview', hand_no: SPECTATE.handNo || 0, stage: ss.stage,
+    seats: ss.seats, board: (ss.board || []).slice(0, ss.boardShown),
+    pot_center: ss.potCenter, pot_total: ss.potCenter + bets,
+    hero_seat: null, hero_hole: [], legal: {}, log: [], prior_log: [],
+    spectating: b.spectating || {seat: null, pid: null, stack: null},
+  });
+}
+
+function drawSpectate() {
+  const v = spectateView();
+  if (!v || !v.seats) return;
+  renderSeats(v);
+  renderChips(v, S.spectateStreetChanged === true);
+  S.spectateStreetChanged = false;
+  renderBoard(v);
+  renderPot(v);
+  renderHero(v);
+}
+
+/* 서버가 준 관전 타임라인을 받아 재생 위치를 맞춘다. */
+function applySpectatePayload(spec, preview) {
+  const key = String(spec.table_id) + '|' + String(spec.hand_no);
+  if (SPECTATE.key === key) {
+    SPECTATE.base = preview;           // 레벨·블라인드 등 테이블 모양은 갱신
+    return;
+  }
+  stopSpectate();
+  SPECTATE.key = key;
+  SPECTATE.handNo = spec.hand_no;
+  SPECTATE.base = preview;
+  SPECTATE.t0 = Number(spec.t0 || 0);
+  SPECTATE.frames = (spec.frames || []).slice();
+  SPECTATE.cursor = 0;
+  SPECTATE.stacks = spec.stack_by_seat || {};
+  SPECTATE.revealed = {};
+  const seatsBySlot = {};
+  (preview.seats || []).forEach((s) => { seatsBySlot[s.seat] = s; });
+  const seatPid = spec.seat_pid || {};
+  SPECTATE.ss = {
+    seats: (preview.seats || []).map((s) => Object.assign({}, s, {
+      pid: seatPid[s.seat] !== undefined ? seatPid[s.seat] : s.pid,
+      stack: SPECTATE.stacks[s.seat] !== undefined ? SPECTATE.stacks[s.seat] : s.stack,
+      bet: 0, in_hand: true, allin: false,
+    })),
+    potCenter: 0, stage: 'preflop', boardShown: 0, board: [],
+  };
+  S.dealt = null;                    // 관전은 딜 애니메이션 없이 바로 카드가 놓인 상태로
+  S.reveal = null;
+  resetFolding();
+  clearBubbles();
+  drawSpectate();
+  // 이미 지난 프레임은 즉시 반영하고(늦게 들어와도 따라잡기), 남은 프레임은 tick 이 그린다.
+  spectateSeek();
+  if (SPECTATE.timer) clearInterval(SPECTATE.timer);
+  SPECTATE.timer = setInterval(spectateSeek, 100);
+}
+
+/* 지금 시각까지의 프레임을 반영한다. 클라가 시간을 더하지 않는다. */
+function spectateSeek() {
+  if (!SPECTATE.frames.length) return;
+  const now = serverNow();
+  let drew = false;
+  while (SPECTATE.cursor < SPECTATE.frames.length &&
+         SPECTATE.t0 + Number(SPECTATE.frames[SPECTATE.cursor].at || 0) <= now) {
+    applySpectateFrame(SPECTATE.frames[SPECTATE.cursor]);
+    SPECTATE.cursor++;
+    drew = true;
+  }
+  if (drew) drawSpectate();
+  if (SPECTATE.cursor >= SPECTATE.frames.length && SPECTATE.timer) {
+    clearInterval(SPECTATE.timer);
+    SPECTATE.timer = null;           // 재생 끝 — 다음 폴링이 다음 핸드를 준다
+  }
+}
+
+function applySpectateFrame(f) {
+  const ss = SPECTATE.ss;
+  if (!ss || !f) return;
+  if (f.kind === 'deal') {
+    ss.seats.forEach((s) => { s.in_hand = true; s.bet = 0; });
+    return;
+  }
+  if (f.kind === 'street') {
+    // 베팅을 팟으로 모으고 보드를 공개한다(applyEntry 와 같은 산술).
+    applyEntry(ss, {street: f.street, seat: -1, action: 'street', amount: 0});
+    if (Array.isArray(f.board)) ss.board = f.board.slice();
+    S.spectateStreetChanged = true;
+    return;
+  }
+  if (f.kind === 'action') {
+    const e = {street: f.street, seat: f.seat, action: f.action, amount: f.amount};
+    if (f.action === 'fold') markFold(f.seat);
+    applyEntry(ss, e);
+    bubbleAt(f.seat, e);
+    return;
+  }
+  if (f.kind === 'result') {
+    const shown = f.shown_hole || {};
+    Object.keys(shown).forEach((seat) => {
+      S.reveal = S.reveal || {};
+      S.reveal[Number(seat)] = shown[seat];
+    });
+    const names = (f.winners || []).map((seat) => {
+      const s = ss.seats.find((x) => x.seat === seat);
+      return s ? (s.pos || (seat + '번')) : (seat + '번');
+    });
+    if (names.length) {
+      $('#logline').innerHTML = '<span class="cur">' + (f.showdown ? 'SHOWDOWN' : 'RESULT') +
+        '</span> — ' + esc(names.join(', ')) + ' 승';
+    }
+  }
+}
+
 /* 대기 중에는 0.8초마다 다시 묻는다. 그때마다 '상태를 받는 중…' 로딩 상자를 띄우면
  * 바로 보여 주려던 테이블을 상자가 반복해서 가린다 — 조용히 다시 묻는다. */
-function renderWaitPreview(resp, v) {
+function renderWaitPreview(resp, v, spec) {
   const row = $('#mainrow');
   const sheet = !!$('#waitingLobby');
   stopReplay();
@@ -4874,7 +5059,7 @@ function renderWaitPreview(resp, v) {
   // 앞선 폴링이 띄운 대기 시트만 걷는다(사용자가 연 기록/설정 시트는 그대로 둔다).
   if (sheet || $('#overlay').hidden) hideOverlay();
 
-  S.spectating = !!v.spectating;
+  S.spectating = true;
   S.prevBets = null;
   S.reveal = null;
   S.winners = null;
@@ -4882,32 +5067,36 @@ function renderWaitPreview(resp, v) {
   S.bestFive = null;
   S.heroSig = null;
   S.showdownFrame = null;
-  S.epoch = (S.epoch || 0) + 1;      // 이전 핸드에서 늦게 깨어난 재생 콜백을 막는다
-  S.view = v;
-  S.view0 = v;
-  S.handNo = v.hand_no;
-  S.stage = v.stage;
-  S.boardLen = (v.board || []).length;
-  S.logLen = (v.log || []).length;
+  clearAllSeatClocks();              // 이 테이블은 아직 내 차례가 아니다 — 좌석 링 없음
+  // 주의: S.view / S.view0 / S.handNo / S.stage 는 건드리지 않는다(내 화면의 기준값이다).
 
   /* 0.8초마다 좌석을 통째로 다시 그리면 초상화·이름표가 계속 새로 만들어져 깜빡인다.
-   * 미리보기 내용(테이블·좌석·스택·레벨·자리)이 그대로면 테이블은 그대로 두고 띠만 고친다. */
+   * 테이블 모양(테이블·좌석·레벨·자리)이 그대로면 테이블은 그대로 두고 띠만 고친다. */
   const sig = JSON.stringify([
     v.table_id, v.n_slots, v.button_seat, v.sb_seat, v.bb_seat,
     (v.level || {}).n, (v.level || {}).sb, (v.level || {}).bb, (v.level || {}).ante,
     (v.seats || []).map((s) => [s.seat, s.pid, s.pos, s.stack])
   ]);
+  if (spec && (spec.frames || []).length) {
+    applySpectatePayload(spec, v);
+  } else {
+    stopSpectate();
+    if (S.waitPreviewSig !== sig) {
+      S.waitPreviewSig = sig;
+      renderTop(v, true);            // 미리보기에서는 /api/ready 를 따로 부르지 않는다
+      renderSeats(v);
+      renderChips(v, false);
+      renderBoard(v);
+      renderHero(v);
+      // 이 테이블의 팟은 서버 상태가 아니다 — 지난 판의 숫자를 남기지 않는다.
+      $('#pot').textContent = '';
+      $('#potsub').innerHTML = '';
+    }
+  }
   if (S.waitPreviewSig !== sig) {
     S.waitPreviewSig = sig;
-    renderTop(v, true);              // 미리보기에서는 /api/ready 를 따로 부르지 않는다
-    renderSeats(v);
-    renderChips(v, false);
-    renderBoard(v);
-    renderHero(v);
+    renderTop(v, true);
   }
-  // 이 테이블의 팟은 서버 상태가 아니다 — 지난 판의 숫자를 남기지 않는다.
-  $('#pot').textContent = '';
-  $('#potsub').innerHTML = '';
 
   row.hidden = false;
   let band = row.querySelector('.waitband');
@@ -4931,18 +5120,27 @@ function renderWaitPreview(resp, v) {
 }
 
 /* ---------------- 응답 반영 ---------------- */
+/* 세대 가드: 대기 폴링 응답이 방금 뜬 결정/결과 화면을 덮지 않게 한다.
+ * apply() 는 실제(비대기) 화면을 반영할 때마다 S.liveGen 을 올리고, sync() 는
+ * 요청을 보낼 때의 세대를 기억했다가 응답이 대기 상태면 비교한다. */
+function liveGeneration() { return S.liveGen || 0; }
+
 function apply(resp) {
+  /* 순서가 중요하다: 이전 화면의 시계를 먼저 지우고, 이 응답의 시계를 그 위에 놓는다.
+   * 예전에는 반대라서 응답에 실려 온 base/시작 시각이 방금 지워졌다 — 그 뒤에는
+   * '링 없이 70초'만 흐르거나 타임뱅크 전환이 일어나지 않았다. */
+  stopActionClock();
   noteTiming(resp);
   if (resp && resp.bot_schedule) {
     noteSchedule(resp.bot_schedule);
     noteTiming(resp);
   }
-  stopActionClock();
   // 서버 응답이 새 화면의 원본이다. 같은 decision으로 돌아온 경우에도
   // 그 화면에서 다시 정상적으로 deadline을 arm할 수 있다.
   S.actionSubmitted = false;
   S.last = resp;
   S.token = resp.token;
+  if (resp && !resp.waiting) S.liveGen = liveGeneration() + 1;   // 실제 화면 = 새 세대
 
   clearTimeout(S.autoTimer);
   S.autoTimer = null;
@@ -4952,8 +5150,8 @@ function apply(resp) {
     const preview = (!resp.registration_refunded && resp.preview_view &&
                      (resp.preview_view.seats || []).length) ? resp.preview_view : null;
     if (preview) {
-      // 필드를 따라잡는 동안에도 빈 펠트 + 대기 시트 대신 실제 테이블을 관전으로 보여 준다.
-      renderWaitPreview(resp, preview);
+      // 필드를 따라잡는 동안에도 실제 테이블에서 지금 끝난 핸드를 1배속으로 본다.
+      renderWaitPreview(resp, preview, resp.spectate || null);
     } else {
       S.waitBand = false;              // 직전 폴링의 미리보기 띠는 innerHTML 로 걷힌다
       S.waitPreviewSig = null;
@@ -4969,6 +5167,9 @@ function apply(resp) {
     if(!resp.registration_refunded) S.autoTimer=setTimeout(()=>sync(true),800);
     return;
   }
+
+  // 실제 화면(결정/결과)이 왔으면 대기 관전 재생은 끝난다 — 관전 ticker 가 좌석을 덮지 않게 멈춘다.
+  stopSpectate();
 
   if (S.waitBand) {
     S.waitBand = false;

@@ -10,12 +10,30 @@ export PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}"
 
 echo "=== syntax ==="
 python3 -m py_compile   live2.py session.py view.py   ui/server/ui_view.py ui/server/ui_server.py
+python3 -m py_compile   playback_timeline.py scheduled_runtime.py coarse_sim.py
 
 if command -v node >/dev/null 2>&1; then
   node --check ui/web/app.js
 else
-  echo "node 없음: app.js 구문검사는 건너뜁니다"
+  echo "node 없음: app.js 구문검사는 quickjs 로 검사합니다"
 fi
+python3 ui/tools/verify_js_syntax.py
+
+echo
+echo "=== timer/motion timeline (frames, motion finished before next clock) ==="
+python3 ui/tools/verify_timeline_contract.py
+
+echo
+echo "=== motion constants (style.css ↔ playback_timeline.py ↔ app.js) ==="
+python3 ui/tools/verify_motion_constants.py
+
+echo
+echo "=== seek player with a fake clock ==="
+python3 ui/tools/verify_timeline_player_js.py
+
+echo
+echo "=== HERO dual clock (base → time bank, continuous ring) ==="
+python3 ui/tools/verify_hero_clock_js.py
 
 echo
 echo "=== static webp assets (alpha, references, mime) ==="
@@ -40,7 +58,16 @@ echo "=== parallel table round ==="
 python3 tools/verify_parallel_tables.py
 
 echo
+echo "=== playback measurement on a real isolated HTTP server (② motion → next timer, ③ base → bank) ==="
+python3 ui/tools/verify_playback_measured.py
+
+echo
+echo "=== admission waiting: real hand replay at 1x (spectate frames) ==="
+python3 ui/tools/verify_wait_preview.py
+
+echo
 echo "=== UI server regression ==="
+
 python3 ui/tools/verify_ui.py --hands 20 --entries 100 --seed 20260920
 
 echo

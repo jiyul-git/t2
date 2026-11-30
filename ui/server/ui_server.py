@@ -38,6 +38,7 @@ import ui_view
 sys.modules['view'] = ui_view          # live2 가 import 하기 전에 주입
 import live2 as L
 import timing as TMG
+import playback_timeline as PB   # 핸드 재생 타임라인(모션 길이 포함) — 이 파일의 시각 원본
 import formats as FM
 import context as CTX
 from table import BLINDS
@@ -163,11 +164,24 @@ def _live_is_active(st):
         return False
 
 
-def _preview_table(st):
+def _spectate_table_id(st):
+    """관전(대기) 재생 기록이 있는 테이블 중 가장 최근 것. 없으면 None."""
+    reels = (st or {}).get('spectate_hands') or {}
+    best, best_end = None, None
+    for tid, arr in reels.items():
+        if not arr:
+            continue
+        end = float((arr[-1] or {}).get('end') or 0.0)
+        if best_end is None or end > best_end:
+            best, best_end = str(tid), end
+    return best
+
+
+def _preview_table(st, prefer_tid=None):
     """오프스크린 필드에서 관전 미리보기로 보여 줄 테이블 하나를 고른다.
 
-    내 테이블(좌석이 이미 배정된 경우)이 있으면 그것, 없으면 가장 큰 테이블
-    (좌석 수 → 총칩 → 테이블 번호 순). 진행 중인 핸드가 있는 테이블만 대상이다.
+    우선순위: prefer_tid(관전 재생 기록이 있는 테이블) → 내 테이블(좌석이 이미 배정된 경우)
+    → 가장 큰 테이블(좌석 수 → 총칩 → 테이블 번호 순). 진행 중인 핸드가 있는 테이블만 대상이다.
     """
     fd = (st or {}).get('field') or {}
     players = fd.get('players') or {}
@@ -217,7 +231,11 @@ def _preview_table(st):
         except (TypeError, ValueError):
             hero_tid = None
 
-    chosen = next((c for c in cands if c[0] == hero_tid), None)
+    chosen = None
+    if prefer_tid is not None:
+        chosen = next((c for c in cands if c[0] == str(prefer_tid)), None)
+    if chosen is None:
+        chosen = next((c for c in cands if c[0] == hero_tid), None)
     if chosen is None:
         chosen = max(cands, key=lambda c: (len(c[2]),
                                            sum(int(p.get('stack') or 0) for _, p in c[2]),
@@ -225,7 +243,7 @@ def _preview_table(st):
     return chosen + (hero_pid, hero)
 
 
-def _preview_view(st):
+def _preview_view(st, prefer_tid=None):
     """대기(동기화) 중에 보여 줄 테이블의 읽기 전용 관전 화면.
 
     필드 따라잡기가 끝나기 전에는 HERO 의 결정 화면이 없다. 그동안 빈 펠트와
@@ -236,7 +254,7 @@ def _preview_view(st):
     waiting 계약(waiting/message/sync_progress/sync_seconds)은 그대로 두고
     `preview_view` 키만 더한다 — 이 키를 모르는 쪽은 그냥 무시한다.
     """
-    pick = _preview_table(st)
+    pick = _preview_table(st, prefer_tid=prefer_tid)
     if pick is None:
         return None
     tid, row, live, hero_pid, hero = pick
@@ -339,15 +357,98 @@ def _preview_view(st):
 
 
 def _waiting_with_preview(resp, st):
-    """대기 응답에 관전 미리보기를 덧붙인다(waiting 계약은 그대로)."""
+    """대기 응답에 관전 미리보기(테이블 모양)와 실제 핸드 재생을 덧붙인다.
+
+    재생 기록이 있는 테이블을 먼저 고른다 — 미리보기 좌석과 재생 프레임의 좌석이
+    같은 테이블이어야 한다. 기록이 없으면 예전처럼 대표 테이블의 정지 화면만 보낸다.
+    """
     try:
-        pv = _preview_view(st)
+        fd = (st or {}).get('field') or {}
+        hero_pid = fd.get('hero_pid')
+        hero_row = (fd.get('players') or {}).get(str(hero_pid)) if hero_pid is not None else None
+        hero_seated = bool(hero_row and hero_row.get('table') is not None)
+        # 좌석이 이미 있으면 내 테이블을, 아직 없으면(입장 대기) 실제 핸드를 재생할 테이블을 보여 준다.
+        pv = _preview_view(st, prefer_tid=None if hero_seated else _spectate_table_id(st))
     except Exception:
         traceback.print_exc()
         pv = None
     if pv:
         resp['preview_view'] = pv
+        try:
+            spec = _spectate_timeline(st, tid=pv.get('table_id'))
+        except Exception:
+            traceback.print_exc()
+            spec = None
+        if spec:
+            resp['spectate'] = spec
     return resp
+
+
+# ---------- 입장 대기: 실제 핸드 1배속 관전 ----------
+# 워커가 끝낸 대표 테이블의 핸드(상태의 spectate_hands)를 리버스로 재생한다.
+# 재생 기준(t0)은 테이블별로 한 번만 정해 유지한다 — 0.8초 폴링마다 처음으로
+# 되돌리면 같은 딜을 반복하는 것처럼 보인다.
+SPECTATE_ANCHORS = {}
+SPECTATE_LOCK = threading.Lock()
+
+
+def _spectate_timeline(st, tid=None, now=None):
+    """대표 테이블의 최근 핸드 중 '지금 재생 중이어야 하는 위치'를 돌려준다.
+
+    반환: {schema, hand_no, t0, server_now_ms, frames, stack_by_seat, seat_pid,
+           table_id, plays}
+    frames 는 playback_timeline.spectate_frames 가 만든 것과 같은 형식이다.
+    """
+    now = time.time() if now is None else now
+    if tid is None:
+        pick = _preview_table(st)
+        if pick is None:
+            return None
+        tid = pick[0]
+    reel = ((st or {}).get('spectate_hands') or {}).get(str(tid)) or []
+    if not reel:
+        return None
+
+    with SPECTATE_LOCK:
+        anchors = SPECTATE_ANCHORS.setdefault(str(tid), {})
+        # 핸드 길이를 먼저 재고, 기준 시각을 이어 붙인다(이전 핸드 끝 = 다음 핸드 시작).
+        entries = []
+        cursor_at = None
+        for rec in reel:
+            key = int(rec.get('hand_no') or 0)
+            duration = float(PB.spectate_duration_ms(rec))
+            t0 = anchors.get(key)
+            if t0 is None:
+                t0 = now if cursor_at is None else cursor_at
+                anchors[key] = t0
+            entries.append((rec, float(t0), duration))
+            cursor_at = float(t0) + duration
+        keep = {int(r.get('hand_no') or 0) for r, _t, _d in entries}
+        for key in list(anchors):
+            if key not in keep:
+                anchors.pop(key, None)
+        rec, t0, duration = entries[-1]
+        for cand in entries:
+            if now < cand[1] + cand[2]:
+                rec, t0, duration = cand
+                break
+        if now >= t0 + duration:
+            # 기록이 실시간보다 뒤졌다(대기 화면을 오래 봤다) — 이 핸드를 지금부터 다시 본다.
+            t0 = now
+            anchors[int(rec.get('hand_no') or 0)] = t0
+        clock = PB.spectate_frames(rec, t0)
+
+    payload = clock.payload(now)
+    payload.update({
+        'table_id': int(tid),
+        'play_from': 'spectate_hands',
+        'stack_by_seat': {int(k): int(v)
+                          for k, v in (rec.get('start_stacks') or {}).items()},
+        'seat_pid': {int(k): int(v) for k, v in (rec.get('seat_pid') or {}).items()},
+        'showdown': bool(rec.get('showdown')),
+        'winners': list(rec.get('winners') or []),
+    })
+    return payload
 
 
 def _managed_play_state():
@@ -710,6 +811,10 @@ def _ui_timing(st, now=None):
                                         else int(float(st['ui_action_base_deadline']) * 1000)),
             'hero_time_bank': (_hero_clock_params(st)[1]
                                if globals().get('TIMING_ON', False) and st.get('field') else None),
+            # HERO 시계도 한 덩어리로 준다. 예전에는 시작/base/마감이 서로 다른
+            # 응답에서 따로 갱신돼, 한쪽만 늦게 도착하면 호와 숫자가 다른 양을 가리켰다.
+            'hero_clock': _hero_clock_payload(st),
+            'timeline': st.get('ui_timeline'),
             'bot_ready_at_ms': (None if st.get('ui_bot_ready_at') is None
                                 else int(float(st['ui_bot_ready_at']) * 1000)),
             'bot_schedule': [e for e in (st.get('ui_bot_schedule') or [])
@@ -723,6 +828,28 @@ HERO_ACTION_SECONDS = min(120.0, max(1.0, float(os.environ.get('T2_HERO_ACTION_S
 # 액션별 고정비용 가상시간)로 돌아간다 — 호환/fallback 경로로만 남긴다.
 TIMING_ON = TMG.mode() != 'off'
 STREET_GAP_SECONDS = TMG.STREET_SECONDS   # 사람 테이블 보드 공개 기계 시간(봇 테이블과 같은 값)
+
+
+def _hero_clock_payload(st):
+    """HERO 시계 하나(시작·기본 끝·마감·기본초·뱅크초). 없으면 None.
+
+    화면은 이 값만 보고 링과 숫자를 그린다 — 필드가 따로 늦게 도착해 전환이
+    밀리거나 리셋처럼 보이는 경로를 없앤다.
+    """
+    started = st.get('ui_action_started_at')
+    base_end = st.get('ui_action_base_deadline')
+    deadline = st.get('ui_action_deadline')
+    if started is None or base_end is None or deadline is None:
+        return None
+    started, base_end, deadline = float(started), float(base_end), float(deadline)
+    if base_end < started or deadline < base_end:
+        return None
+    return {'token': st.get('ui_action_token'),
+            'started_ms': int(started * 1000),
+            'base_deadline_ms': int(base_end * 1000),
+            'deadline_ms': int(deadline * 1000),
+            'base_seconds': round(base_end - started, 3),
+            'bank_seconds': round(deadline - base_end, 3)}
 
 
 def _hero_clock_params(st):
@@ -770,52 +897,73 @@ def _bot_time_log(event):
 
 
 class _BotSchedule:
-    """사람 테이블 봇 액션의 절대 예정 시각. 엔진은 즉시 계산하고 화면 재생만 이 시각을 따른다.
+    """사람 테이블 핸드 하나의 재생 시각. 엔진은 즉시 계산하고 화면 재생만 이 시각을 따른다.
 
-    봇 결정의 시계는 직전 이벤트가 끝난 시각에 시작하고, 사람과 같은 규칙으로 흐른 시간(elapsed)
-    뒤에 행동한다. 보드 공개는 STREET_GAP_SECONDS. 다음 HERO 결정은 마지막 예정 시각 뒤에만 시작한다.
+    시각의 원본은 `playback_timeline.HandClock` 하나다. 그 클래스의 계약은
+    "다음 이벤트는 이전 이벤트의 모션까지 끝난 뒤에 시작한다" 이므로, 다음 봇의
+    타이머 링은 이전 봇의 액션 모션(칩 이동·폴드·말풍선)이 끝난 뒤에 켜진다.
+    이 클래스는 그 시각을 세션 이벤트의 기존 키(clock_started_ms/act_at_ms/…)로
+    옮겨 적고, 응답에 실을 수 있게 frames 목록을 들고 있는다.
     """
-    def __init__(self, start):
-        self.cursor = float(start)
+    def __init__(self, start, deal=False, hand_no=None):
+        self.tl = PB.HandClock(start, hand_no=hand_no, deal=deal)
         self.events = []
         self.persisted = False
 
+    @property
+    def cursor(self):
+        """다음 이벤트가 시작할 수 있는 가장 이른 시각(초). = 마지막 모션 끝 + GAP."""
+        return self.tl.cursor
+
     def stamp(self, event):
-        if event.get('kind') == 'bot_turn':
-            # 판단 계산 전에 미리 보내는 시계 시작 알림. 시계 값은 뒤따르는 bot_action 과 같고
-            # (같은 커서), 커서는 움직이지 않으며 예정표(events)에도 넣지 않는다.
-            t = event.get('timing')
-            if t:
-                started = self.cursor
-                event['clock_started_ms'] = int(started * 1000)
-                event['base_deadline_ms'] = int((started + float(t['base'])) * 1000)
-                event['bank_deadline_ms'] = int((started + float(t['base'])
-                                                 + float(t['bank_before'])) * 1000)
-            _bot_time_log(event)
-            return event
-        if event.get('kind') == 'street':
-            self.cursor += STREET_GAP_SECONDS
-            event['at_ms'] = int(self.cursor * 1000)
-        elif event.get('timing'):
-            t = event['timing']
-            started = self.cursor
-            act = started + float(t['elapsed'])
-            event['clock_started_ms'] = int(started * 1000)
-            event['act_at_ms'] = int(act * 1000)
-            event['base_deadline_ms'] = int((started + float(t['base'])) * 1000)
-            event['bank_deadline_ms'] = int((started + float(t['base'])
-                                             + float(t['bank_before'])) * 1000)
-            self.cursor = act
+        self.tl.stamp(event)
         _bot_time_log(event)
+        if event.get('kind') == 'bot_turn':
+            return event          # 시계 시작 알림은 예정표(events)에 넣지 않는다
         self.events.append({k: event.get(k) for k in (
-            'kind', 'seat', 'street', 'action', 'amount', 'at_ms', 'clock_started_ms',
-            'act_at_ms', 'base_deadline_ms', 'bank_deadline_ms') if event.get(k) is not None})
+            'kind', 'seat', 'street', 'action', 'amount', 'board', 'at_ms', 'clock_started_ms',
+            'act_at_ms', 'base_deadline_ms', 'bank_deadline_ms', 'motion_ms', 'ends_ms')
+            if event.get(k) is not None})
         return event
 
-    def save(self):
-        st = L.load()
+    def hero(self, base, bank, now):
+        """HERO 차례 프레임. 버튼이 뜨는 순간이 곧 시계 0 이다."""
+        return self.tl.hero(base, bank, now)
+
+    def commit(self, st, view, now=None):
+        """이번 스텝의 예정표·타임라인·HERO 시계를 상태에 넣는다(저장은 부르는 쪽이 한다).
+
+        두 경로(새 핸드/일반 스텝 = _step_sched, 스트림 액션 = _step 직접)가 모두 이
+        한 곳을 지나므로, HERO 시계가 어떤 경로에서도 빠지거나 두 번 시작되지 않는다.
+        """
+        now = time.time() if now is None else now
+        view = view or {}
+        if view.get('hand_no') is not None:
+            self.tl.hand_no = view.get('hand_no')
+        hero_started = None
+        if view.get('type') == 'decision':
+            # HERO 차례면 그 시계도 타임라인의 일부다. 버튼이 뜨는 순간이 시계 0 이므로,
+            # 다른 차례와 같은 규칙(마지막 봇 모션 끝 + GAP 이후)으로 프레임을 찍는다.
+            base_s, bank_s, _hero = _hero_clock_params(st)
+            hero_started = self.hero(base_s, bank_s, max(now, float(self.cursor)))
         st['ui_bot_ready_at'] = self.cursor
         st['ui_bot_schedule'] = self.events
+        st['ui_timeline'] = self.tl.payload(now)
+        st['ui_timeline_hand_no'] = view.get('hand_no')
+        # HERO 시계는 결정 화면이 만들어지는 이 순간 서버가 정한다. 화면은 받은 값을
+        # 표시만 하고, /api/action-clock 왕복으로 시작 시각을 늦추지 않는다.
+        if TIMING_ON and hero_started is not None:
+            token_now = _token(st)
+            if st.get('ui_action_token') != token_now:
+                st['ui_action_token'] = token_now
+                st['ui_action_started_at'] = float(hero_started['at_ms']) / 1000.0
+                st['ui_action_base_deadline'] = float(hero_started['base_deadline_ms']) / 1000.0
+                st['ui_action_deadline'] = float(hero_started['bank_deadline_ms']) / 1000.0
+        return hero_started
+
+    def save(self, view=None, now=None):
+        st = L.load()
+        self.commit(st, view, now)
         L.save(st)
 
 
@@ -837,9 +985,12 @@ def _step_sched(action=None, amount=0, on_bot_action=None):
         return _step(action, amount, on_bot_action=on_bot_action)
     try:
         new_hand = L.load().get('hand_seed') is None
+        hand_no = L.load().get('hand_no')
     except Exception:
         new_hand = False
-    sched = _BotSchedule(time.time() + (HAND_START_SECONDS if new_hand else 0.0))
+        hand_no = None
+    sched = _BotSchedule(time.time() + (HAND_START_SECONDS if new_hand else 0.0),
+                         deal=new_hand, hand_no=hand_no)
 
     def _cb(event):
         sched.stamp(event)
@@ -1721,8 +1872,7 @@ def _step_inner(action, amount, on_bot_action, _mark):
     # 봇 예정표를 이번 저장에 함께 넣는다. 예전에는 _step_sched 가 따로
     # L.load()+L.save() 를 해 SQLite 쓰기 한 번(약 90ms)을 더 썼다.
     if _PENDING_SCHEDULE is not None:
-        st['ui_bot_ready_at'] = _PENDING_SCHEDULE.cursor
-        st['ui_bot_schedule'] = _PENDING_SCHEDULE.events
+        _PENDING_SCHEDULE.commit(st, r.get('view'), now)
         _PENDING_SCHEDULE.persisted = True
     L.save(st)
 
@@ -2143,6 +2293,8 @@ def _wrap(r):
         out['bot_ready_at_ms'] = (None if st.get('ui_bot_ready_at') is None
                                   else int(float(st['ui_bot_ready_at']) * 1000))
         out['server_now_ms'] = int(time.time() * 1000)
+        out['timeline'] = st.get('ui_timeline')
+        out['hero_clock'] = _hero_clock_payload(st)
 
     # A decision deadline belongs to exactly one engine token. Once an action
     # changes the token (or the hand ends), remove it. The next decision is armed
@@ -2754,7 +2906,8 @@ class H(BaseHTTPRequestHandler):
                         finally:
                             _stream_gate_close(stream_id)
                         if _sched is not None and a is not None:
-                            _sched.save()
+                            # 스트림 경로도 같은 commit 을 지나 예정표·타임라인·HERO 시계를 남긴다.
+                            _sched.save(r.get('view'))
                         v = r.get('view') or {}
                         if (not r.get('done') and v.get('error') and _last
                                 and (_last.get('view') or {}).get('type') == 'decision'):

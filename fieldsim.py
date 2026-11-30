@@ -834,6 +834,13 @@ class Field:
             out = copy.deepcopy(res)
             if getattr(run, 'timing', None):
                 out['timing_log'] = list(run.timing_log)
+            # 관전(입장 대기) 화면이 이 핸드를 1배속으로 재생할 수 있게 시작 스택을 남긴다.
+            # 전략·결과에는 영향이 없는 표시용 값이다.
+            out['start_stacks'] = {
+                int(k): int(v) for k, v in (getattr(h, '_start_stacks', {}) or {}).items()}
+            out['seat_pid'] = {
+                int(k): int(v) for k, v in (getattr(h, 'seat_pid', {}) or {}).items()}
+            out['button'] = int(getattr(h, 'button', 0) or 0)
             return out
         return True
 

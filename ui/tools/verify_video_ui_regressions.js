@@ -32,8 +32,12 @@ c2.bubbleAt(2, {action:'check'});
 assert.equal(cls, 'bubble-front');
 assert.equal(bubble.textContent,'체크');
 
-assert(ui.includes('const BOT_ACTION_FEEDBACK_MS = 550;'));
-assert(ui.includes('}, e.act_at_ms ? BOT_ACTION_FEEDBACK_MS'));
+// 2026-12-01 재설계: 화면이 자기 템포(0.55초 피드백)를 더하지 않는다. 서버가 정한
+// 시각(act_at_ms)에 그대로 그리고, 링은 장부(seatRings) 하나가 켜고 끈다.
+assert(!ui.includes('const BOT_ACTION_FEEDBACK_MS'));
+assert(ui.includes('function playbackPlan(nowMs, frame)'));
+assert(ui.includes('const seatRings = new Map();'));
+assert(ui.includes('}, e.act_at_ms ? 0 : terminalFold(ss, e) ? 0 : paceMs(e));'));
 assert(ui.includes('봇 판단 계산 중…'));
 console.log('PASS: normal/fold/side-pot labels, bubble stacking, scheduled action visibility and non-fabricated compute status');
 

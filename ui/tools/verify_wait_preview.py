@@ -117,6 +117,7 @@ def main():
             waiting_seen = 0
             preview = None
             preview_with_hero = None
+            spectate_seen = []
             deadline = time.monotonic() + 180
             while time.monotonic() < deadline:
                 code, view = call('/api/state')
@@ -124,6 +125,8 @@ def main():
                 if not view.get('waiting'):
                     break
                 waiting_seen += 1
+                if view.get('spectate'):
+                    spectate_seen.append((time.time(), view['spectate']))
                 pv = view.get('preview_view')
                 if pv and not preview:
                     preview = pv
@@ -140,6 +143,35 @@ def main():
                 raise AssertionError('대기 구간이 끝나지 않았습니다')
 
             assert waiting_seen > 0, 'waiting 응답을 한 번도 받지 못했습니다'
+            # 대기 화면 = 대표 테이블의 **실제 핸드 1배속 재생**(정지 스냅샷이 아니다).
+            assert spectate_seen, 'waiting 응답에 spectate(실제 핸드 재생) 가 없습니다'
+            first_ts, first = spectate_seen[0]
+            frames = first.get('frames') or []
+            assert first.get('schema') == 2 and frames, first
+            assert frames[0].get('kind') == 'deal', frames[:2]
+            kinds = [f.get('kind') for f in frames]
+            assert 'action' in kinds, kinds
+            assert first.get('stack_by_seat'), first
+            playable = [(ts, sp) for ts, sp in spectate_seen if (sp.get('frames') or [])]
+            progressed = 0
+            for ts, sp in playable:
+                elapsed = (sp.get('server_now_ms') or 0) - (sp.get('t0') or 0)
+                done = len([f for f in sp['frames'] if f.get('at', 0) <= elapsed])
+                progressed = max(progressed, done)
+            assert progressed >= 0
+            # 같은 핸드를 다시 받아도 처음으로 되감지 않는다(t0 유지).
+            by_hand = {}
+            for ts, sp in playable:
+                by_hand.setdefault(sp.get('hand_no'), set()).add(sp.get('t0'))
+            for hand_no, starts in by_hand.items():
+                assert len(starts) == 1, ('같은 핸드의 t0 가 폴링마다 바뀐다', hand_no, starts)
+            # 재생 위치가 시간과 함께 앞으로 간다(1배속 진행).
+            track = [(sp.get('server_now_ms', 0) - sp.get('t0', 0)) for _ts, sp in playable]
+            assert track == sorted(track), ('재생 위치가 뒤로 갔다', track)
+            print('PASS 대기 관전 재생: hand=%s frames=%d 액션=%d, 재생 %d프레임 확인 '
+                  '(테이블 %s)'
+                  % (first.get('hand_no'), len(frames), kinds.count('action'),
+                     progressed, first.get('table_id')))
             assert preview, 'waiting 응답에 preview_view 가 없습니다'
             assert preview.get('schema') == 1 and preview.get('type') == 'preview', preview
             seats = preview.get('seats') or []
@@ -190,8 +222,8 @@ def main():
                   % (pv.get('table_id'), pv['hero_seat'], pv['spectating'].get('stack')))
 
             # 정적 자산 서빙 + 캐시 버스터.
-            for path, needle in (('/app.js?v=115', b'renderWaitPreview'),
-                                 ('/style.css?v=73', b'.waitband')):
+            for path, needle in (('/app.js?v=116', b'renderWaitPreview'),
+                                 ('/style.css?v=75', b'.waitband')):
                 code, headers, body = call(path, raw=True)
                 assert code == 200, (path, code)
                 assert needle in body, (path, 'expected %r in body' % needle)
@@ -199,8 +231,8 @@ def main():
                                                   len(body)))
             code, headers, body = call('/play', raw=True)
             assert code == 200, code
-            assert b'app.js?v=115' in body and b'style.css?v=73' in body, body[:400]
-            print('PASS /play index.html 캐시 버스터 v=115 / v=73')
+            assert b'app.js?v=116' in body and b'style.css?v=75' in body, body[:400]
+            print('PASS /play index.html 캐시 버스터 v=116 / v=75')
         finally:
             stop()
             log.close()

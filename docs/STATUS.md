@@ -48,6 +48,42 @@
   `ui/tools/verify_wait_preview_js.py`(quickjs 가짜 DOM — 띠 문구·진행률·재그리기 생략·시트 처리).
 - `?v=` app.js 114→115, style.css 72→73.
 
+## 0-2. 2026-12-01 타이머·모션·대기 전면 재설계 (fix/lag-and-sync)
+
+설계: `docs/design/TIMER_MOTION_REDESIGN_20261201.md` §4. 사용자 지시 4개를 그대로 구현했다.
+이전 절(0-1)의 임시 보정(550ms 피드백, 늦은 링, 추측 링, 재접속 재그리기)은 **모두 삭제**했다.
+
+- **시계는 하나**: `playback_timeline.HandClock` 이 핸드 하나의 재생 커서를 가진다. 계약은
+  `다음 이벤트 시작 >= 이전 이벤트 시작 + 그 모션 길이 + GAP(200ms)` 하나다. 그래서
+  "이전 봇 모션이 끝난 뒤 다음 봇 타이머가 켜진다"가 화면 눈금이 아니라 산술로 보장된다.
+  `timing.py` 의 `max(1.5초, 계산)` 모델은 그대로다(판단 시간은 손대지 않았다).
+- **모션 상수는 서버 소유**(`playback_timeline.ACTION_MOTION_MS`): 폴드 550ms(=`--fold-anim`),
+  칩 이동 350ms(`.chips transition`), 보드 공개 900ms, 액션 사이 GAP 200ms.
+  `verify_motion_constants.py` 가 CSS·app.js·서버를 비교한다.
+- **화면은 시킹 플레이어**: `playbackPlan(now, frame)` — 지난 프레임은 즉시, 앞 프레임만 예약.
+  화면이 시간을 더하지 않는다(0.55초 피드백·늦은 링 없음).
+- **링의 주인은 하나**: 좌석 링 장부(`seatRings`) + 0.1초 ticker 하나. `showBotTurn`(bot_turn 알림)과
+  예정표(`noteSchedule`)가 구간만 넣고, 행동이 그려질 때 빠진다. 좌석별 setInterval·추측 링·
+  재접속 재그리기는 삭제.
+- **이중 타이머**: HERO 시계는 `hero_clock` 한 덩어리(시작·기본끝·마감·기본초·뱅크초)로만 온다.
+  숫자는 기본 중엔 기본 잔여 초, 타임뱅크에서는 `TIME BANK` + 뱅크 잔여 초. 호는 시작→마감을
+  한 번도 리셋하지 않고 줄어든다(기본이 끝나도 0%로 돌아가지 않는다). 서버가 결정을 만드는
+  순간 시계를 정하므로 화면은 `/api/action-clock` 왕복 없이 표시만 한다(엔드포인트는 호환 유지).
+- **서버 시각 동기화**: 응답마다 오프셋을 덮어쓰지 않고, 왕복이 가장 짧은 표본만 채택한다
+  (`noteClockSample`, `req()` 가 송수신 시각을 넘긴다).
+- **입장 대기 = 실제 핸드 1배속 관전**: 워커가 대표 테이블(hybrid 대회에서도 그 한 테이블만 진짜 엔진,
+  `format_rules.spectate_table`)의 최근 2핸드를 요약해 `spectate_hands` 에 남기고, waiting 응답의
+  `spectate` 로 같은 프레임 형식을 내려 준다. 화면은 `t0` 기준 1배속으로 딜·베팅·보드·쇼다운을
+  재생한다(정지 스냅샷 아님). 같은 핸드는 폴링마다 되감지 않는다(t0 유지).
+  대기 응답은 `S.view/handNo/stage` 를 덮지 않고, 늦게 도착한 대기 응답은 화면 세대(`S.liveGen`)
+  비교로 버린다 — 방금 뜬 결정 화면을 덮어쓰지 않는다.
+- 검사: `verify_timeline_contract.py`(실제 엔진 프레임 불변식), `verify_timeline_player_js.py`
+  (가짜 시계 — 순서·모션 후 링·따라잡기), `verify_hero_clock_js.py`(기본→타임뱅크 즉시 전환·호 연속),
+  `verify_playback_measured.py`(격리 HTTP — ② 모션 끝→다음 타이머, ③ 기본 0→타임뱅크),
+  `verify_wait_preview.py` 에 관전 재생(프레임·t0 유지·진행) 확인 추가, `verify_js_syntax.py`(quickjs).
+  `predeploy_check.sh` 에 모두 넣었다.
+- `?v=` app.js 115→116, style.css 74→75. 모듈 추가: `playback_timeline.py`(setup_run_dir·install 포함).
+
 ## 1. 배포
 
 | 브랜치 | 상태 |

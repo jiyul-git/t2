@@ -338,6 +338,81 @@ def _vclock_hand_seconds_v2(res):
     return max(1.0, mech + think)
 
 
+# ---------- 입장 대기(관전)용 핸드 기록 ----------
+# 대기 화면은 정지된 스냅샷이 아니라 대표 테이블의 실제 핸드를 1배속으로 보여 준다.
+# 기록은 그 테이블의 최근 핸드 몇 개만, 작은 요약으로만 남긴다(상태 파일 크기 제한).
+SPECTATE_KEEP_HANDS = 2
+SPECTATE_MAX_TABLES = 3
+
+
+def _spectate_hand_record(res, tb, tid, start, end):
+    """끝난 봇 핸드 하나를 관전 재생에 필요한 만큼만 요약한다.
+
+    홀카드는 화면에 실제로 공개된 것(showdown/all-in 공개)만 담는다 —
+    아직 보이지 않은 봇 카드를 대기 화면에 미리 보여 주지 않는다.
+    """
+    if not isinstance(res, dict):
+        return None
+    log = []
+    for row in (res.get('full_log') or []):
+        try:
+            log.append([str(row[0]), int(row[1]), str(row[2]), int(row[3] or 0)])
+        except (TypeError, ValueError, IndexError):
+            continue
+    if not log:
+        return None
+    timing = []
+    for t in (res.get('timing_log') or []):
+        try:
+            timing.append({'seat': int(t.get('seat')), 'street': str(t.get('street')),
+                           'elapsed': round(float(t.get('elapsed') or 0.0), 3),
+                           'base': round(float(t.get('base') or 0.0), 3),
+                           'bank_before': round(float(t.get('bank_before') or 0.0), 3),
+                           'timed_out': bool(t.get('timed_out'))})
+        except (TypeError, ValueError):
+            continue
+    shown = {}
+    for seat, cards in (res.get('shown_hole') or {}).items():
+        try:
+            shown[int(seat)] = [str(c) for c in (cards or [])]
+        except (TypeError, ValueError):
+            continue
+    return {'hand_no': int(getattr(tb, 'hands', 0) or 0), 'table_id': int(tid),
+            'start': round(float(start), 3), 'end': round(float(end), 3),
+            'full_log': log, 'board': list(res.get('board') or []),
+            'start_stacks': {int(k): int(v)
+                             for k, v in (res.get('start_stacks') or {}).items()},
+            'seat_pid': {int(k): int(v) for k, v in (res.get('seat_pid') or {}).items()},
+            'shown_hole': shown,
+            'show_order': [int(x) for x in (res.get('show_order') or [])],
+            'winners': [int(x) for x in (res.get('winners') or [])],
+            'pot': int(res.get('pot') or 0),
+            'showdown': bool(res.get('showdown')),
+            'button': int(res.get('button') or 0)}
+
+
+def _store_spectate_hand(st, tid, hand):
+    """대표 테이블의 최근 핸드만 상태에 남긴다(테이블 수·핸드 수 모두 상한)."""
+    if not isinstance(hand, dict) or not hand.get('full_log'):
+        return
+    reels = st.setdefault('spectate_hands', {})
+    if not isinstance(reels, dict):
+        reels = st['spectate_hands'] = {}
+    arr = reels.setdefault(str(tid), [])
+    if arr and arr[-1].get('hand_no') == hand.get('hand_no'):
+        arr[-1] = hand
+    else:
+        arr.append(hand)
+    del arr[:-SPECTATE_KEEP_HANDS]
+    if len(reels) > SPECTATE_MAX_TABLES:
+        # 최근에 핸드를 올린 테이블만 남긴다(오래된 테이블은 관전 대상이 아니다).
+        order = sorted(reels,
+                       key=lambda k: float((reels[k] or [{}])[-1].get('end') or 0.0),
+                       reverse=True)
+        for k in order[SPECTATE_MAX_TABLES:]:
+            reels.pop(k, None)
+
+
 def _vclock_book_subset(packed, pids):
     owners = {str(x) for x in pids}
     return RD.copy_book_d({
@@ -453,6 +528,7 @@ def _vclock_table_task(mini, tid, target_seconds, session_end, frozen,
                 'end': float(end),
                 'players': players,
                 'table': copy.deepcopy(row),
+                'hand': _spectate_hand_record(res, tb, tid, local, end),
                 'tilt': {
                     p: copy.deepcopy((out.get('tilt') or {}).get(p))
                     for p in pids
@@ -774,6 +850,9 @@ def apply_vclock_events(st, events_by_table, cursors, target_seconds,
         if e.get('time_banks'):
             fd.setdefault('time_banks', {}).update(e['time_banks'])
         notes.extend(e.get('notes') or [])
+        if e.get('hand'):
+            # 입장 대기 화면이 이 테이블의 실제 핸드를 1배속으로 재생한다.
+            _store_spectate_hand(st, tid, e['hand'])
         if e.get('bot_log'):
             bot_log.append(e['bot_log'])
 

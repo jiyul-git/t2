@@ -241,8 +241,15 @@ def coarse_table_task(mini, tid, target_seconds, session_end, frozen,
 
 def use_coarse(mini, tid, frozen=None):
     """이 테이블을 통계로 진행해도 되는가. hybrid 대회이고, 앉아 있는 실제 사람(sitout 포함)이 없고,
-    그 포맷의 보정 라이브러리가 있을 때만."""
+    그 포맷의 보정 라이브러리가 있을 때만.
+
+    단, 입장 대기 화면이 실제 핸드를 1배속으로 보여 줄 **대표 테이블 하나**는 통계가 아니라
+    진짜 엔진으로 돌린다(`field.spectate_table`). 통계 진행에는 핸드 내용(액션·보드·쇼다운)이
+    없으므로 그 화면에 쓸 것이 없다.
+    """
     rules = mini.get('format_rules') or {}
+    if str(rules.get('spectate_table') or '') == str(int(tid)):
+        return False
     if rules.get('field_backend') != 'hybrid':
         return False
     # 워커는 자기 테이블만 받는다(mini). 남은 테이블 수는 대회 전체 문맥(frozen)의 남은 인원으로 본다.

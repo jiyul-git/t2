@@ -278,6 +278,17 @@ def advance(event, target, budget=18, parallel=True):
     f0 = L._load_field(st['field'])
     _close_admission(st, event, f0)
     hero_table = f0.players.get(f0.hero_pid, {}).get('table')
+    # 입장 대기 화면은 대표 테이블 하나의 **실제 핸드**를 1배속으로 보여 준다. hybrid 대회에서
+    # 관찰되지 않는 테이블은 통계로 진행되므로(핸드 내용이 없다), 그 한 테이블만 진짜 엔진으로
+    # 돌린다. 비용은 테이블 하나분이고, 고른 테이블은 대회 내내 유지한다.
+    _fr = st['field'].setdefault('format_rules', {})
+    if not _fr.get('spectate_table'):
+        cands = [tb for tb in f0.tables.values()
+                 if tb.n() >= 2 and tb.id != hero_table]
+        if cands:
+            # 가장 큰 테이블 중 **번호가 큰** 쪽. 입장하는 사람은 보통 번호가 작은 테이블에 앉으므로,
+            # 관전 대상이 내 테이블과 겹치는 일을 줄인다.
+            _fr['spectate_table'] = int(max(cands, key=lambda t: (t.n(), t.id)).id)
     if (event.get('enter_requested') and hero_table is not None
             and str(hero_table) not in pending and
             float(f0.tables[hero_table].virtual_seconds) >= _enter_time(event)):

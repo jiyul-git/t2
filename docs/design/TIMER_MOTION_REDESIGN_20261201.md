@@ -4,7 +4,9 @@
 10초 타이머 끝났는데도 타임뱅크로 전환이 느리고, 이전 봇 액션 모션이 끝나지도 않았는데 다음 봇 타이머가
 켜지질 않나. 지금 수정할수록 더 산으로 가니깐 상황 먼저 정리하고 설계하고 뜯어고쳐야 될 거 같아."
 
-이 문서는 **구현 전 정리 문서**다. 코드는 아직 바꾸지 않는다(카드 문양 수정 `a1fd38f`만 별도로 push).
+이 문서는 **구현 전 정리 문서**다. 구현은 2026-12-01 에 끝났다 — 실제 구현 요약과 검사 결과는
+`docs/STATUS.md` 0-2 절, 코드는 `playback_timeline.py`·`ui/server/ui_server.py`(`_BotSchedule`)·`ui/web/app.js`
+(`playbackPlan`, `seatRings`, `heroClockState`, `spectate*`)에 있다. 아래 §8 열린 질문의 답은 사용자 지시로 확정됐다.
 근거는 `ui/web/app.js`, `ui/server/ui_server.py`, `timing.py`, `session.py`, 그리고 2026-12-01 영상 3건이다.
 
 ---

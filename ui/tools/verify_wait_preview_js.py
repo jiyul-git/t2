@@ -17,9 +17,11 @@ import quickjs
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = (ROOT / 'ui/web/app.js').read_text(encoding='utf-8')
-HEAD = '/* ---------------- 입장 대기: 관전 미리보기'
+HEAD = '/* ---------------- 입장 대기: 실제 핸드 1배속 관전 ----------------'
 TAIL = '/* ---------------- 응답 반영 ---------------- */'
 block = SRC[SRC.index(HEAD):SRC.index(TAIL)]
+APPLY = SRC[SRC.index('function applyEntry('):SRC.index('/* 예전에는 화면이 다음 차례를 추측해')]
+assert 'function applyEntry' in APPLY
 assert 'function renderWaitPreview' in block and 'function waitBandText' in block
 
 HARNESS = r"""
@@ -58,8 +60,18 @@ function $(sel) {
 var rendered = {};
 function rend(name) { return function () { rendered[name] = (rendered[name] || 0) + 1; }; }
 var renderTop = rend('top'), renderSeats = rend('seats'), renderChips = rend('chips'),
-    renderBoard = rend('board'), renderHero = rend('hero');
+    renderBoard = rend('board'), renderHero = rend('hero'), renderPot = rend('pot');
+var mockNow = 5000;
+function serverNow() { return mockNow; }
+var setInterval = setIntervalStub, clearInterval = clearIntervalStub;
 function stopReplay() {} function closeRaise() {} function clearBubbles() {} function resetFolding() {}
+function clearAllSeatClocks() {} function stopSpectate() {}
+function markFold() {} function bubbleAt() {} function esc(x) { return x; }
+var BOARD_AT = {preflop: 0, flop: 3, turn: 4, river: 5};
+var intervals = 0;
+function setIntervalStub(fn) { intervals++; return intervals; }
+function clearIntervalStub(id) {}
+
 function hideOverlay() { calls.push('hideOverlay'); }
 var S = {};
 var progress = {style: {}};
@@ -137,13 +149,55 @@ renderWaitPreview({message: '예약한 대회의 시작을 기다리고 있습�
 out.push(progressBar.hidden === true);
 out.push(nodes['.wbtxt'].textContent === '관전 중 · 대회 시작을 기다리는 중');
 
+// 대기 미리보기는 내 화면 상태(결정 화면 기준값)를 덮지 않는다.
+S.view = {type: 'decision', hand_no: 77};
+S.view0 = S.view; S.handNo = 77; S.stage = 'flop';
+renderWaitPreview({message: 'x'}, mk({table_id: 9}));
+out.push(S.view && S.view.hand_no === 77 && S.handNo === 77 && S.stage === 'flop');
+
+// 관전 타임라인: 같은 핸드를 다시 받아도 처음부터 되감지 않는다.
+var spec = {table_id: 1, hand_no: 5, t0: 1000, stack_by_seat: {'1': 1000},
+            seat_pid: {'1': 11}, frames: [{kind: 'deal', at: 0, ms: 7500, end: 7500, at_ms: 1000}]};
+renderWaitPreview({message: 'x'}, mk(), spec);
+out.push(SPECTATE.key === '1|5');
+var oldT0 = SPECTATE.t0;
+renderWaitPreview({message: 'x'}, mk(), spec);
+out.push(SPECTATE.key === '1|5' && SPECTATE.t0 === oldT0);
+// 다른 핸드가 오면 새로 시작한다.
+renderWaitPreview({message: 'x'}, mk(), {table_id: 1, hand_no: 6, t0: 9000,
+  stack_by_seat: {'1': 1000}, seat_pid: {'1': 11},
+  frames: [{kind: 'deal', at: 0, ms: 7500, end: 7500, at_ms: 9000}]});
+out.push(SPECTATE.key === '1|6' && SPECTATE.t0 === 9000);
+
+// 재생 위치가 시간에 따라 앞으로 간다(프레임 순서대로 반영).
+mockNow = 1000;
+var spec2 = {table_id: 3, hand_no: 9, t0: 1000, stack_by_seat: {'1': 1000, '2': 1000},
+  seat_pid: {'1': 11, '2': 12},
+  frames: [
+    {kind: 'deal', at: 0, ms: 100, end: 100, at_ms: 1000},
+    {kind: 'action', at: 1000, ms: 350, end: 1350, seat: 1, street: 'preflop',
+     action: 'call', amount: 200, act_at_ms: 2000, clock_started_ms: 1000},
+    {kind: 'action', at: 2000, ms: 550, end: 2550, seat: 2, street: 'preflop',
+     action: 'fold', amount: 0, act_at_ms: 3000, clock_started_ms: 2000}
+  ]};
+renderWaitPreview({message: 'x'}, mk({table_id: 3, seats: [
+  {seat: 1, pid: 11, pos: 'BTN', stack: 1000}, {seat: 2, pid: 12, pos: 'SB', stack: 1000}]}), spec2);
+out.push(SPECTATE.cursor === 1);                       // 딜만 지났다
+var seat1 = SPECTATE.ss.seats.find(function (x) { return x.seat === 1; });
+out.push(seat1.bet === 0);
+mockNow = 2200; spectateSeek();
+out.push(SPECTATE.cursor === 2 && seat1.bet === 200);  // 콜 반영
+mockNow = 3200; spectateSeek();
+var seat2 = SPECTATE.ss.seats.find(function (x) { return x.seat === 2; });
+out.push(SPECTATE.cursor === 3 && seat2.in_hand === false);  // 폴드 반영
+
 var bad = [];
 for (var i = 0; i < out.length; i++) { if (!out[i]) { bad.push(i); } }
 JSON.stringify({ok: bad.length === 0, failed: bad, n: out.length});
 """
 
 ctx = quickjs.Context()
-ctx.eval(HARNESS + block)
+ctx.eval(HARNESS + APPLY + block)
 res = ctx.eval(CHECKS)
 print(res)
 data = json.loads(res)
