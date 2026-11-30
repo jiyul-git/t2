@@ -22,6 +22,10 @@ echo "=== static webp assets (alpha, references, mime) ==="
 python3 ui/tools/verify_webp_assets.py
 
 echo
+echo "=== card layout (corner index vs center pip, every card size) ==="
+python3 ui/tools/verify_card_layout.py
+
+echo
 echo "=== isolated fresh installation and real server startup ==="
 # The verifier removes PYTHONPATH in every installed child process.
 python3 ui/tools/verify_fresh_install_startup.py

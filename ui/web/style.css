@@ -368,6 +368,7 @@ input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-ca
 #herocards .hero-slot .card {
   --card-w: var(--hero-card-w);
   --card-h: var(--hero-card-h);
+  /* 히어로 카드만 크기가 커서 중앙 문양을 조금 더 키운다(모서리 블록과는 여전히 분리). */
   font-size: 14px;
   position: absolute;
   inset: 0;
@@ -389,16 +390,26 @@ input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-ca
   transform: translateY(-6px);
   box-shadow: 0 0 0 2px var(--gold), 0 5px 12px rgba(0,0,0,.55);
 }
+/* 모서리 인덱스와 중앙 문양이 **어떤 카드 크기에서도 겹치지 않게** 잡는다.
+ * 예전에는 모서리 여백이 3px/2px 고정이고 문양이 카드 폭의 44% 라, 작은 카드(좌석 mini 24px,
+ * 보드 40px)에서 모서리 아래 작은 문양과 중앙 문양이 붙었다(2026-12-01 사진: 9♥·A♥·K♥).
+ * 규칙(폭 기준): 모서리 블록 ≤ 22% + 중앙 문양 40% + 모서리 블록 ≤ 22% = 100% 를 지킨다.
+ *   모서리 블록 폭 ≈ left여백 6% + 랭크 글자(0.26em 글꼴의 약 0.7배) ≈ 6% + 18% = 24% 이고
+ *   중앙 문양은 40% 로 가운데(30%~70%)에 놓이므로 좌우 각각 6% 이상 여유가 생긴다.
+ * 높이도 모서리 블록(랭크+작은 문양)이 카드 높이의 35% 안쪽, 중앙 문양이 30~70% 라 세로로도 겹치지 않는다. */
 .card .ix { position: absolute; display: flex; flex-direction: column;
   align-items: center; gap: 1px;
-  font-size: calc(var(--card-w) * .30); letter-spacing: -.4px; }
-.card .ix.tl { left: 3px; top: 2px; }
-.card .ix.br { right: 3px; bottom: 2px; transform: rotate(180deg); }
-.card .ix i { font-style: normal; font-size: .62em; opacity: .92; }
-.card .pip { position: absolute; inset: 0; margin: auto; width: 44%; height: 44%;
+  font-size: calc(var(--card-w) * .26); letter-spacing: 0; }
+.card .ix.tl { left: calc(var(--card-w) * .06); top: calc(var(--card-h) * .035); }
+.card .ix.br { right: calc(var(--card-w) * .06); bottom: calc(var(--card-h) * .035);
+  transform: rotate(180deg); }
+.card .ix i { font-style: normal; font-size: .56em; opacity: .92; }
+.card .pip { position: absolute; inset: 0; margin: auto; width: 40%; height: 40%;
   fill: currentColor; opacity: .96; }
 .card .pip.glyph { width: auto; height: auto; display: flex; align-items: center;
-  justify-content: center; font-size: calc(var(--card-w) * .52); }
+  justify-content: center; font-size: calc(var(--card-w) * .46); }
+/* 히어로 카드(54px)는 폭이 넓어 중앙 문양을 원래 크기(44%)대로 둘 수 있다. */
+#herocards .hero-slot .card .pip { width: 44%; height: 44%; }
 .card.slot .ix, .card.slot .pip { display: none; }
 .card.back {
   background: repeating-linear-gradient(45deg, #2f4f7d 0 5px, #24406a 5px 10px);
@@ -409,10 +420,13 @@ input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-ca
   background: rgba(255,255,255,.05); box-shadow: none;
   border: 1px dashed rgba(255,255,255,.13);
 }
+/* 좌석 mini 카드는 24px 라 모서리 밑에 작은 문양까지 넣으면 중앙 문양과 반드시 겹친다.
+ * 그래서 mini 는 **랭크 + 중앙 문양**만 크게 둔다(사진 속 9♥·A♥ 처럼 하트가 두 개 붙어 보이던 원인). */
 .card.mini { --card-w: 24px; --card-h: 34px; border-radius: 4px; }
 .card.mini .ix.br { display: none; }
-.card.mini .ix { font-size: 8px; }
-.card.mini .pip { width: 58%; height: 58%; }
+.card.mini .ix { font-size: 8px; gap: 0; }
+.card.mini .ix i { display: none; }
+.card.mini .pip { width: 48%; height: 48%; }
 .card.deal { animation: deal .32s ease-out backwards; }
 @keyframes deal {
   from { transform: translateY(-26px) rotateY(90deg); opacity: 0; }
