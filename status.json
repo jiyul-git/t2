@@ -1,10 +1,10 @@
 {
  "schema": "lab_status_v1",
- "status": "ok",
- "time": "2026-11-30T12:25:14Z",
+ "status": "warn",
+ "time": "2026-11-30T16:57:33Z",
  "host": "DESKTOP-FUUG7O5",
  "owner": "t2-lab",
- "uptime_h": 6.2,
+ "uptime_h": 10.8,
  "mode": "live",
  "code_release": "4e39956370",
  "code_sha": "4e3995637",
@@ -22,7 +22,7 @@
   ]
  },
  "mem_avail_gb": null,
- "disk_free_gb": 82.2,
+ "disk_free_gb": 82.1,
  "paused": {
   "all": false,
   "stacks": []
@@ -34,8 +34,8 @@
    "unit": "board_7",
    "started": "2026-11-30T09:52:54Z",
    "progress": "0/3 묶음",
-   "cpu_idle_min": 0,
-   "file_idle_min": 10
+   "cpu_idle_min": 5,
+   "file_idle_min": 5
   },
   {
    "stack": "30",
@@ -44,7 +44,7 @@
    "started": "2026-11-30T09:52:57Z",
    "progress": "0/3 묶음",
    "cpu_idle_min": 0,
-   "file_idle_min": 11
+   "file_idle_min": 7
   }
  ],
  "stacks": {
@@ -52,7 +52,7 @@
    "phase": "boards",
    "why": "보드 번호 6/20 끝",
    "step": 2,
-   "coord_tip_age_h": 352.3,
+   "coord_tip_age_h": 356.8,
    "stall_streak": 0,
    "boards": {
     "1": {
@@ -62,7 +62,7 @@
       "s2_t10_A": "done",
       "s2_t20_A": "done"
      },
-     "tip_age_h": 79.5,
+     "tip_age_h": 84.1,
      "claim": null
     },
     "2": {
@@ -72,7 +72,7 @@
       "s2_t10_B": "done",
       "s2_t20_B": "done"
      },
-     "tip_age_h": 79.6,
+     "tip_age_h": 84.1,
      "claim": null
     },
     "3": {
@@ -82,7 +82,7 @@
       "s2_t11_A": "done",
       "s2_t21_A": "done"
      },
-     "tip_age_h": 66.0,
+     "tip_age_h": 70.5,
      "claim": null
     },
     "4": {
@@ -92,7 +92,7 @@
       "s2_t11_B": "done",
       "s2_t21_B": "done"
      },
-     "tip_age_h": 66.0,
+     "tip_age_h": 70.5,
      "claim": null
     },
     "5": {
@@ -102,7 +102,7 @@
       "s2_t12_A": "done",
       "s2_t22_A": "done"
      },
-     "tip_age_h": 2.5,
+     "tip_age_h": 7.0,
      "claim": null
     },
     "6": {
@@ -112,7 +112,7 @@
       "s2_t12_B": "done",
       "s2_t22_B": "done"
      },
-     "tip_age_h": 2.5,
+     "tip_age_h": 7.0,
      "claim": null
     },
     "7": {
@@ -122,7 +122,7 @@
       "s2_t13_A": "none",
       "s2_t23_A": "none"
      },
-     "tip_age_h": 0.6,
+     "tip_age_h": 0.3,
      "claim": "t2-lab"
     },
     "8": {
@@ -132,79 +132,79 @@
       "s2_t13_B": "none",
       "s2_t23_B": "none"
      },
-     "tip_age_h": 0.7,
+     "tip_age_h": 0.3,
      "claim": "t2-lab"
     },
     "9": {
      "done": false,
      "bundles": {
-      "s2_t04_A": "none",
+      "s2_t04_A": "partial",
       "s2_t14_A": "none"
      },
-     "tip_age_h": 428.2,
+     "tip_age_h": 0.1,
      "claim": null
     },
     "10": {
      "done": false,
      "bundles": {
-      "s2_t04_B": "none",
+      "s2_t04_B": "partial",
       "s2_t14_B": "none"
      },
-     "tip_age_h": 424.3,
+     "tip_age_h": 0.1,
      "claim": null
     },
     "11": {
      "done": false,
      "bundles": {
-      "s2_t05_A": "none",
+      "s2_t05_A": "partial",
       "s2_t15_A": "none"
      },
-     "tip_age_h": 416.7,
+     "tip_age_h": 0.1,
      "claim": null
     },
     "12": {
      "done": false,
      "bundles": {
-      "s2_t05_B": "none",
+      "s2_t05_B": "partial",
       "s2_t15_B": "none"
      },
-     "tip_age_h": 413.7,
+     "tip_age_h": 0.1,
      "claim": null
     },
     "13": {
      "done": false,
      "bundles": {
-      "s2_t06_A": "none",
+      "s2_t06_A": "partial",
       "s2_t16_A": "none"
      },
-     "tip_age_h": 407.9,
+     "tip_age_h": 0.0,
      "claim": null
     },
     "14": {
      "done": false,
      "bundles": {
-      "s2_t06_B": "none",
+      "s2_t06_B": "partial",
       "s2_t16_B": "none"
      },
-     "tip_age_h": 404.8,
+     "tip_age_h": 0.1,
      "claim": null
     },
     "15": {
      "done": false,
      "bundles": {
-      "s2_t07_A": "none",
+      "s2_t07_A": "partial",
       "s2_t17_A": "none"
      },
-     "tip_age_h": 399.8,
+     "tip_age_h": 0.1,
      "claim": null
     },
     "16": {
      "done": false,
      "bundles": {
-      "s2_t07_B": "none",
+      "s2_t07_B": "partial",
       "s2_t17_B": "none"
      },
-     "tip_age_h": 365.5,
+     "tip_age_h": 0.1,
      "claim": null
     },
     "17": {
@@ -213,7 +213,7 @@
       "s2_t08_A": "none",
       "s2_t18_A": "none"
      },
-     "tip_age_h": 359.6,
+     "tip_age_h": 364.2,
      "claim": null
     },
     "18": {
@@ -222,25 +222,25 @@
       "s2_t08_B": "none",
       "s2_t18_B": "none"
      },
-     "tip_age_h": 356.4,
+     "tip_age_h": 361.0,
      "claim": null
     },
     "19": {
      "done": false,
      "bundles": {
-      "s2_t09_A": "none",
+      "s2_t09_A": "partial",
       "s2_t19_A": "none"
      },
-     "tip_age_h": 352.5,
+     "tip_age_h": 0.1,
      "claim": null
     },
     "20": {
      "done": false,
      "bundles": {
-      "s2_t09_B": "none",
+      "s2_t09_B": "partial",
       "s2_t19_B": "none"
      },
-     "tip_age_h": 515.4,
+     "tip_age_h": 0.0,
      "claim": null
     }
    }
@@ -249,7 +249,7 @@
    "phase": "boards",
    "why": "보드 번호 0/20 끝",
    "step": 6,
-   "coord_tip_age_h": 79.0,
+   "coord_tip_age_h": 83.6,
    "stall_streak": 0,
    "boards": {
     "1": {
@@ -260,7 +260,7 @@
       "s6_t20_A": "partial",
       "s6_t30_A": "partial"
      },
-     "tip_age_h": 79.0,
+     "tip_age_h": 83.5,
      "claim": null
     },
     "2": {
@@ -271,7 +271,7 @@
       "s6_t20_B": "partial",
       "s6_t30_B": "none"
      },
-     "tip_age_h": 79.0,
+     "tip_age_h": 83.5,
      "claim": null
     },
     "3": {
@@ -282,7 +282,7 @@
       "s6_t21_A": "partial",
       "s6_t31_A": "none"
      },
-     "tip_age_h": 79.0,
+     "tip_age_h": 83.5,
      "claim": null
     },
     "4": {
@@ -293,7 +293,7 @@
       "s6_t21_B": "partial",
       "s6_t31_B": "partial"
      },
-     "tip_age_h": 79.0,
+     "tip_age_h": 83.5,
      "claim": null
     },
     "5": {
@@ -304,7 +304,7 @@
       "s6_t22_A": "partial",
       "s6_t32_A": "partial"
      },
-     "tip_age_h": 68.7,
+     "tip_age_h": 73.2,
      "claim": null
     },
     "6": {
@@ -315,7 +315,7 @@
       "s6_t22_B": "partial",
       "s6_t32_B": "partial"
      },
-     "tip_age_h": 79.0,
+     "tip_age_h": 83.5,
      "claim": null
     },
     "7": {
@@ -326,7 +326,7 @@
       "s6_t23_A": "none",
       "s6_t33_A": "partial"
      },
-     "tip_age_h": 78.6,
+     "tip_age_h": 83.2,
      "claim": null
     },
     "8": {
@@ -337,7 +337,7 @@
       "s6_t23_B": "partial",
       "s6_t33_B": "none"
      },
-     "tip_age_h": 79.0,
+     "tip_age_h": 83.5,
      "claim": null
     },
     "9": {
@@ -348,7 +348,7 @@
       "s6_t24_A": "partial",
       "s6_t34_A": "none"
      },
-     "tip_age_h": 79.0,
+     "tip_age_h": 83.5,
      "claim": null
     },
     "10": {
@@ -359,7 +359,7 @@
       "s6_t24_B": "none",
       "s6_t34_B": "none"
      },
-     "tip_age_h": 89.3,
+     "tip_age_h": 93.8,
      "claim": null
     },
     "11": {
@@ -369,7 +369,7 @@
       "s6_t15_A": "none",
       "s6_t25_A": "none"
      },
-     "tip_age_h": 87.8,
+     "tip_age_h": 92.4,
      "claim": null
     },
     "12": {
@@ -379,7 +379,7 @@
       "s6_t15_B": "none",
       "s6_t25_B": "none"
      },
-     "tip_age_h": 87.8,
+     "tip_age_h": 92.4,
      "claim": null
     },
     "13": {
@@ -389,7 +389,7 @@
       "s6_t16_A": "none",
       "s6_t26_A": "none"
      },
-     "tip_age_h": 83.3,
+     "tip_age_h": 87.9,
      "claim": null
     },
     "14": {
@@ -399,7 +399,7 @@
       "s6_t16_B": "none",
       "s6_t26_B": "none"
      },
-     "tip_age_h": 69.0,
+     "tip_age_h": 73.6,
      "claim": null
     },
     "15": {
@@ -409,7 +409,7 @@
       "s6_t17_A": "none",
       "s6_t27_A": "none"
      },
-     "tip_age_h": 87.3,
+     "tip_age_h": 91.8,
      "claim": null
     },
     "16": {
@@ -419,7 +419,7 @@
       "s6_t17_B": "none",
       "s6_t27_B": "none"
      },
-     "tip_age_h": 87.0,
+     "tip_age_h": 91.6,
      "claim": null
     },
     "17": {
@@ -429,7 +429,7 @@
       "s6_t18_A": "none",
       "s6_t28_A": "none"
      },
-     "tip_age_h": 90.2,
+     "tip_age_h": 94.7,
      "claim": null
     },
     "18": {
@@ -439,7 +439,7 @@
       "s6_t18_B": "none",
       "s6_t28_B": "none"
      },
-     "tip_age_h": 87.3,
+     "tip_age_h": 91.9,
      "claim": null
     },
     "19": {
@@ -449,7 +449,7 @@
       "s6_t19_A": "none",
       "s6_t29_A": "none"
      },
-     "tip_age_h": 87.6,
+     "tip_age_h": 92.1,
      "claim": null
     },
     "20": {
@@ -459,7 +459,7 @@
       "s6_t19_B": "none",
       "s6_t29_B": "none"
      },
-     "tip_age_h": 87.8,
+     "tip_age_h": 92.4,
      "claim": null
     }
    }
@@ -468,7 +468,7 @@
    "phase": "collect",
    "why": "묶음 전부 끝 → collect",
    "step": 4,
-   "coord_tip_age_h": 356.8,
+   "coord_tip_age_h": 361.3,
    "stall_streak": 0,
    "boards": {
     "1": {
@@ -479,7 +479,7 @@
       "s4_t29_A": "done",
       "s4_t39_A": "done"
      },
-     "tip_age_h": 30.3,
+     "tip_age_h": 34.9,
      "claim": null
     },
     "2": {
@@ -490,7 +490,7 @@
       "s4_t29_B": "done",
       "s4_t39_B": "done"
      },
-     "tip_age_h": 7.0,
+     "tip_age_h": 11.5,
      "claim": null
     },
     "3": {
@@ -501,7 +501,7 @@
       "s4_t28_A": "done",
       "s4_t38_A": "done"
      },
-     "tip_age_h": 5.2,
+     "tip_age_h": 9.7,
      "claim": null
     },
     "4": {
@@ -512,7 +512,7 @@
       "s4_t28_B": "done",
       "s4_t38_B": "done"
      },
-     "tip_age_h": 5.2,
+     "tip_age_h": 9.7,
      "claim": null
     },
     "5": {
@@ -523,7 +523,7 @@
       "s4_t27_A": "done",
       "s4_t37_A": "done"
      },
-     "tip_age_h": 7.4,
+     "tip_age_h": 12.0,
      "claim": null
     },
     "6": {
@@ -534,7 +534,7 @@
       "s4_t27_B": "done",
       "s4_t37_B": "done"
      },
-     "tip_age_h": 6.5,
+     "tip_age_h": 11.0,
      "claim": null
     },
     "7": {
@@ -545,7 +545,7 @@
       "s4_t20_A": "done",
       "s4_t30_A": "done"
      },
-     "tip_age_h": 5.3,
+     "tip_age_h": 9.9,
      "claim": null
     },
     "8": {
@@ -556,7 +556,7 @@
       "s4_t20_B": "done",
       "s4_t30_B": "done"
      },
-     "tip_age_h": 4.6,
+     "tip_age_h": 9.2,
      "claim": null
     },
     "9": {
@@ -567,7 +567,7 @@
       "s4_t21_A": "done",
       "s4_t31_A": "done"
      },
-     "tip_age_h": 6.2,
+     "tip_age_h": 10.7,
      "claim": null
     },
     "10": {
@@ -578,7 +578,7 @@
       "s4_t21_B": "done",
       "s4_t31_B": "done"
      },
-     "tip_age_h": 3.5,
+     "tip_age_h": 2.5,
      "claim": null
     },
     "11": {
@@ -587,7 +587,7 @@
       "s4_t05_A": "done",
       "s4_t12_A": "done"
      },
-     "tip_age_h": 7.0,
+     "tip_age_h": 11.5,
      "claim": null
     },
     "12": {
@@ -598,7 +598,7 @@
       "s4_t22_B": "done",
       "s4_t32_B": "done"
      },
-     "tip_age_h": 7.0,
+     "tip_age_h": 11.6,
      "claim": null
     },
     "13": {
@@ -609,7 +609,7 @@
       "s4_t23_A": "done",
       "s4_t33_A": "done"
      },
-     "tip_age_h": 7.0,
+     "tip_age_h": 11.5,
      "claim": null
     },
     "14": {
@@ -620,7 +620,7 @@
       "s4_t23_B": "done",
       "s4_t33_B": "done"
      },
-     "tip_age_h": 6.5,
+     "tip_age_h": 11.0,
      "claim": null
     },
     "15": {
@@ -631,7 +631,7 @@
       "s4_t24_A": "done",
       "s4_t34_A": "done"
      },
-     "tip_age_h": 7.0,
+     "tip_age_h": 11.6,
      "claim": null
     },
     "16": {
@@ -640,7 +640,7 @@
       "s4_t07_B": "done",
       "s4_t14_B": "done"
      },
-     "tip_age_h": 5.9,
+     "tip_age_h": 10.4,
      "claim": null
     },
     "17": {
@@ -649,7 +649,7 @@
       "s4_t08_A": "done",
       "s4_t15_A": "done"
      },
-     "tip_age_h": 2.1,
+     "tip_age_h": 6.6,
      "claim": null
     },
     "18": {
@@ -658,7 +658,7 @@
       "s4_t08_B": "done",
       "s4_t15_B": "done"
      },
-     "tip_age_h": 5.4,
+     "tip_age_h": 0.0,
      "claim": null
     },
     "19": {
@@ -667,7 +667,7 @@
       "s4_t09_A": "done",
       "s4_t16_A": "done"
      },
-     "tip_age_h": 5.1,
+     "tip_age_h": 9.6,
      "claim": null
     },
     "20": {
@@ -676,7 +676,7 @@
       "s4_t09_B": "done",
       "s4_t16_B": "done"
      },
-     "tip_age_h": 5.1,
+     "tip_age_h": 9.6,
      "claim": null
     },
     "21": {
@@ -685,7 +685,7 @@
       "s4_t22_A": "done",
       "s4_t32_A": "done"
      },
-     "tip_age_h": 7.2,
+     "tip_age_h": 11.7,
      "claim": null
     },
     "22": {
@@ -694,7 +694,7 @@
       "s4_t24_B": "done",
       "s4_t34_B": "done"
      },
-     "tip_age_h": 24.9,
+     "tip_age_h": 29.4,
      "claim": null
     },
     "23": {
@@ -703,7 +703,7 @@
       "s4_t25_A": "done",
       "s4_t35_A": "done"
      },
-     "tip_age_h": 4.3,
+     "tip_age_h": 8.8,
      "claim": null
     },
     "24": {
@@ -712,7 +712,7 @@
       "s4_t25_B": "done",
       "s4_t35_B": "done"
      },
-     "tip_age_h": 5.2,
+     "tip_age_h": 9.7,
      "claim": null
     },
     "25": {
@@ -721,7 +721,7 @@
       "s4_t26_A": "done",
       "s4_t36_A": "done"
      },
-     "tip_age_h": 4.3,
+     "tip_age_h": 8.9,
      "claim": null
     },
     "26": {
@@ -730,7 +730,7 @@
       "s4_t26_B": "done",
       "s4_t36_B": "done"
      },
-     "tip_age_h": 4.4,
+     "tip_age_h": 8.9,
      "claim": null
     }
    }
@@ -739,20 +739,55 @@
    "phase": "solve",
    "why": "단계 2 표는 있음, 트리 풀이 없음",
    "step": 2,
-   "coord_tip_age_h": 6.8,
+   "coord_tip_age_h": 11.3,
    "stall_streak": 0
   }
  },
- "alerts": [],
+ "alerts": [
+  {
+   "code": "process_dead",
+   "severity": "warn",
+   "key": "30|2|board_8",
+   "msg": "종료코드 -15, 마지막 줄: {\"bundle\": \"s2_t03_B\", \"boards_done\": 60, \"retried\": 0, \"min\": 400.9}",
+   "since": "2026-11-30T16:57:33Z",
+   "last": "2026-11-30T16:57:33Z",
+   "count": 1,
+   "ctx": {},
+   "log_file": "board_ft30_8.log",
+   "log_tail": [
+    "",
+    "=== 2026-11-30T09:53:00Z ionice -c 3 nice -n 19 /home/user/gto_ckpt/py311bin/python3 /home/user/t2lab/releases/4e39956370/tools/gto_fulltree/lab_autopilot/board_run.py s2_t03_B",
+    "{\"bundle\": \"s2_t03_B\", \"boards_done\": 12, \"retried\": 0, \"min\": 33.7}",
+    "{\"bundle\": \"s2_t03_B\", \"boards_done\": 24, \"retried\": 0, \"min\": 107.2}",
+    "{\"bundle\": \"s2_t03_B\", \"boards_done\": 36, \"retried\": 0, \"min\": 206.8}",
+    "{\"bundle\": \"s2_t03_B\", \"boards_done\": 48, \"retried\": 0, \"min\": 315.3}",
+    "{\"bundle\": \"s2_t03_B\", \"boards_done\": 60, \"retried\": 0, \"min\": 400.9}"
+   ]
+  },
+  {
+   "code": "process_dead",
+   "severity": "warn",
+   "key": "30|2|board_7",
+   "msg": "종료코드 -15, 마지막 줄: {\"bundle\": \"s2_t03_A\", \"boards_done\": 60, \"retried\": 0, \"min\": 403.0}",
+   "since": "2026-11-30T16:57:33Z",
+   "last": "2026-11-30T16:57:33Z",
+   "count": 1,
+   "ctx": {},
+   "log_file": "board_ft30_7.log",
+   "log_tail": [
+    "",
+    "=== 2026-11-30T09:52:57Z ionice -c 3 nice -n 19 /home/user/gto_ckpt/py311bin/python3 /home/user/t2lab/releases/4e39956370/tools/gto_fulltree/lab_autopilot/board_run.py s2_t03_A",
+    "{\"bundle\": \"s2_t03_A\", \"boards_done\": 12, \"retried\": 0, \"min\": 36.0}",
+    "{\"bundle\": \"s2_t03_A\", \"boards_done\": 24, \"retried\": 0, \"min\": 110.1}",
+    "{\"bundle\": \"s2_t03_A\", \"boards_done\": 36, \"retried\": 0, \"min\": 209.0}",
+    "{\"bundle\": \"s2_t03_A\", \"boards_done\": 48, \"retried\": 0, \"min\": 315.1}",
+    "{\"bundle\": \"s2_t03_A\", \"boards_done\": 60, \"retried\": 0, \"min\": 403.0}"
+   ]
+  }
+ ],
  "recent_errors": [],
  "control": {
   "applied": {
-   "c1": {
-    "t": "2026-11-26T08:02:36Z",
-    "cmd": "stack",
-    "ok": true,
-    "msg": "스택 40 설정 {'enabled': False}"
-   },
    "c2": {
     "t": "2026-11-26T08:02:36Z",
     "cmd": "cancel",
@@ -824,6 +859,24 @@
     "cmd": "stack",
     "ok": true,
     "msg": "스택 100 설정 {'coord_actions': False, 'supervise': False}"
+   },
+   "c14": {
+    "t": "2026-11-30T16:57:33Z",
+    "cmd": "stack",
+    "ok": true,
+    "msg": "스택 30 설정 {'boards': False}"
+   },
+   "c15": {
+    "t": "2026-11-30T16:57:33Z",
+    "cmd": "cancel",
+    "ok": true,
+    "msg": "cancel 30|*|board_7 (실행 중 1개 취소)"
+   },
+   "c16": {
+    "t": "2026-11-30T16:57:33Z",
+    "cmd": "cancel",
+    "ok": true,
+    "msg": "cancel 30|*|board_8 (실행 중 1개 취소)"
    }
   },
   "skip": [],
@@ -841,6 +894,9 @@
    "100": {
     "coord_actions": false,
     "supervise": false
+   },
+   "30": {
+    "boards": false
    }
   }
  },
@@ -866,10 +922,14 @@
     [
      "boards:7",
      1796009840.4959784
+    ],
+    [
+     "boards:7",
+     1796044063.7393377
     ]
    ],
-   "last": "2026-11-30T03:37:20Z claude/gha_ft_60_s7_11300337",
-   "phase": "boards 보드 번호 77/80 끝",
+   "last": "2026-11-30T13:07:43Z claude/gha_ft_60_s7_11301307",
+   "phase": "boards 보드 번호 79/80 끝",
    "action": "busy"
   },
   "100": {

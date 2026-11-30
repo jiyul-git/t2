@@ -156,3 +156,10 @@ JobFail: 원격 명령으로 취소
 11-30 18:52:57 ft30 보드 7: 시작/재개 — 남은 묶음 ['s2_t03_A', 's2_t13_A', 's2_t23_A']
 11-30 18:52:57 시작: 스택 30 단계 2 board_8 (이어서(내 것))
 11-30 18:53:00 ft30 보드 8: 시작/재개 — 남은 묶음 ['s2_t03_B', 's2_t13_B', 's2_t23_B']
+11-30 22:07:43 감시: 60bb boards:7 → GitHub Actions 시작 claude/gha_ft_60_s7_11301307
+12-01 00:44:00 감시 60 읽기 실패: ls-remote 실패: fatal: unable to access 'https://github.com/jiyul-git/t2.git/': Could not resolve host: github.com
+12-01 01:57:33 원격 명령 c14 stack → OK 스택 30 설정 {'boards': False}
+12-01 01:57:33 원격 명령 c15 cancel → OK cancel 30|*|board_7 (실행 중 1개 취소)
+12-01 01:57:33 원격 명령 c16 cancel → OK cancel 30|*|board_8 (실행 중 1개 취소)
+12-01 01:57:33 ft30 보드 8: 멈춤(1번째) 종료코드 -15
+12-01 01:57:33 ft30 보드 7: 멈춤(1번째) 종료코드 -15
