@@ -1,0 +1,27 @@
+# 3인 보정: 일부 턴·리버(disjoint_8x8, 지금 표 방식)로 한 플랍 풀기. 결과는 이 브랜치에 커밋.
+name: ft3way-calib
+on:
+  push:
+    branches: ['claude/ft3way_calib_5']
+permissions: { contents: write }
+jobs:
+  calib:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy: { fail-fast: false, matrix: { board: [Kc7d4h, 7c6c4c] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: run
+        run: |
+          sudo mkdir -p /home/user && sudo chown "$USER" /home/user
+          git config --global user.name "t2-gha"; git config --global user.email "t2-gha@users.noreply.github.com"
+          sh tools/gto_fulltree/ft_board_setup.sh > /tmp/setup.log 2>&1 || { tail -20 /tmp/setup.log; exit 1; }
+          (cd /home/user/calc/vendor/gtopen && cargo build --release --example t2_3way) > /tmp/build.log 2>&1 || { tail -20 /tmp/build.log; exit 1; }
+          B=${{ matrix.board }}; BIN=/home/user/calc/vendor/gtopen/target/release/examples/t2_3way; O=data/gto_3way_probe/calib; mkdir -p $O
+          read T8 R8 <<< "$(python3 tools/gto_3way_probe/runouts.py $B 8 8 balanced)"
+          RAYON_NUM_THREADS=$(nproc) $BIN solve tools/gto_3way_probe/term3_btn_sb_bb.json $B 400 $O/${B}_disjoint_8x8.json --turns $T8 --rivers $R8 --every 25 --target 0.1 > $O/${B}_disjoint_8x8.log 2>&1
+          tail -2 $O/${B}_disjoint_8x8.log
+          git add $O/${B}_disjoint_8x8.json $O/${B}_disjoint_8x8.log && git commit -q -m "3way calib $B disjoint_8x8"
+          for i in 1 2 3 4 5; do git pull -q --rebase origin claude/ft3way_calib_5 && git push -q origin HEAD:claude/ft3way_calib_5 && break; sleep $((i*7)); done
