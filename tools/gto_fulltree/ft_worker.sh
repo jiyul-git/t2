@@ -49,9 +49,24 @@ K=$(awk -F'\t' -v b="${B%% *}" '$1==b{print $2}' data/ft$ST/step*/bundles.tsv 2>
 # 공용 작업판 claim 용 연구실 봇 코드(autopilot.py 혼자는 judge.py·config.json 없이 안 돌아 claim 이 조용히 실패했었음)
 mkdir -p $G/ap; AP=$G/ap/autopilot.py; git fetch -q origin claude/lab_autopilot && for f in autopilot.py judge.py config.json; do git show FETCH_HEAD:tools/gto_fulltree/lab_autopilot/$f > $G/ap/$f; done
 OWNER=${FT_OWNER:-worker-${FT_SESSION:-$(hostname)}}
-claim() { [ -z "$K" ] && return 0; [ "${FT_NO_PUSH:-}" = 1 ] && return 0; python3 $AP claim $ST $K board_$N --owner "$OWNER" > /dev/null 2>&1; }
+# 2026-11-30: GitHub Actions 에서 claim 이 조용히 실패했다(autopilot 은 저장소가 /home/user/t2 에 있다고 보고 원격 주소를 읽는다 →
+# 다른 위치면 None 으로 죽음, 종료코드 1 이라 3(남이 잡음)만 보는 아래 검사를 통과). 또 autopilot 은 claim 을 자기 복제본에서
+# 푸시하는데, Actions 의 푸시 토큰은 체크아웃 저장소 설정에만 있다. → Actions 에서는 저장소 위치와 토큰을 넘겨 준다.
+if [ "${GITHUB_ACTIONS:-}" = true ]; then
+  mkdir -p "$HOME/t2lab"; printf '{"repo": "%s"}\n' "$R" > "$HOME/t2lab/config.local.json"
+  XH=$(git config --local --get http.https://github.com/.extraheader 2>/dev/null)
+  [ -n "$XH" ] && git config --global http.https://github.com/.extraheader "$XH"
+fi
+claim() {
+  [ -z "$K" ] && return 0; [ "${FT_NO_PUSH:-}" = 1 ] && return 0
+  local out rc; out=$(python3 $AP claim $ST $K board_$N --owner "$OWNER" 2>&1); rc=$?
+  [ $rc -eq 0 ] || [ $rc -eq 3 ] || log "CLAIM_ERROR rc=$rc $(echo "$out" | tail -1 | cut -c1-200)"
+  [ $rc -eq 0 ] && log "claim ok ft$ST step$K board_$N $OWNER"
+  return $rc
+}
 FT_OWNER="$OWNER" bash tools/gto_fulltree/ft_preflight.sh $ST "${K:-0}" board_$N --long > /tmp/ftw_pf.txt 2>&1 || { echo "WORKER_FAIL $(tail -1 /tmp/ftw_pf.txt)"; exit 1; }
 claim; rc=$?; [ $rc -eq 3 ] && { echo "WORKER_FAIL claimed by other (ft$ST step$K board_$N)"; exit 1; }
+[ $rc -ne 0 ] && echo "claim error rc=$rc (계산은 계속, 로그 $L)" >&2
 END=$(( $(date +%s) + MIN*60 )); fails=0; last=$(git rev-parse HEAD)
 pgrep -f ft_board.py > /dev/null || launch
 hb=0
