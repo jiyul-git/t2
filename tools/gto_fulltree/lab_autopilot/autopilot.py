@@ -1493,6 +1493,8 @@ class Autopilot:
         self.t_super = time.time()
         st = self.state.setdefault('supervise', {})
         for S, x in sp.get('stacks', {}).items():
+            if self.state.get('ctl', {}).get('stack', {}).get(S, {}).get('supervise') is False:
+                continue                      # 원격 명령 stack {supervise:false}: 이 스택은 감시·재가동 안 함
             cb = x['coord_branch']
             try:
                 self.hub.heads.update(self.hub.remote_heads(['refs/heads/' + cb, 'refs/heads/claude/ft%s_board_*' % S]))
@@ -1771,7 +1773,7 @@ class Autopilot:
             if not S:
                 return False, 'stack 필요'
             ov = ctl['stack'].setdefault(S, {})
-            for kx in ('enabled', 'boards', 'coord_actions'):
+            for kx in ('enabled', 'boards', 'coord_actions', 'supervise'):
                 if kx in c:
                     ov[kx] = bool(c[kx])
             return True, '스택 %s 설정 %s' % (S, ov)
