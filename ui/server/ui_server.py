@@ -1550,7 +1550,8 @@ WEB = os.path.join(D, 'web')          # setup_run_dir.sh 가 ui/web 을 여기�
 MIME = {'.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
         '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',
         '.webmanifest': 'application/manifest+json; charset=utf-8',
-        '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon'}
+        '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon',
+        '.webp': 'image/webp'}
 
 
 def _resolve(path):
