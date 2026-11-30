@@ -80,6 +80,7 @@ def stack_points(table, key):
     pts = [float(b) for b in bk]
     pts += [(a + b) / 2.0 for a, b in zip(bk, bk[1:])]          # 보간
     pts += [float(b) + 0.2 for b in bk] + [float(b) - 0.2 for b in bk if b > 4]   # 한쪽 버킷 ±0.25bb 규칙(10-24)
+    pts += [(a + b) / 2.0 + 0.3 for a, b in zip(bk, bk[1:]) if a >= 30]           # 30bb 이상 가장 가까운 버킷 근사(11-30)
     return sorted(set(pts))
 
 
