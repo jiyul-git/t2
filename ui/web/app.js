@@ -66,7 +66,6 @@ const S = {
   folding: {},             // 방금 폴드해서 카드가 사라지는 중인 좌석
   autoTimer: null,         // 결과 화면 자동 진행
   spectating: false,       // 히어로가 접어서 남은 진행을 구경하는 중인가
-  spectateCut: null,       // 관전 빠른 재생의 기준 시각(ms, 서버 시계)
   dealt: null,             // 딜링 모션 중이면 카드를 받은 좌석 집합. null = 전부
   foldTimers: [],          // 폴드 모션 정리 타이머. 재생 타이머와 수명이 다르다
   heroSig: null,           // 히어로 카드가 지금 무엇을 그리고 있는지
@@ -107,14 +106,8 @@ const FOLD_DIV = 2;
 const paceMs = (e) => (e && e.action === 'fold'
   ? Math.round(stepMs() / FOLD_DIV) : stepMs());
 
-/* 관전(히어로 폴드) 뒤 남은 판은 빠르게 넘긴다. 서버 예정표(act_at_ms)는
- * 실제 봇 생각 시간 그대로이고, 화면만 폴드 시각을 기준으로 압축한다.
- * 엔진·기록·전략은 건드리지 않는다(표시 전용). */
-const SPECTATE_SPEED = 2.5;
-function spectateDue(ms) {
-  if (!S.spectating || !S.spectateCut || !ms) return ms;
-  return ms <= S.spectateCut ? ms : S.spectateCut + (ms - S.spectateCut) / SPECTATE_SPEED;
-}
+/* 관전(히어로 폴드) 뒤에도 서버 예정표(act_at_ms)를 그대로 따른다.
+ * 화면 속도를 따로 압축하지 않는다 — 봇 생각 시간·좌석 시계와 어긋나지 않게 한다. */
 
 /* ---------------- 시간 규칙(T2_TIMING_V1) 좌석 시계 ----------------
  * 서버가 봇 액션마다 절대 예정 시각(act_at_ms)과 그 결정의 시계
@@ -259,7 +252,6 @@ function schedOf(e) {
 }
 // 예정 시각 전이면 좌석 시계를 보이고 retry 를 예약한 뒤 true. 아니면 링을 지우고 false.
 function schedWait(e, retry) {
-  if (S.spectating) return false;   // 관전 중에는 예정표 대신 압축 템포를 쓴다
   const t = schedOf(e);
   if (!t) return false;
   const w = t.act_at_ms - serverNow();
@@ -2453,8 +2445,6 @@ function spectateTail(res, resumeAt = null) {
   S.spectating =
     mine.length > 0 &&
     mine[mine.length - 1].action === 'fold';
-  if (S.spectating && !S.spectateCut) S.spectateCut = serverNow();
-  if (!S.spectating) S.spectateCut = null;
 
   /*
    * 내가 폴드한 뒤라면 관전 중이라는 정보만 남긴다.
@@ -2558,9 +2548,7 @@ function spectateTail(res, resumeAt = null) {
     bubbleAt(e.seat, e);
 
     S.timers.push(
-      setTimeout(next, S.spectating
-        ? Math.round(paceMs(e) / SPECTATE_SPEED)
-        : schedPace(e, paceMs(e)))
+      setTimeout(next, schedPace(e, paceMs(e)))
     );
   };
 
@@ -4173,12 +4161,6 @@ async function callStepStream(body, msg) {
   }
 
   const base = (S.view0 && S.view0.type === 'decision') ? S.view0 : S.view;
-  // 이 요청이 히어로 폴드라면 남은 판은 관전이다. 응답을 기다리지 않고 지금을
-  // 기준점으로 잡아 예정표를 압축한다(표시 전용, 서버 타임라인 불변).
-  if (body && body.action === 'fold') {
-    S.spectating = true;
-    S.spectateCut = serverNow();
-  }
   const heroEntry = heroRequestEntry(base, body.action, body.amount);
   const ss = base && base.type === 'decision' ? {
     seats: (base.seats || []).map((x) => Object.assign({}, x)),
@@ -4262,17 +4244,16 @@ async function callStepStream(body, msg) {
 
     // 시간 규칙: 예정 시각까지 기다린다(봇은 그동안 좌석 시계 링이 줄어든다).
     const dueMs = head && (head.kind === 'street' ? (head.at_ms && head.at_ms - BOARD_LEAD_MS) : head.act_at_ms);
-    const dueAt = spectateDue(dueMs);
-    if (dueAt && serverNow() < dueAt - 20) {
+    if (dueMs && serverNow() < dueMs - 20) {
       playing = true;
-      if (!S.spectating && head.kind !== 'street' && head.clock_started_ms) {
+      if (head.kind !== 'street' && head.clock_started_ms) {
         // 예측 링이 돌고 있었으면 서버의 정확한 시계(타임뱅크 포함)로 바꾼다.
         if (!SEAT_CLOCKS[String(head.seat)] || predicted === head.seat) {
           seatClock(head.seat, head.clock_started_ms, head.base_deadline_ms, head.bank_deadline_ms);
           if (predicted === head.seat) predicted = null;
         }
       }
-      setTimeout(() => { playing = false; playNext(); }, Math.max(0, dueAt - serverNow()));
+      setTimeout(() => { playing = false; playNext(); }, Math.max(0, dueMs - serverNow()));
       return;
     }
     if (head && head.kind !== 'street' && head.seat !== undefined) clearSeatClock(head.seat);
@@ -4380,8 +4361,8 @@ async function callStepStream(body, msg) {
         setTimeout(() => {
           playing = false;
           playNext();
-        }, e.act_at_ms ? Math.round(BOT_ACTION_FEEDBACK_MS / (S.spectating ? SPECTATE_SPEED : 1))
-           : terminalFold(ss, e) ? 0 : Math.round(paceMs(e) / (S.spectating ? SPECTATE_SPEED : 1)));
+        }, e.act_at_ms ? BOT_ACTION_FEEDBACK_MS
+           : terminalFold(ss, e) ? 0 : paceMs(e));
       };
 
       // 새 스트리트는 기존 재생과 똑같이 보드를 먼저 확인한 뒤 첫 액션을 보여준다.
@@ -4876,7 +4857,6 @@ function apply(resp) {
   // 새 결정 화면부터는 다시 내 차례다 — 이전 판의 관전 상태를 지운다.
   if (v.type === 'decision') {
     S.spectating = false;
-    S.spectateCut = null;
   }
 
   const moveNote = tableMoveNote(v);
