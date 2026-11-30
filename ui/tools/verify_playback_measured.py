@@ -124,6 +124,21 @@ def main():
 
             # 기본 초를 넘겨 행동하지 않고 기다리면 ③ 전환이 일어난다.
             assert (final.get('view') or {}).get('type') == 'decision', final.get('view')
+            # 스트림 final 은 /api/state 와 같은 시간 필드를 실어야 한다. 이게 빠지면
+            # 화면은 액션 뒤 새 결정에서 시계를 켜지 못한다(0 도달 전에 타이머가 사라짐
+            # — 2026-12-01 실제 크로미움 화면 검증에서 발견된 회귀).
+            assert final.get('timing_on') is True, (
+                '스트림 final 에 timing_on 이 없다 — 화면이 시계를 켜지 못한다',
+                sorted(k for k in final if k != 'view'))
+            assert final.get('action_deadline_ms'), (
+                '스트림 final 에 action_deadline_ms 가 없다', sorted(final))
+            assert final.get('action_token') == final.get('token'), (
+                'action_token 과 token 이 다르다', final.get('action_token'), final.get('token'))
+            _hc_final = final.get('hero_clock') or {}
+            assert _hc_final.get('token') == final.get('token'), _hc_final
+            assert _hc_final.get('deadline_ms') == final.get('action_deadline_ms'), \
+                (_hc_final, final.get('action_deadline_ms'))
+            print('PASS 스트림 final 에 HERO 시계 동봉(timing_on·action_deadline_ms·token)')
             token = final['token']
             samples = []
             deadline = time.time() + BASE_S + BANK_S + 6

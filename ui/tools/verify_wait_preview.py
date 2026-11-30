@@ -222,7 +222,7 @@ def main():
                   % (pv.get('table_id'), pv['hero_seat'], pv['spectating'].get('stack')))
 
             # 정적 자산 서빙 + 캐시 버스터.
-            for path, needle in (('/app.js?v=116', b'renderWaitPreview'),
+            for path, needle in (('/app.js?v=117', b'renderWaitPreview'),
                                  ('/style.css?v=75', b'.waitband')):
                 code, headers, body = call(path, raw=True)
                 assert code == 200, (path, code)
@@ -231,8 +231,8 @@ def main():
                                                   len(body)))
             code, headers, body = call('/play', raw=True)
             assert code == 200, code
-            assert b'app.js?v=116' in body and b'style.css?v=75' in body, body[:400]
-            print('PASS /play index.html 캐시 버스터 v=116 / v=75')
+            assert b'app.js?v=117' in body and b'style.css?v=75' in body, body[:400]
+            print('PASS /play index.html 캐시 버스터 v=117 / v=75')
         finally:
             stop()
             log.close()

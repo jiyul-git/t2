@@ -84,6 +84,36 @@
   `predeploy_check.sh` 에 모두 넣었다.
 - `?v=` app.js 115→116, style.css 74→75. 모듈 추가: `playback_timeline.py`(setup_run_dir·install 포함).
 
+## 0-3. 2026-12-01 실제 헤드리스 Chromium(390×844) 화면 검증 (fix/lag-and-sync)
+
+설계(0-2)가 화면에서 실제로 그렇게 도는지 Playwright 실제 크로미움으로 직접 플레이해 확인했다.
+검사기: `playtest/chromium_screen_verify.py`(플레이·프레임 수집) · `playtest/chromium_analyze.py`(수치 분석).
+격리 설치본 + 임시 폴더라 사용자 대회 데이터는 건드리지 않는다.
+
+발견·고친 것 1건:
+
+- **HERO 액션 뒤 새 결정에서 시계가 켜지지 않았다.** 스트림의 final payload 가 `_wrap` 만 써서
+  `/api/state` 와 달리 `timing_on`·`action_deadline_ms`·`action_token` 이 빠졌다. 그래서 화면은
+  `S.timingOn=false`·`S.actionDeadlineMs=null` 로 응답을 반영해 `armActionClock` 이 아무것도 켜지
+  못했고(실측: 결정 후 60초 넘게 링·숫자 없음), 자동 타임아웃도 화면이 아니라 서버 tick 의 30초 유예
+  뒤에야 걸렸다. 고침: 스트림 final 에 `_ui_timing(st)` 를 병합(`ui_server.py` 스트림 경로).
+  화면 쪽 안전장치로 `/api/ready` 가 "시계가 안 돌고 있으면" 다시 켜도록 `readReady` 를 고쳤다
+  (이전에는 noteTiming 이 deadline 을 먼저 채워 값 비교로는 재-arm 이 안 됐다).
+- 회귀: `verify_playback_measured.py` 에 "스트림 final 에 HERO 시계 동봉" assert 추가. 수정 전
+  FAIL(누락 키 목록까지 출력) → 수정 후 PASS 를 실제로 확인했다. `?v=` app.js 117.
+
+실측 결과(390×844, headless Chromium, 실기기와 같은 서버 경로):
+
+| 항목 | 측정 |
+|---|---|
+| ② 모션 후 다음 타이머 | 링이 켜지는 순간 실행 중인 모션 0건, 이전 모션 끝 이후 최소 **201~202ms**(GAP 200ms). 위반 0/34, 0/30 |
+| ③ 기본 0 → 타임뱅크 | `18초(p 99.9%) → 1초(p 78.2%) → TIME BANK 60초(p 76.9%%) → 59초(p 75.5%)`. 호 리셋 없음, 전환 표본 간격 90ms |
+| ④ 카드 겹침 / 콘솔 | 보드 40×56·히어로 54×76·좌석 24~26×36 전부 모서리 인덱스↔중앙 문양 교차 면적 **0**(203~221 표본), `pageerror`/`console.error` **0건** |
+| ① 늦은 입장 1배속 | 대기 띠('관전 중 · 동기화 94%') 안에서 팟 0→500→1,000, 플랍 3장 실시간 진행 → 착석 후 같은 판이 팟 300→3,800, 플랍/턴/리버로 이어짐. 좌석 0장 프레임 0, 띠·시트 깜빡임 1회(첫 로드 1.6초) |
+
+남은 것: 첫 `/api/state` 가 27명 연습 대회에서도 20초 안팎 걸린다(늦은 입장 따라잡기와 같은 필드 로딩 비용).
+이 구간에는 대기 띠가 뜨고 그 안에서 관전이 돌지만, 체감 대기는 여전히 길다.
+
 ## 1. 배포
 
 | 브랜치 | 상태 |

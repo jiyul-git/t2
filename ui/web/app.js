@@ -3828,7 +3828,13 @@ async function readReady() {
      * 지금은 장부 하나가 남은 구간만 그린다. */
     paintTournamentClock();
     if (!S.actionSubmitted && ready.action_token === S.token && ready.action_deadline_ms && S.view && S.view.type === 'decision') {
-      if (!S.actionDeadlineMs || Math.abs(S.actionDeadlineMs - Number(ready.action_deadline_ms)) > 250) {
+      /* 시계가 아직 돌고 있지 않으면(응답에 시계가 빠졌거나 화면이 늦게 붙었으면) 여기서 켠다.
+       * noteTiming 이 actionDeadlineMs 를 먼저 채우므로 값 비교만으로는 켜지지 못했다 —
+       * 실제로 액션 뒤 결정에서 시계가 영영 뜨지 않던 원인 중 하나다. */
+      const armed = S.actionToken === S.token && !!S.actionTimer;
+      if (!armed) {
+        startActionClock(ready.action_deadline_ms, S.token);
+      } else if (Math.abs(S.actionDeadlineMs - Number(ready.action_deadline_ms)) > 250) {
         startActionClock(ready.action_deadline_ms, S.token);
       }
     }

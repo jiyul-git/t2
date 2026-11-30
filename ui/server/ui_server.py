@@ -2920,6 +2920,17 @@ class H(BaseHTTPRequestHandler):
                         if timed_out:
                             _last['auto_action'] = a
                             _last['auto_folded'] = a == 'fold'
+                        # 스트림 final 도 /api/state 와 **같은 시간 필드**를 싣는다. 예전에는
+                        # _wrap 만 써서 timing_on·action_deadline_ms·action_token 이 빠졌고,
+                        # 화면은 액션 뒤 새 결정에서 시계를 켜지 못했다(0 도달·타임뱅크 이전에
+                        # 타이머 자체가 사라지고, 자동 타임아웃도 서버 tick 의 30초 유예까지
+                        # 미뤄졌다 — 2026-12-01 실제 크로미움 화면 검증에서 확인).
+                        if TIMING_ON:
+                            try:
+                                _last = dict(_last)
+                                _last.update(_ui_timing(L.load()))
+                            except Exception:
+                                traceback.print_exc()
                         message = {'type': 'final', 'payload': _last}
                         _step_progress_emit(request_id, message)
                         if alive[0]:
