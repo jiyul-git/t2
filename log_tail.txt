@@ -163,3 +163,20 @@ JobFail: 원격 명령으로 취소
 12-01 01:57:33 원격 명령 c16 cancel → OK cancel 30|*|board_8 (실행 중 1개 취소)
 12-01 01:57:33 ft30 보드 8: 멈춤(1번째) 종료코드 -15
 12-01 01:57:33 ft30 보드 7: 멈춤(1번째) 종료코드 -15
+12-01 01:58:34 일 실패 ('30', 2, 'board_8')
+Traceback (most recent call last):
+  File "/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py", line 741, in run
+    self.result = self.fn(self)
+  File "/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py", line 1071, in job_board
+    raise JobFail('cancelled', '원격 명령으로 취소')
+JobFail: 원격 명령으로 취소
+12-01 01:58:34 일 실패 ('30', 2, 'board_7')
+Traceback (most recent call last):
+  File "/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py", line 741, in run
+    self.result = self.fn(self)
+  File "/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py", line 1071, in job_board
+    raise JobFail('cancelled', '원격 명령으로 취소')
+JobFail: 원격 명령으로 취소
+12-01 02:02:38 취소됨(원격 명령): ('30', 2, 'board_7')
+12-01 02:02:39 취소됨(원격 명령): ('30', 2, 'board_8')
+12-01 02:03:09 원격 명령 c17 stack → OK 스택 40 설정 {'enabled': True, 'boards': False}
