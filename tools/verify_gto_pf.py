@@ -81,8 +81,8 @@ check('100bb SB first-in = nearest record (60bb full tree, 11-30)', G.first_in('
 check('50bb 3-bet-jam call: 60 bucket too thin -> None unless both sides exist',
       all(G.call_vs_3bet_jam(o, j, 9, 50, ['Ah', 'Qc']) is None
           for o, j in (('UTG', 'BB'),) if 'UTG>BB' not in d['vs_3bjam']['60']))
-check('30bb SB first-in = nearest record >=30bb (60bb full tree, 11-30); 25bb own record',
-      G.first_in('SB', 9, 30, ['Kh', '7c']) == G.first_in('SB', 9, 60, ['Kh', '7c']) is not None
+check('30bb SB first-in from its own full-tree record (ft30, 11-30); 25bb own record',
+      G.first_in('SB', 9, 30, ['Kh', '7c']) is not None and 'SB' in d['first_in']['30']
       and G.first_in('SB', 9, 25, ['Kh', '7c']) is not None)
 check('30bb BTN first-in has no jam', G.first_in('BTN', 9, 30, ['Kh', '7c'])['jam'] == 0.0)
 v = G.aggr_vs_open('BTN', 'BB', 9, 30, ['Ah', 'Kc'])
@@ -164,7 +164,9 @@ check('aggr: 72o CO vs HJ open passes (only BB defence is loop-corrected)',
 # --- 플랫콜 루프로 보정된 BTN 오픈 vs BB (30~40bb): 콜·폴드까지 기준대로 ---
 f = G.defend_vs_open('BTN', 'BB', 9, 35, ['Kh', '9h'], 2.0)
 check('flat: 35bb BB K9s vs BTN 2.0 open calls', f is not None and f['call'] > 0.99)
-check('flat: 72o folds', G.defend_vs_open('BTN', 'BB', 9, 35, ['7h', '2c'], 2.0)['fold'] > 0.99)
+# 2026-11-30: 30·40bb 가 전체 트리(ft30 2단계·ft40 6단계)로 바뀌어 72o 는 거의 콜(예전 간이 표는 폴드). 값이 아니라 조회를 본다.
+_r = d['vs_open_full']['40']['BTN>BB']; _i = d['classes'].index('72o'); _g = G.defend_vs_open('BTN', 'BB', 9, 40, ['7h', '2c'], 2.0)
+check('flat: 40bb 72o = record', all(abs(_g[k] - _r[k][_i] / sum(_r[x][_i] for x in ('fold', 'call', 'r3', 'jam'))) < 1e-9 for k in _g))
 # 2026-10-24: 40bb UTG+2 기록이 들어와 30~40bb 플랫콜 수비는 UTG~SB 전부 양쪽 버킷이 있다.
 # 2026-10-27: 30bb 2.5 오픈 기록이 들어와 35bb 의 3.0 오픈은 2.5 기록 창(2.25~3.125) 안이라 연결된다. 3.2 는 두 창 밖.
 # 2026-11-30: 30bb 이상 한쪽 버킷은 가장 가까운 기록(45bb 2.0 오픈 → 40bb 2.0 기록). 25bb 는 그대로 None.
@@ -179,9 +181,11 @@ check('flat: CO open vs BB 35bb — K9s calls, 72o folds (loop-corrected 2026-10
 check('flat hook: BB K9s vs BTN 2.0 open at 35bb -> call',
       P.gto_pf_aggr_choice(prof, 'BTN', 'BB', ['Kh', '9h'], r, 34.0, 2.0, 1.0, 1,
                            other_live_actors=0, actor_acted=False, aggressor_total_bb=35.0) == 'call')
-check('flat hook: 72o -> fold',
-      P.gto_pf_aggr_choice(prof, 'BTN', 'BB', ['7h', '2c'], r, 34.0, 2.0, 1.0, 1,
-                           other_live_actors=0, actor_acted=False, aggressor_total_bb=35.0) == 'fold')
+# 2026-11-30: 전체 트리(30·40bb)에서 BTN 2.0 오픈에 BB 가 거의 다 지킨다. 가장 많이 접는 82o(표 폴드 97%)로 본다.
+import random as _rnd
+_acts = [P.gto_pf_aggr_choice(prof, 'BTN', 'BB', ['8h', '2c'], _rnd.Random(_s), 34.0, 2.0, 1.0, 1,
+                              other_live_actors=0, actor_acted=False, aggressor_total_bb=35.0) for _s in range(200)]
+check('flat hook: 82o folds at the record rate (fold 97%%): %d/200' % _acts.count('fold'), _acts.count('fold') >= 180)
 check('flat hook: 3.2x open (outside both record windows) -> back to aggression-only (pass)',
       P.gto_pf_aggr_choice(prof, 'BTN', 'BB', ['7h', '2c'], r, 34.0, 3.2, 2.2, 1,
                            other_live_actors=0, actor_acted=False, aggressor_total_bb=35.0) == 'pass')

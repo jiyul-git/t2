@@ -6,6 +6,7 @@
 채우는 표(그 스택 버킷 하나만 바꾸고 다른 버킷은 그대로):
   first_in         : 앞 전원 폴드 뒤 첫 진입 — Fold / Limp / Raise(open) / All-in(jam)
   vs_open_full_o25 : 단독 오픈(사이 전원 폴드)을 받은 자리 — Fold / Call / 3-bet(r3) / All-in(jam), open_bb = 그 오픈 크기
+                     (트리의 기본 오픈이 2.0bb 면 vs_open_full 에 넣는다 — 30·40bb 트리는 2.0 오픈, 60·100bb 는 2.5)
   vs_3bet_full     : 오픈 → 단독 3벳(나머지 폴드)을 받은 오프너 — Fold / Call / 4-bet(r4) / All-in(jam)
   vs_limp_full     : SB 림프 → BB — Check / Raise
 그 자리에 도착하지 않는 패(actor_reach < 1e-9)는 vs_3bet_full 에서 null(기존 판단으로 넘김).
@@ -38,7 +39,10 @@ def main(dump, S, src, path):
         nodes[tuple(r['line'])] = r
     d = json.load(open(path, encoding='utf-8'))
     assert d['classes'] == [c for c in d['classes']] and len(d['classes']) == 169
-    out = {t: {} for t in ('first_in', 'vs_open_full_o25', 'vs_3bet_full', 'vs_limp_full')}
+    root = nodes.get(())
+    base = [size(a) for a in root['actions'] if kind(a) == 'raise'] if root else []
+    OT = 'vs_open_full' if base and base[0] < 2.25 else 'vs_open_full_o25'   # 트리 기본 오픈 크기로 표 선택
+    out = {t: {} for t in ('first_in', OT, 'vs_3bet_full', 'vs_limp_full')}
 
     def acts(r):
         g = {}
@@ -76,8 +80,8 @@ def main(dump, S, src, path):
                         out['vs_limp_full']['SB>BB'] = {'check': r3(g.get('check', [0] * 169)), 'raise': r3(g.get('raise', [0] * 169)),
                                                         'raise_bb': rs[0] if rs else 3.5}
                     continue
-                out['vs_open_full_o25']['%s>%s' % (op, de)] = {k: r3(g.get(k, [0] * 169)) for k in ('fold', 'call', 'r3', 'jam')}
-                out['vs_open_full_o25']['%s>%s' % (op, de)]['open_bb'] = size(a)
+                out[OT]['%s>%s' % (op, de)] = {k: r3(g.get(k, [0] * 169)) for k in ('fold', 'call', 'r3', 'jam')}
+                out[OT]['%s>%s' % (op, de)]['open_bb'] = size(a)
                 for b3 in r['actions']:                           # 그 3벳을 받은 오프너(뒤 전원 폴드)
                     if kind(b3) != 'r3':
                         continue
