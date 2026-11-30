@@ -42,6 +42,14 @@ applyProfileDeck();
 
 const SUIT = { s: '♠', h: '♥', d: '♦', c: '♣' };
 const RED = { h: 1, d: 1 };
+// 무늬를 글꼴 글리프에 맡기면 기기·폰트마다 모양·굵기·베이스라인이 달라진다.
+// 카드 앞면은 SVG path 로 고정한다(2026-11-30 UI 수정).
+const SUIT_PATH = {
+  s: 'M12 2C9.2 6.6 3 8.9 3 13.7A4.6 4.6 0 0 0 10.6 17.8c-.2 1.7-.9 2.9-2.3 3.7h7.4c-1.4-.8-2.1-2-2.3-3.7A4.6 4.6 0 0 0 21 13.7C21 8.9 14.8 6.6 12 2z',
+  h: 'M12 21.5C6.2 16.6 2 13 2 8.9A5.4 5.4 0 0 1 12 5.3a5.4 5.4 0 0 1 10 3.6c0 4.1-4.2 7.7-10 12.6z',
+  d: 'M12 1.8l9.2 10.1L12 22.2 2.8 11.9z',
+  c: 'M12 2a4.1 4.1 0 0 1 2.6 7.2A4.1 4.1 0 1 1 13 16.2h-2a4.1 4.1 0 1 1-1.6-7A4.1 4.1 0 0 1 12 2zM11 16.2h2l1.1 5.3h-4.2z'
+};
 const ACT = { fold: '폴드', check: '체크', call: '콜', bet: '벳',
               raise: '레이즈', allin: '올인' };
 const STREET = { preflop: '프리플랍', flop: '플랍', turn: '턴', river: '리버' };
@@ -58,6 +66,7 @@ const S = {
   folding: {},             // 방금 폴드해서 카드가 사라지는 중인 좌석
   autoTimer: null,         // 결과 화면 자동 진행
   spectating: false,       // 히어로가 접어서 남은 진행을 구경하는 중인가
+  spectateCut: null,       // 관전 빠른 재생의 기준 시각(ms, 서버 시계)
   dealt: null,             // 딜링 모션 중이면 카드를 받은 좌석 집합. null = 전부
   foldTimers: [],          // 폴드 모션 정리 타이머. 재생 타이머와 수명이 다르다
   heroSig: null,           // 히어로 카드가 지금 무엇을 그리고 있는지
@@ -97,6 +106,15 @@ const stepMs = () => STEP_MS;
 const FOLD_DIV = 2;
 const paceMs = (e) => (e && e.action === 'fold'
   ? Math.round(stepMs() / FOLD_DIV) : stepMs());
+
+/* 관전(히어로 폴드) 뒤 남은 판은 빠르게 넘긴다. 서버 예정표(act_at_ms)는
+ * 실제 봇 생각 시간 그대로이고, 화면만 폴드 시각을 기준으로 압축한다.
+ * 엔진·기록·전략은 건드리지 않는다(표시 전용). */
+const SPECTATE_SPEED = 2.5;
+function spectateDue(ms) {
+  if (!S.spectating || !S.spectateCut || !ms) return ms;
+  return ms <= S.spectateCut ? ms : S.spectateCut + (ms - S.spectateCut) / SPECTATE_SPEED;
+}
 
 /* ---------------- 시간 규칙(T2_TIMING_V1) 좌석 시계 ----------------
  * 서버가 봇 액션마다 절대 예정 시각(act_at_ms)과 그 결정의 시계
@@ -241,6 +259,7 @@ function schedOf(e) {
 }
 // 예정 시각 전이면 좌석 시계를 보이고 retry 를 예약한 뒤 true. 아니면 링을 지우고 false.
 function schedWait(e, retry) {
+  if (S.spectating) return false;   // 관전 중에는 예정표 대신 압축 템포를 쓴다
   const t = schedOf(e);
   if (!t) return false;
   const w = t.act_at_ms - serverNow();
@@ -491,8 +510,15 @@ function cardHTML(code, cls) {
   const r = c.slice(0, c.length - 1);
   const s = c.slice(-1).toLowerCase();
   const red = RED[s] ? ' red' : '';
-  return `<div class="card${red} ${cls || ''}"><span class="r">${r}</span>` +
-         `<span class="s">${SUIT[s] || s}</span></div>`;
+  const glyph = SUIT[s] || s;
+  const path = SUIT_PATH[s];
+  const pip = path
+    ? `<svg class="pip" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`
+    : `<span class="pip glyph">${glyph}</span>`;
+  return `<div class="card${red} ${cls || ''}">` +
+    `<span class="ix tl">${r}<i>${glyph}</i></span>` +
+    `<span class="ix br">${r}<i>${glyph}</i></span>` +
+    pip + `</div>`;
 }
 const backHTML = (cls) => `<div class="card back ${cls || ''}"></div>`;
 const cardsHTML = (arr, cls) => (arr || []).map((c) => cardHTML(c, cls)).join('');
@@ -2427,6 +2453,8 @@ function spectateTail(res, resumeAt = null) {
   S.spectating =
     mine.length > 0 &&
     mine[mine.length - 1].action === 'fold';
+  if (S.spectating && !S.spectateCut) S.spectateCut = serverNow();
+  if (!S.spectating) S.spectateCut = null;
 
   /*
    * 내가 폴드한 뒤라면 관전 중이라는 정보만 남긴다.
@@ -2530,7 +2558,9 @@ function spectateTail(res, resumeAt = null) {
     bubbleAt(e.seat, e);
 
     S.timers.push(
-      setTimeout(next, schedPace(e, paceMs(e)))
+      setTimeout(next, S.spectating
+        ? Math.round(paceMs(e) / SPECTATE_SPEED)
+        : schedPace(e, paceMs(e)))
     );
   };
 
@@ -4143,6 +4173,12 @@ async function callStepStream(body, msg) {
   }
 
   const base = (S.view0 && S.view0.type === 'decision') ? S.view0 : S.view;
+  // 이 요청이 히어로 폴드라면 남은 판은 관전이다. 응답을 기다리지 않고 지금을
+  // 기준점으로 잡아 예정표를 압축한다(표시 전용, 서버 타임라인 불변).
+  if (body && body.action === 'fold') {
+    S.spectating = true;
+    S.spectateCut = serverNow();
+  }
   const heroEntry = heroRequestEntry(base, body.action, body.amount);
   const ss = base && base.type === 'decision' ? {
     seats: (base.seats || []).map((x) => Object.assign({}, x)),
@@ -4208,9 +4244,10 @@ async function callStepStream(body, msg) {
 
   const maybeFinish = () => {
     if (!settled && stale()) { settled = true; resolveDrain(null); return; }
-    if (settled || playing || queue.length || !finalPayload) return;
+    if (settled || playing || queue.length || !finalPayload) { maybePendingHint(); return; }
     settled = true;
     clearAllSeatClocks();
+    clearPendingHint();
     const payload = finalPayload;
     apply(payload);
     resolveDrain(payload);
@@ -4221,21 +4258,21 @@ async function callStepStream(body, msg) {
       maybeFinish();
       return;
     }
-
     const head = queue[0];
 
     // 시간 규칙: 예정 시각까지 기다린다(봇은 그동안 좌석 시계 링이 줄어든다).
     const dueMs = head && (head.kind === 'street' ? (head.at_ms && head.at_ms - BOARD_LEAD_MS) : head.act_at_ms);
-    if (dueMs && serverNow() < dueMs - 20) {
+    const dueAt = spectateDue(dueMs);
+    if (dueAt && serverNow() < dueAt - 20) {
       playing = true;
-      if (head.kind !== 'street' && head.clock_started_ms) {
+      if (!S.spectating && head.kind !== 'street' && head.clock_started_ms) {
         // 예측 링이 돌고 있었으면 서버의 정확한 시계(타임뱅크 포함)로 바꾼다.
         if (!SEAT_CLOCKS[String(head.seat)] || predicted === head.seat) {
           seatClock(head.seat, head.clock_started_ms, head.base_deadline_ms, head.bank_deadline_ms);
           if (predicted === head.seat) predicted = null;
         }
       }
-      setTimeout(() => { playing = false; playNext(); }, Math.max(0, dueMs - serverNow()));
+      setTimeout(() => { playing = false; playNext(); }, Math.max(0, dueAt - serverNow()));
       return;
     }
     if (head && head.kind !== 'street' && head.seat !== undefined) clearSeatClock(head.seat);
@@ -4343,8 +4380,8 @@ async function callStepStream(body, msg) {
         setTimeout(() => {
           playing = false;
           playNext();
-        }, e.act_at_ms ? BOT_ACTION_FEEDBACK_MS
-           : terminalFold(ss, e) ? 0 : paceMs(e));
+        }, e.act_at_ms ? Math.round(BOT_ACTION_FEEDBACK_MS / (S.spectating ? SPECTATE_SPEED : 1))
+           : terminalFold(ss, e) ? 0 : Math.round(paceMs(e) / (S.spectating ? SPECTATE_SPEED : 1)));
       };
 
       // 새 스트리트는 기존 재생과 똑같이 보드를 먼저 확인한 뒤 첫 액션을 보여준다.
@@ -4374,6 +4411,7 @@ async function callStepStream(body, msg) {
 
   const pushEvent = (e) => {
     if (!e || settled || stale()) return;
+    clearPendingHint();
     if (computingHint) {
       const row = $('#mainrow');
       if (row) row.innerHTML = '';
@@ -4389,11 +4427,32 @@ async function callStepStream(body, msg) {
   const requestBody = Object.assign({}, body, {request_id: requestId});
   let progressTimer = null, progressCursor = 0, streamError = null, progressStopped = false;
   let computingHint = false;
+  // 마지막 봇 이벤트를 다 보여 준 뒤 final 이 아직 안 왔을 때의 빈 화면을 없앤다.
+  // 예전에는 이 시간이 화면 어디에도 표현되지 않았다(진단 §2.3).
+  let pendingTimer = null, pendingHint = false;
+  const clearPendingHint = () => {
+    clearTimeout(pendingTimer); pendingTimer = null;
+    if (!pendingHint) return;
+    const row = $('#mainrow');
+    if (row && row.querySelector('.wait.live')) row.innerHTML = '';
+    pendingHint = false;
+  };
+  const maybePendingHint = () => {
+    clearTimeout(pendingTimer); pendingTimer = null;
+    if (settled || finalPayload || streamError || queue.length || playing) return;
+    pendingTimer = setTimeout(() => {
+      if (settled || finalPayload || streamError || queue.length || playing) return;
+      const row = $('#mainrow');
+      if (!row) return;
+      row.innerHTML = '<div class="wait live">마무리 중<span class="dots"></span></div>';
+      pendingHint = true;
+    }, 450);
+  };
   const computingTimer = setTimeout(() => {
     if (settled || playing || queue.length || finalPayload || streamError) return;
     const row = $('#mainrow');
-    if (row) { row.innerHTML = '<div class="wait quiet">봇 판단 계산 중…</div>'; computingHint = true; }
-  }, 1500);
+    if (row) { row.innerHTML = '<div class="wait live">봇 판단 계산 중<span class="dots"></span></div>'; computingHint = true; }
+  }, 1200);
   const receive = stepEventReceiver(
     (obj) => {
       streamId = obj.stream_id || null;
@@ -4527,6 +4586,7 @@ async function callStepStream(body, msg) {
     progressStopped = true;
     clearTimeout(progressTimer);
     clearTimeout(computingTimer);
+    clearPendingHint();
     controller.abort();
     setBusy(false);
     if (S.queuedNew) {
@@ -4811,6 +4871,12 @@ function apply(resp) {
   if (!v) {
     showNewGame('상태를 읽지 못했습니다.');
     return;
+  }
+
+  // 새 결정 화면부터는 다시 내 차례다 — 이전 판의 관전 상태를 지운다.
+  if (v.type === 'decision') {
+    S.spectating = false;
+    S.spectateCut = null;
   }
 
   const moveNote = tableMoveNote(v);

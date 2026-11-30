@@ -227,7 +227,7 @@ const PROFILE_KEYS = {
   avatar: 't2profile_avatar'      // 테이블의 내 캐릭터(visuals.js 가 HERO 자리에 쓴다)
 };
 const AVATARS = 9;
-function avatarImg(i){ return '<img alt="" draggable="false" src="assets/portraits/'+String(i+1).padStart(2,'0')+'.png">'; }
+function avatarImg(i){ return '<img alt="" draggable="false" src="assets/portraits/'+String(i+1).padStart(2,'0')+'.webp">'; }
 function paintAvatars(sel){
   $('#avatarPreview').innerHTML=avatarImg(sel);
   $('#avatarChoices').innerHTML=Array.from({length:AVATARS},(_,i)=>

@@ -94,7 +94,9 @@ def load_schedule_class():
     """ui_server.py 를 import 하지 않고(서버가 뜬다) _BotSchedule 만 꺼내 쓴다."""
     tree = ast.parse((ROOT / 'ui/server/ui_server.py').read_text(encoding='utf-8'))
     cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == '_BotSchedule')
-    ns = {'STREET_GAP_SECONDS': 2.0}
+    ns = {'STREET_GAP_SECONDS': 2.0,
+          # stamp() 가 부르는 모듈 함수(로깅) — 클래스만 떼어 실행하므로 stub 이 필요하다.
+          '_bot_time_log': lambda *a, **k: None}
     exec(compile(ast.fix_missing_locations(ast.Module(body=[cls], type_ignores=[])), 'x', 'exec'), ns)
     return ns['_BotSchedule']
 

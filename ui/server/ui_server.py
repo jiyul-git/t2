@@ -115,11 +115,18 @@ if ECONOMY.active_id():
         L.save(_saved_game)
 
 
-def _economy_receipt(st):
+def _economy_receipt(st, ev=None, wallet=None):
+    """지갑·참가 영수증. 이벤트와 지갑을 한 읽기 연결로 받는다(요청당 접속 2회 절약)."""
     if not st or not st.get('tournament_id'):
         return {}
-    ev = ECONOMY.event(st['tournament_id'])
-    return {'wallet': ECONOMY.wallet(), 'tournament_id': ev['id'],
+    tid = st['tournament_id']
+    if ev is None or wallet is None:
+        got = ECONOMY.receipt(tid)
+        if got is None:
+            return {}
+        ev = ev or got[0]
+        wallet = wallet or got[1]
+    return {'wallet': wallet, 'tournament_id': ev['id'],
             'my_entry': ev['entries'][-1] if ev['entries'] else None,
             'registration_closes_at': ev['closes_at'],
             'prize_pool': st.get('prize_pool', 0),
@@ -160,16 +167,16 @@ def _managed_play_state():
     """Take over only a completed off-screen hand; no action/clock reset on reload."""
     global _last, LAST_PLAY_PRESENCE
     LAST_PLAY_PRESENCE = time.time()
-    tid = ECONOMY.active_id()
-    if not tid:
+    ev = ECONOMY.active_event()
+    if ev is None:
         return None
-    ev = ECONOMY.event(tid)
+    tid = ev['id']
     st = ev['state']
     entry = ev['entries'][-1] if ev['entries'] else None
     if st and entry and entry['entry_no'] in st.get('refunded_entries', []):
         return {'waiting': True, 'registration_refunded': True,
                 'message': '입장 대기 중 등록이 마감되어 참가비를 환불했습니다.',
-                **_economy_receipt(st)}
+                **_economy_receipt(st, ev=ev)}
     if st and entry and entry['status'] in ('busted', 'finished'):
         L.STATE_STORE = ECONOMY
         _last = _game_over()
@@ -178,7 +185,7 @@ def _managed_play_state():
         if not ev['enter_requested']:
             ECONOMY.request_enter(tid)
         return {'waiting': True, 'message': '예약한 대회의 시작을 기다리고 있습니다.',
-                'starts_at': ev['starts_at'], **_economy_receipt(st)}
+                'starts_at': ev['starts_at'], **_economy_receipt(st, ev=ev)}
     # Take over only once the off-screen field is near the CURRENT tournament
     # time, not merely the request time. Taking over sets the HERO clock to now;
     # any gap left between the request time and now would otherwise be simulated
@@ -213,7 +220,7 @@ def _managed_play_state():
             message = '참가가 접수되었습니다. 다음 완료 핸드에 자동으로 입장합니다.'
         return {'waiting': True, 'message': message, 'sync_progress': pct,
                 'sync_seconds': done, 'sync_target_seconds': target,
-                **_economy_receipt(st)}
+                **_economy_receipt(st, ev=ev)}
     L.STATE_STORE = ECONOMY
     if st.get('offscreen'):
         _clear_worker()
@@ -582,6 +589,7 @@ class _BotSchedule:
     def __init__(self, start):
         self.cursor = float(start)
         self.events = []
+        self.persisted = False
 
     def stamp(self, event):
         if event.get('kind') == 'bot_turn':
@@ -627,6 +635,9 @@ class _BotSchedule:
 HAND_START_SECONDS = TMG.DEAL_SECONDS
 
 
+_PENDING_SCHEDULE = None
+
+
 def _step_sched(action=None, amount=0, on_bot_action=None):
     """_step 과 같지만, 시간 규칙이 켜져 있으면 이번 호출의 봇 액션에 예정 시각을 붙여 저장한다.
 
@@ -645,10 +656,16 @@ def _step_sched(action=None, amount=0, on_bot_action=None):
         sched.stamp(event)
         if on_bot_action is not None:
             on_bot_action(event)
-    r = _step(action, amount, on_bot_action=_cb)
+    global _PENDING_SCHEDULE
+    _PENDING_SCHEDULE = sched
+    try:
+        r = _step(action, amount, on_bot_action=_cb)
+    finally:
+        _PENDING_SCHEDULE = None
     # Rebuilding a saved decision after a process restart replays old engine
     # actions with callbacks disabled. Keep its original absolute timeline.
-    if new_hand or action is not None or sched.events:
+    # 정상 경로는 _step_inner 의 마지막 L.save(st) 가 예정표를 함께 저장했다.
+    if (new_hand or action is not None or sched.events) and not sched.persisted:
         sched.save()
     return r
 
@@ -1401,8 +1418,9 @@ def _step_inner(action, amount, on_bot_action, _mark):
     if st0 and vclock and st0.get('vclock_settle_pending'):
         _vclock_refresh_settle_target(st0)
 
-    if st0 is not None:
-        L.save(st0)
+    # 여기서 바로 저장하지 않는다. 시계는 아래 vclock settle 직전(필요할 때만)과
+    # 이번 스텝의 마지막에 저장된다. 예전에는 이 무조건 저장이 요청마다
+    # SQLite 쓰기(+fsync) 한 번을 더 썼다.
 
     if st0 and st0.get('ui_break_pending'):
         if _ui_timing(st0)['break_remaining']:
@@ -1511,6 +1529,12 @@ def _step_inner(action, amount, on_bot_action, _mark):
                 else (st.get('field') or {}).get('virtual_play_seconds', 0.0))
         if st.get('tournament_id'):
             _sync_clock(st, now)
+    # 봇 예정표를 이번 저장에 함께 넣는다. 예전에는 _step_sched 가 따로
+    # L.load()+L.save() 를 해 SQLite 쓰기 한 번(약 90ms)을 더 썼다.
+    if _PENDING_SCHEDULE is not None:
+        st['ui_bot_ready_at'] = _PENDING_SCHEDULE.cursor
+        st['ui_bot_schedule'] = _PENDING_SCHEDULE.events
+        _PENDING_SCHEDULE.persisted = True
     L.save(st)
 
     if vclock and r.get('done'):
@@ -1568,6 +1592,12 @@ def _hero_hand_numbers(st):
     Off-screen simulation increments the engine's field counter across bot
     tables. Only completed HERO archive records count toward displayed hands.
     Deduplicate engine IDs so an archive retry cannot advance the UI count.
+
+    아카이브는 append-only 다. 예전에는 mtime/size 가 바뀔 때마다 파일 전체를
+    다시 파싱했고, 핸드마다 ~330KB 씩 자라서 세션 후반의 매 핸드 종료가
+    O(n²) 로 느려졌다(7.9MB → 108ms). 이제 파일별 오프셋을 기억하고 **새로
+    추가된 줄만** 읽는다. 파일이 줄거나 inode 가 바뀌면(교체) 전체를 다시
+    읽는다. 마지막 줄이 아직 개행 전이면 다음 호출로 남긴다.
     """
     fn = _SP.resolve_read('archive').get('path')
     tid = st.get('tournament_id')
@@ -1577,26 +1607,36 @@ def _hero_hand_numbers(st):
         stat = os.stat(fn)
     except FileNotFoundError:
         return {}
-    key = (fn, tid, stat.st_mtime_ns, stat.st_size)
-    cache = globals().get('_HERO_HAND_NUMBER_CACHE')
-    if cache and cache[0] == key:
-        return cache[1]
-    numbers = set()
-    with open(fn, encoding='utf-8') as fp:
-        for line in fp:
-            try:
-                rec = json.loads(line)
-                if (rec.get('tournament_id') != tid
-                        or not isinstance(rec.get('result'), dict)):
+    index = globals().setdefault('_HERO_HAND_INDEX', {})
+    cur = index.get(fn)
+    if (cur is None or stat.st_ino != cur['ino'] or stat.st_size < cur['offset']):
+        cur = {'ino': stat.st_ino, 'offset': 0, 'by_tid': {}}
+        index[fn] = cur
+    if stat.st_size > cur['offset']:
+        try:
+            with open(fn, 'rb') as fp:
+                fp.seek(cur['offset'])
+                data = fp.read()
+        except OSError:
+            data = b''
+        cut = data.rfind(b'\n')
+        if cut >= 0:
+            chunk = data[:cut + 1]
+            cur['offset'] += cut + 1
+            for raw in chunk.splitlines():
+                if not raw.strip():
                     continue
-                number = int(rec['hand_no'])
-                if number > 0:
-                    numbers.add(number)
-            except (ValueError, TypeError, KeyError, AttributeError):
-                continue
-    out = {number: i+1 for i, number in enumerate(sorted(numbers))}
-    globals()['_HERO_HAND_NUMBER_CACHE'] = (key, out)
-    return out
+                try:
+                    rec = json.loads(raw.decode('utf-8'))
+                    if not isinstance(rec.get('result'), dict):
+                        continue
+                    t, number = rec.get('tournament_id'), int(rec.get('hand_no'))
+                    if t and number > 0:
+                        cur['by_tid'].setdefault(t, set()).add(number)
+                except (ValueError, TypeError, KeyError, AttributeError, UnicodeDecodeError):
+                    continue
+    numbers = cur['by_tid'].get(tid, set())
+    return {number: i+1 for i, number in enumerate(sorted(numbers))}
 
 
 def _display_hand_number(st, engine_no=None):
@@ -1850,46 +1890,50 @@ def _save_hero_memo(pid, memo):
     return dict(memos)
 
 
-def _token():
-    try:
-        st = L.load()
-    except Exception:
-        return None
+def _token(st=None):
+    if st is None:
+        try:
+            st = L.load()
+        except Exception:
+            return None
     return '%s:%d' % (st.get('hand_seed'), len(st.get('actions') or []))
 
 
 def _wrap(r):
-    """step()/finish() 반환값 중 UI에 필요한 값만 내보낸다."""
+    """step()/finish() 반환값 중 UI에 필요한 값만 내보낸다.
+
+    예전에는 이 함수 안에서 상태를 4~5번 따로 읽었다(_token, field, schedule,
+    token 정리, 영수증). 한 번만 읽어 그 위에서 모두 처리한다 — 저장소가
+    SQLite 인 토너먼트에서 접속 1회가 곧 지연이었다.
+    """
     out = {
         'done': bool(r.get('done')),
         'view': r.get('view')
     }
+    try:
+        st = L.load()
+    except Exception:
+        st = None
 
     if r.get('opening_view') is not None:
         out['opening_view'] = r.get('opening_view')
 
-    if r.get('done'):
+    if r.get('done') and st is not None:
         out['busted'] = bool(r.get('busted'))
         out['rank'] = r.get('rank')
         out['bust_pending'] = bool(
             r.get('bust_pending')
         )
 
-        try:
-            fd = L.load().get('field') or {}
-
-            out['remaining'] = sum(
-                1
-                for p in (fd.get('players') or {}).values()
-                if (p.get('stack') or 0) > 0
-            )
-
-            out['entries'] = len(
-                fd.get('players') or {}
-            )
-
-        except Exception:
-            pass
+        fd = st.get('field') or {}
+        out['remaining'] = sum(
+            1
+            for p in (fd.get('players') or {}).values()
+            if (p.get('stack') or 0) > 0
+        )
+        out['entries'] = len(
+            fd.get('players') or {}
+        )
 
     if r.get('game_over'):
         out['game_over'] = True
@@ -1903,37 +1947,36 @@ def _wrap(r):
         if r.get('entries') is not None:
             out['entries'] = r.get('entries')
 
-    out['token'] = _token()
-    if globals().get('TIMING_ON', False):
-        try:
-            _sst = L.load()
-            out['bot_schedule'] = list(_sst.get('ui_bot_schedule') or [])
-            out['bot_ready_at_ms'] = (None if _sst.get('ui_bot_ready_at') is None
-                                      else int(float(_sst['ui_bot_ready_at']) * 1000))
-            out['server_now_ms'] = int(time.time() * 1000)
-        except Exception:
-            pass
+    out['token'] = _token(st)
+    if st is not None and globals().get('TIMING_ON', False):
+        out['bot_schedule'] = list(st.get('ui_bot_schedule') or [])
+        out['bot_ready_at_ms'] = (None if st.get('ui_bot_ready_at') is None
+                                  else int(float(st['ui_bot_ready_at']) * 1000))
+        out['server_now_ms'] = int(time.time() * 1000)
 
     # A decision deadline belongs to exactly one engine token. Once an action
     # changes the token (or the hand ends), remove it. The next decision is armed
     # only when the UI actually presents its action bar.
-    try:
-        st = L.load()
-        if st.get('ui_action_token') is not None and st.get('ui_action_token') != out['token']:
-            st.pop('ui_action_token', None)
-            st.pop('ui_action_deadline', None)
-            st.pop('ui_action_started_at', None)
-            st.pop('ui_action_base_deadline', None)
-            L.save(st)
-        if st.get('tournament_id') and (out.get('view') or {}).get('type') == 'decision':
-            if st.get('ui_decision_token') != out['token']:
-                st['ui_decision_token'] = out['token']
-                st['ui_decision_ready_at'] = time.time()
+    if st is not None:
+        try:
+            changed = False
+            if st.get('ui_action_token') is not None and st.get('ui_action_token') != out['token']:
+                st.pop('ui_action_token', None)
+                st.pop('ui_action_deadline', None)
+                st.pop('ui_action_started_at', None)
+                st.pop('ui_action_base_deadline', None)
+                changed = True
+            if st.get('tournament_id') and (out.get('view') or {}).get('type') == 'decision':
+                if st.get('ui_decision_token') != out['token']:
+                    st['ui_decision_token'] = out['token']
+                    st['ui_decision_ready_at'] = time.time()
+                    changed = True
+            if changed:
                 L.save(st)
-        out.update(_economy_receipt(st))
-    except Exception:
-        pass
-    return _display_hand_response(out, L.load())
+            out.update(_economy_receipt(st))
+        except Exception:
+            pass
+    return _display_hand_response(out, st if st is not None else L.load())
 
 
 def _resume_response(response, st, now=None):
@@ -1986,21 +2029,42 @@ class H(BaseHTTPRequestHandler):
         self.send_header('Access-Control-Allow-Origin', '*')
         self.end_headers(); self.wfile.write(b)
 
-    def _send_bytes(self, code, body, ctype, extra_headers=None):
+    def _send_bytes(self, code, body, ctype, extra_headers=None, cache=None, etag=None):
+        gz = None
+        if (etag is not None and self.headers.get('If-None-Match') == etag):
+            self.send_response(304)
+            self.send_header('ETag', etag)
+            if cache:
+                self.send_header('Cache-Control', cache)
+            self.end_headers()
+            return
+        if (len(body) > 1024 and 'gzip' in (self.headers.get('Accept-Encoding') or '')
+                and (ctype.startswith('text/') or 'javascript' in ctype or 'json' in ctype
+                     or 'svg' in ctype)):
+            import gzip as _gz
+            gz = _gz.compress(body, 6)
+            if len(gz) >= len(body):
+                gz = None
         self.send_response(code)
         self.send_header('Content-Type', ctype)
-        self.send_header('Content-Length', str(len(body)))
+        self.send_header('Content-Length', str(len(gz if gz is not None else body)))
+        if gz is not None:
+            self.send_header('Content-Encoding', 'gzip')
+            self.send_header('Vary', 'Accept-Encoding')
+        if etag:
+            self.send_header('ETag', etag)
         for k, v in (extra_headers or {}).items():
             self.send_header(k, v)
-        # 개발 중에 고친 파일이 바로 반영되게 한다.
-        # no-cache 는 '검증 후 재사용'이라 검증자(ETag 등)가 없으면 브라우저가
-        # 옛 파일을 계속 쓰는 경우가 있었다. no-store 는 저장 자체를 막는다.
-        self.send_header('Cache-Control', 'no-store, no-cache, must-revalidate')
-        self.send_header('Pragma', 'no-cache')
-        self.send_header('Expires', '0')
+        if cache:
+            self.send_header('Cache-Control', cache)
+        else:
+            # API/동적 응답의 기본은 그대로 저장 금지.
+            self.send_header('Cache-Control', 'no-store, no-cache, must-revalidate')
+            self.send_header('Pragma', 'no-cache')
+            self.send_header('Expires', '0')
         self.end_headers()
         try:
-            self.wfile.write(body)
+            self.wfile.write(gz if gz is not None else body)
         except (BrokenPipeError, ConnectionResetError):
             pass
 
@@ -2011,11 +2075,23 @@ class H(BaseHTTPRequestHandler):
         ext = os.path.splitext(full)[1].lower()
         ctype = MIME.get(ext) or mimetypes.guess_type(full)[0] or 'application/octet-stream'
         try:
+            st = os.stat(full)
             with open(full, 'rb') as fp:
                 body = fp.read()
         except OSError as e:
             return self._send(500, {'error': str(e)})
-        return self._send_bytes(200, body, ctype, extra_headers)
+        # ?v= 가 붙은 자산은 내용이 바뀌면 반드시 번호도 바뀌므로 오래 저장해도 된다.
+        # 문서(html)는 항상 검증(no-cache)해서 새 ?v= 를 즉시 받게 한다.
+        query = urllib.parse.urlparse(self.path).query
+        versioned = ('v=' in query) and ext in ('.js', '.css', '.png', '.webp', '.svg', '.json', '.ico')
+        if os.environ.get('T2_DEV') == '1':
+            cache = 'no-store, no-cache, must-revalidate'
+        elif versioned:
+            cache = 'public, max-age=31536000, immutable'
+        else:
+            cache = 'no-cache'
+        etag = '"%x-%x"' % (int(st.st_mtime_ns), st.st_size)
+        return self._send_bytes(200, body, ctype, extra_headers, cache=cache, etag=etag)
 
     def _body(self):
         n = int(self.headers.get('Content-Length') or 0)

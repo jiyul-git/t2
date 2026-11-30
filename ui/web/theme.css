@@ -1,6 +1,6 @@
 /* Hanok table. One shared card back for deck, seats, hero and showdown. */
 :root { --bg:#191b17; --felt-1:#24625c; --felt-2:#123e3c; --gold:#dfbd79; --dim:#c4c8b8; --pod:rgba(20,32,30,.94); }
-#app { max-width:520px; margin:auto; height:100dvh; background:linear-gradient(#111b1729,#151b1766),url("assets/hanok.png") center/cover; }
+#app { max-width:520px; margin:auto; height:100dvh; background:linear-gradient(#111b1729,#151b1766),url("assets/hanok.webp") center/cover; }
 #topbar { background:#152320ed; border-bottom-color:#cfa66a40; }
 #tablewrap { margin:22px 0 0; }
 #felt { inset:44px 50px 82px; border-radius:46% / 35%; border:2px solid #ccb17a;

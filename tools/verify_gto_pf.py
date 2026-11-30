@@ -200,6 +200,31 @@ if (d.get('vs_open_full_o25') or {}).get('40', {}).get('BTN>BB'):
     if not (d['vs_open_full_o25'].get('30') or {}).get('BTN>BB'):
         check('o25: 35bb without a 30bb 2.5 record -> 2.0 record path as before',
               G.defend_vs_open('BTN', 'BB', 9, 35, ['4h', '2d'], 2.3) == G.defend_vs_open('BTN', 'BB', 9, 35, ['4h', '2d'], 2.0))
+# --- 60bb 전체 트리(nearest_bucket, 2026-11-30): 45~75bb 는 60bb 버킷 하나를 그대로 쓴다 ---
+# 경계를 선언하고 검사한다. 데이터가 없는 표(2.0bb 오픈 수비 vs_open_full, 일반 3벳 vs_3bet 의
+# 60bb 버킷)는 지어내지 않고 기존 판단으로 남긴다 — 이 사실을 이 검사가 고정한다.
+nb = (d.get('nearest_bucket') or {}).get('60') or {}
+check('nearest_bucket 60: declared at the 60 bucket with a positive ratio',
+      bool(nb) and float(nb.get('ratio') or 0) > 0)
+for t in (nb.get('tables') or []):
+    entry = (d.get(t) or {}).get('60') or {}
+    key = next(iter(entry), None)
+    check('nearest_bucket 60: %s has a 60 bucket entry' % t,
+          key is not None and G._nearest(t, key, 60.0) == 60)
+if (d.get('vs_limp_full') or {}).get('60', {}).get('SB>BB'):
+    h = ['Kh', '9c']
+    f60 = G.defend_vs_limp(9, 60, h)
+    # 40→60 사이는 두 버킷이 모두 있어 보간된다. 60 위쪽은 100bb 기록이 없어
+    # 60bb 버킷을 그대로 쓰고, ±25% 밖(76bb)은 기존 판단(None)이다.
+    check('nearest_bucket 60: SB limp BB uses the 60 table at 60..75bb, None at 76bb',
+          f60 is not None
+          and all(G.defend_vs_limp(9, bb, h) == f60 for bb in (60.0, 65.0, 70.0, 75.0))
+          and G.defend_vs_limp(9, 76.0, h) is None)
+# 선언된 경계: 45~75bb 에서 2.0bb 오픈 수비와 일반 3벳 응답의 60bb 표는 없다.
+check('coverage boundary: 60bb vs a 2.0bb open -> no 2.5bb record is reused (None/legacy)',
+      G.defend_vs_open('BTN', 'BB', 9, 60, ['Kh', '9h'], 2.0) is None)
+check('coverage boundary: 60bb vs a 2.5bb open -> covered',
+      G.defend_vs_open('BTN', 'BB', 9, 60, ['Kh', '9h'], 2.5) is not None)
 # --- packaging: the run folder (gateway / installer) must carry the module and its data ---
 import subprocess, tempfile
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')

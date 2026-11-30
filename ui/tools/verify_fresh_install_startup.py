@@ -107,7 +107,7 @@ def hashes(path):
 
 
 def main():
-    with tempfile.TemporaryDirectory(prefix='p16_fresh_install_') as td:
+    with tempfile.TemporaryDirectory(prefix='p16_fresh_install_', ignore_cleanup_errors=True) as td:
         base = Path(td)
         env = {k:v for k,v in os.environ.items() if not k.startswith(('PYTHON', 'T2_'))}
         # Pass an isolated child HOME; never alter the parent environment.

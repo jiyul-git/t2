@@ -9,8 +9,12 @@ with tempfile.TemporaryDirectory(prefix='t2_action_clock_') as td:
         sock.bind(('127.0.0.1', 0))
         port = sock.getsockname()[1]
     # 예전 고정 HERO 시계(fallback 경로) 검증이라 시간 규칙을 끈다. 시간 규칙 ON 은 verify_timing_clock.
+    # 개인 데이터는 반드시 격리한다(공유 지갑에 예약 대회가 있으면 /api/new 가 막힌다).
+    # 시스템 폴더(td) 안에 두면 personal_data 의 분리 규칙에 걸리므로 밖에 만든다.
+    data_dir = tempfile.mkdtemp(prefix='t2_action_clock_data_')
     env = dict(os.environ, T2_UI_DEFER='0', T2_ALLOW_PRACTICE_NEW='1',
-               T2_HERO_ACTION_SECONDS='1', T2_TIMING_V1='off', T2_UI_ACK_TIMEOUT='0.1')
+               T2_HERO_ACTION_SECONDS='1', T2_TIMING_V1='off', T2_UI_ACK_TIMEOUT='0.1',
+               T2_DATA_DIR=data_dir, T2_SCHEDULE_ENABLED='0')
     proc = subprocess.Popen([sys.executable, 'ui_server.py', '--port', str(port)],
                             cwd=td, env=env, stdout=subprocess.DEVNULL,
                             stderr=subprocess.PIPE)
@@ -27,12 +31,17 @@ with tempfile.TemporaryDirectory(prefix='t2_action_clock_') as td:
             return e.code, json.load(e)
 
     try:
-        for _ in range(100):
+        ready = False
+        for _ in range(600):
             try:
                 request('/api/ready')
+                ready = True
                 break
             except OSError:
-                time.sleep(.05)
+                if proc.poll() is not None:
+                    break
+                time.sleep(.1)
+        assert ready, 'server did not become ready: %r' % (proc.poll(),)
 
         code, r = request('/api/new', {'entries': 9, 'seed': 5, 'level_minutes': 10})
         assert code == 200 and (r.get('view') or {}).get('type') == 'decision', r
@@ -104,6 +113,8 @@ with tempfile.TemporaryDirectory(prefix='t2_action_clock_') as td:
     finally:
         proc.terminate()
         proc.wait(timeout=5)
+        import shutil
+        shutil.rmtree(data_dir, ignore_errors=True)
 
 # JS regression: once HERO commits an action, local countdown must disappear
 # immediately and periodic /api/ready must not resurrect the same deadline.

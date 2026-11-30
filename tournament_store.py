@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 import sqlite3
+import threading
 import time
 from decimal import Decimal, ROUND_FLOOR
 
@@ -125,6 +126,7 @@ def _public_progress(fd):
 
 
 class Store:
+    _RO = threading.local()
     def __init__(self, root=None, initial_chips=None, schedule=None):
         self.root = str(PD.normalized(root) if root is not None else
                         PD.resolve_data_dir(os.path.dirname(__file__)))
@@ -187,11 +189,36 @@ class Store:
                                                  self.initial, time.time()))
 
     @contextlib.contextmanager
-    def _db(self):
+    def _db(self, write=True):
+        """write=False 는 순수 읽기 연결이다.
+
+        예전에는 읽기도 `BEGIN IMMEDIATE` + `synchronous=FULL` commit 을 했다. 그러면
+        fsync 와 쓰기 잠금이 붙어 접속 1회가 60ms 를 넘었고, 요청 하나가 상태를
+        12~32번 읽는 구조에서 그대로 1~2초가 됐다(2026-11-30 진단 §1.2). 읽기는
+        트랜잭션을 열지 않고(query_only) WAL 스냅샷만 읽는다 — 원본/지갑 쓰기의
+        내구성 규칙(FULL, 명시적 트랜잭션)은 그대로다.
+
+        읽기 연결은 **스레드별로 재사용**한다. 새 연결은 스키마 페이지를 디스크에서
+        다시 읽어 이 환경에서 60ms 였다(연결 자체는 1ms). WAL 자동커밋 읽기는 매
+        문장이 최신 스냅샷을 보므로 재사용해도 낡지 않는다.
+        """
+        if not write:
+            conns = getattr(Store._RO, 'conns', None)
+            if conns is None:
+                conns = Store._RO.conns = {}
+            db = conns.get(self.path)
+            if db is None:
+                db = sqlite3.connect(self.path, timeout=15, isolation_level=None)
+                db.row_factory = sqlite3.Row
+                db.execute('PRAGMA busy_timeout=15000')
+                db.execute('PRAGMA query_only=ON')
+                conns[self.path] = db
+            yield db
+            return
         db = sqlite3.connect(self.path, timeout=15, isolation_level=None)
         db.row_factory = sqlite3.Row
-        db.execute('PRAGMA foreign_keys=ON')
         db.execute('PRAGMA busy_timeout=15000')
+        db.execute('PRAGMA foreign_keys=ON')
         _ensure_wal(db)
         db.execute('PRAGMA synchronous=FULL')
         db.execute('BEGIN IMMEDIATE')
@@ -216,7 +243,7 @@ class Store:
                    (key, kind, tid, entry_no, delta, balance + delta, now))
 
     def wallet(self):
-        with self._db() as db:
+        with self._db(write=False) as db:
             return {'balance': db.execute('SELECT balance FROM players WHERE id=?',
                                          (PLAYER,)).fetchone()[0],
                     'transactions': [dict(r) for r in db.execute(
@@ -279,13 +306,16 @@ class Store:
                                'VALUES (?,?,?,?)',
                                (key, start, start + spec['late_minutes'] * 60, json.dumps(rules)))
 
-    def _event(self, db, tid):
+    def _event(self, db, tid, with_state=True):
         row = db.execute('SELECT * FROM tournaments WHERE id=?', (tid,)).fetchone()
         if row is None:
             raise TournamentError('토너먼트를 찾을 수 없습니다.', 'not_found')
         out = dict(row)
         out['rules'] = json.loads(out['rules'])
-        out['state'] = json.loads(out['state']) if out['state'] else None
+        if with_state:
+            out['state'] = json.loads(out['state']) if out['state'] else None
+        else:
+            out.pop('state', None)   # 저장 경로는 새 상태(st)를 쓰므로 기존 상태를 파싱하지 않는다
         out['entries'] = [dict(r) for r in db.execute(
             'SELECT * FROM entries WHERE tournament_id=? ORDER BY entry_no', (tid,))]
         request = db.execute('SELECT value FROM meta WHERE key=?', ('enter:' + tid,)).fetchone()
@@ -295,11 +325,36 @@ class Store:
         return out
 
     def event(self, tid):
-        with self._db() as db:
+        with self._db(write=False) as db:
             return self._event(db, tid)
 
+    def active_event(self):
+        """활성 대회 id 와 이벤트를 **한 연결**로 읽는다(요청마다 active_id+event 2접속 제거)."""
+        with self._db(write=False) as db:
+            r = db.execute("SELECT value FROM meta WHERE key='active'").fetchone()
+            if not r:
+                return None
+            return self._event(db, r[0])
+
+    def receipt(self, tid):
+        """화면 영수증에 필요한 이벤트 필드 + 지갑을 한 연결로 읽는다."""
+        with self._db(write=False) as db:
+            row = db.execute('SELECT * FROM tournaments WHERE id=?', (tid,)).fetchone()
+            if row is None:
+                return None
+            out = dict(row)
+            out['rules'] = json.loads(out['rules'])
+            out['entries'] = [dict(r) for r in db.execute(
+                'SELECT * FROM entries WHERE tournament_id=? ORDER BY entry_no', (tid,))]
+            wallet = {'balance': db.execute('SELECT balance FROM players WHERE id=?',
+                                           (PLAYER,)).fetchone()[0],
+                      'transactions': [dict(r) for r in db.execute(
+                          'SELECT kind,tournament_id,entry_no,delta,balance_after,created_at '
+                          'FROM ledger ORDER BY id DESC LIMIT 30')]}
+            return out, wallet
+
     def active_id(self):
-        with self._db() as db:
+        with self._db(write=False) as db:
             r = db.execute("SELECT value FROM meta WHERE key='active'").fetchone()
             return r[0] if r else None
 
@@ -312,10 +367,19 @@ class Store:
         return ev
 
     def load_active(self):
-        tid = self.active_id()
-        if not tid:
-            return None
-        return self.event(tid)['state']
+        """활성 상태 한 덩어리를 한 연결·한 파싱으로 읽는다.
+
+        예전: active_id(접속1) → event(접속1 + rules/state 파싱). 읽기가 쓰기
+        트랜잭션이던 시절 130ms 였고, load 는 요청당 12회 넘게 불렸다.
+        """
+        with self._db(write=False) as db:
+            r = db.execute("SELECT value FROM meta WHERE key='active'").fetchone()
+            if not r:
+                return None
+            row = db.execute('SELECT state FROM tournaments WHERE id=?', (r[0],)).fetchone()
+            if row is None or not row['state']:
+                return None
+            return json.loads(row['state'])
 
     def request_enter(self, tid, requested=True, now=None):
         now = time.time() if now is None else now
@@ -407,23 +471,38 @@ class Store:
             if expected_revision is not None and not db.execute(
                     'SELECT 1 FROM tournaments WHERE id=?', (tid,)).fetchone():
                 return False  # An unowned legacy slot was retired during an update.
-            ev = self._event(db, tid)
+            ev = self._event(db, tid, with_state=False)
             if expected_revision is not None and ev['revision'] != expected_revision:
                 return False
-            for number, pid in (assignments or {}).items():
-                db.execute("UPDATE entries SET pid=?,status='playing' "
-                           "WHERE tournament_id=? AND entry_no=? AND status IN ('reserved','waiting')",
-                           (pid, tid, number))
-            self._settle(db, ev, st, now)
-            db.execute('UPDATE tournaments SET state=?,revision=revision+1 WHERE id=?',
-                       (json.dumps(st, separators=(',', ':')), tid))
-            return True
+            return self._save_state(db, tid, st, assignments, now, ev)
+
+    def _save_state(self, db, tid, st, assignments, now, ev=None):
+        """이미 열린 쓰기 트랜잭션 안에서 상태·정산·revision 을 저장한다."""
+        if ev is None:
+            ev = self._event(db, tid, with_state=False)
+        for number, pid in (assignments or {}).items():
+            db.execute("UPDATE entries SET pid=?,status='playing' "
+                       "WHERE tournament_id=? AND entry_no=? AND status IN ('reserved','waiting')",
+                       (pid, tid, number))
+        self._settle(db, ev, st, now)
+        db.execute('UPDATE tournaments SET state=?,revision=revision+1 WHERE id=?',
+                   (json.dumps(st, separators=(',', ':')), tid))
+        return True
 
     def save_active(self, st):
-        tid = self.active_id()
-        if st.get('tournament_id') != tid:
+        """활성 대회 저장 — active_id 를 같은 쓰기 연결에서 확인한다(접속 1회 절약).
+
+        `save_state` 를 그대로 부르면 active_id 조회가 별도 접속이 되고, 그 안에서
+        `_event` 가 상태 JSON 을 다시 파싱한다. 저장 경로에서는 그 두 비용을 없앤다.
+        """
+        tid = st.get('tournament_id')
+        if not tid:
             raise TournamentError('다른 대회의 저장 상태입니다.')
-        self.save_state(tid, st)
+        with self._db() as db:
+            r = db.execute("SELECT value FROM meta WHERE key='active'").fetchone()
+            if not r or r[0] != tid:
+                raise TournamentError('다른 대회의 저장 상태입니다.')
+            self._save_state(db, tid, st, None, time.time())
 
     def _settle(self, db, ev, st, now):
         fd = st.get('field') or {}
@@ -540,7 +619,7 @@ class Store:
 
     def jobs(self, now=None):
         now = time.time() if now is None else now
-        with self._db() as db:
+        with self._db(write=False) as db:
             ids = [r[0] for r in db.execute('SELECT id FROM tournaments '
                    'WHERE starts_at<=? AND finished=0 AND ((closed=0 AND closes_at>?) OR EXISTS '
                    "(SELECT 1 FROM entries e WHERE e.tournament_id=tournaments.id AND e.status<>'cancelled')) "
@@ -592,3 +671,21 @@ class Store:
                                    active=bool(active and active[0] == tid)))
         return {'tournaments': events, 'wallet': self.wallet(), 'server_now': now,
                 'can_play': True, 'active_tournament': active[0] if active else None}
+
+
+def _clear_read_connections_after_fork():
+    """fork 한 자식은 부모의 읽기 연결을 물려받는다. 자식(계산 워커)은 저장소를
+    쓰지 않으므로 닫아 두면 WAL 파일 설명자가 자식 수명에 묶이지 않는다."""
+    conns = getattr(Store._RO, 'conns', None)
+    if not conns:
+        return
+    for db in list(conns.values()):
+        try:
+            db.close()
+        except Exception:
+            pass
+    conns.clear()
+
+
+if hasattr(os, 'register_at_fork'):
+    os.register_at_fork(after_in_child=_clear_read_connections_after_fork)

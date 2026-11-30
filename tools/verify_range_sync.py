@@ -51,11 +51,66 @@ class _Roll(random.Random):
 
 # ---------------- 1) 연결 목록 ----------------
 META = {'schema', 'source', 'buckets', 'classes', 'assumptions'}
-tables = {k for k, v in d.items() if k not in META and isinstance(v, dict)}
+# 정책 dict 는 빈도 표가 아니다. 표와 같은 집합으로 비교하면 오탐 FAIL 이 나고
+# (2026-11-30: nearest_bucket), 앞으로 생길 진짜 미동기화를 가린다.
+POLICY_KEYS = {'nearest_bucket'}
+policy = {k: v for k, v in d.items() if k in POLICY_KEYS}
+tables = {k for k, v in d.items()
+          if k not in META and k not in policy and isinstance(v, dict)}
 synced = {t for ts in P.GTO_PF_SPOT_TABLES.values() for t in ts}
 for t in sorted(tables - synced):
     fail('table %s is in gto_pf_data.json but not synced into the range model '
          '(preflop.GTO_PF_SPOT_TABLES / gto_pf_spot_freqs / ranges.GTO_ACT_KEY)' % t)
+
+# 정책(스택창 전체 트리 표 선택)은 표 목록과 별개로 **동작까지** 검사한다.
+for name, rules in sorted(policy.items()):
+    if not isinstance(rules, dict) or not rules:
+        fail('policy %s: empty or not an object' % name)
+        continue
+    for bs, rule in rules.items():
+        if not isinstance(rule, dict) or 'tables' not in rule or 'ratio' not in rule:
+            fail('policy %s[%s]: needs tables and ratio' % (name, bs))
+            continue
+        try:
+            b = int(bs)
+        except (TypeError, ValueError):
+            fail('policy %s: bucket %r is not an int' % (name, bs))
+            continue
+        if b not in d.get('buckets', []):
+            fail('policy %s: bucket %s is not a data bucket' % (name, bs))
+        if not isinstance(rule['ratio'], (int, float)) or not 0 < float(rule['ratio']) <= 1:
+            fail('policy %s[%s]: ratio must be in (0, 1]' % (name, bs))
+            continue
+        if not isinstance(rule['tables'], list) or not rule['tables']:
+            fail('policy %s[%s]: tables must be a non-empty list' % (name, bs))
+            continue
+        for t in rule['tables']:
+            if t not in d or not isinstance(d.get(t), dict):
+                fail('policy %s[%s]: table %s does not exist' % (name, bs, t))
+                continue
+            if t not in synced:
+                fail('policy %s[%s]: table %s is not synced into the range model' % (name, bs, t))
+                continue
+            entry = (d[t].get(str(b)) or {})
+            if not entry:
+                fail('policy %s[%s]: table %s has no bucket %s' % (name, bs, t, b))
+                continue
+            key0 = next(iter(entry))
+            got = G._nearest(t, key0, b * (1.0 + float(rule['ratio']) * 0.96))
+            if got != b:
+                fail('policy %s: _nearest(%s,%s) at +96%% window = %r, want %d' % (name, t, key0, got, b))
+            got = G._nearest(t, key0, b * (1.0 + float(rule['ratio']) * 1.04))
+            if got is not None:
+                fail('policy %s: _nearest(%s,%s) outside window = %r, want None' % (name, t, key0, got))
+        # 정책에 없는 표는 같은 버킷에 값이 있어도 폴백하면 안 된다(경계가 조용히 넓어짐).
+        for t in sorted(tables - set(rule['tables'])):
+            entry = (d[t].get(str(b)) or {})
+            if not entry:
+                continue
+            key0 = next(iter(entry))
+            if G._nearest(t, key0, b) is not None:
+                fail('policy %s: table %s is not listed but _nearest returns the %s bucket' % (name, t, bs))
+    print('policy', name, rules)
 LOOKUPS = {'first_in', 'call_vs_jam', 'call_vs_3bet_jam', 'aggr_vs_open', 'defend_vs_open',
            'jam_vs_3bet', 'defend_vs_3bet', 'defend_vs_limp'}
 NON_LOOKUP = {'hand_class', 'pos9', 'covered'}

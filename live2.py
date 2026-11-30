@@ -884,7 +884,8 @@ def finalize_vclock_settle(st, notes=None, bot_log='', independent_hero=False):
 # UTF-8 이라 문제가 없지만 한글 윈도우는 cp949 라, 알림에 이모지가
 # 하나 들어가는 순간 기록이 통째로 터진다(실제로 그랬다).
 def save(st):
-    if STATE_STORE is not None and st.get('tournament_id'):
+    managed = STATE_STORE is not None and bool(st.get('tournament_id'))
+    if managed:
         STATE_STORE.save_active(st)
     # 임시 파일 이름은 프로세스·스레드마다 다르게 한다. 같은 이름을 쓰면 두 저장이
     # 겹칠 때(남은 옛 서버 + 새 서버, 또는 요청 스레드 + 시계 스레드) 한쪽이 먼저
@@ -893,7 +894,12 @@ def save(st):
     tmp = '%s.%d.%d.tmp' % (ST, os.getpid(), _th.get_ident())
     with open(tmp, 'w', encoding='utf-8') as fp:
         json.dump(st, fp)
-        fp.flush(); os.fsync(fp.fileno())
+        fp.flush()
+        if not managed:
+            # 예약 대회에서는 SQLite state 가 원본이고 이 JSON 은 UI/도구 호환
+            # 사본이다. 사본의 fsync 는 저장마다 ~28ms 를 더했고 요청당 4~8번
+            # 불렸다. 원본(SQLite, synchronous=FULL)의 내구성은 그대로다.
+            os.fsync(fp.fileno())
     if os.path.exists(ST):
         try: os.replace(ST, ST + '.bak')
         except OSError: pass

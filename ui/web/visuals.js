@@ -68,7 +68,7 @@
       '<i class="portrait-pupil" style="left:'+(ex/w*100)+'%;top:'+(ey/h*100)+'%;width:'+(28/w*100)+'%;height:'+(32/h*100)+'%"></i>'
     ).join('');
     return '<span class="portrait" data-portrait="'+index+'" aria-hidden="true" style="aspect-ratio:'+w+'/'+h+'">'+
-      '<img draggable="false" alt="" src="assets/portraits/'+String(index+1).padStart(2,'0')+'.png" style="width:100%;left:0;top:0">'+eyes+'</span>';
+      '<img draggable="false" alt="" src="assets/portraits/'+String(index+1).padStart(2,'0')+'.webp" style="width:100%;left:0;top:0">'+eyes+'</span>';
   }
   function updateGaze() {
     const felt = document.getElementById('felt');
