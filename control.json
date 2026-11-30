@@ -1,5 +1,5 @@
 {
- "seq": 4,
+ "seq": 5,
  "commands": [
   {
    "id": "c1",
@@ -80,6 +80,25 @@
    "stack": "100",
    "supervise": false,
    "note": "100bb 2단계 트리 정체 진단 중 — 감시 재가동 멈춤(새 코드 4e39956 에서 처리)"
+  },
+  {
+   "id": "c14",
+   "cmd": "stack",
+   "stack": "30",
+   "boards": false,
+   "note": "30bb 보드는 GitHub Actions(20개 동시)로 넘김. 조정 단계(모으기·트리 풀이)는 연구실이 계속"
+  },
+  {
+   "id": "c15",
+   "cmd": "cancel",
+   "stack": "30",
+   "unit": "board_7"
+  },
+  {
+   "id": "c16",
+   "cmd": "cancel",
+   "stack": "30",
+   "unit": "board_8"
   }
  ]
 }
