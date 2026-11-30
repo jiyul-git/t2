@@ -73,6 +73,13 @@
    "stack": "100",
    "supervise": false,
    "note": "100bb 2단계 트리 gap 0.121 정체 — 진단 끝날 때까지 감시 재가동 멈춤"
+  },
+  {
+   "id": "c13",
+   "cmd": "stack",
+   "stack": "100",
+   "supervise": false,
+   "note": "100bb 2단계 트리 정체 진단 중 — 감시 재가동 멈춤(새 코드 4e39956 에서 처리)"
   }
  ]
 }
