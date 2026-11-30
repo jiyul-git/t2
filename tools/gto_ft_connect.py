@@ -1,6 +1,7 @@
 """전체 트리(9인 프리플랍 한 트리) 결과 → T2 프리플랍 기준 데이터(gto_pf_data.json)의 한 스택 버킷.
 
-  python3 tools/gto_ft_connect.py <dump.jsonl.gz> <스택 bb> <출처 id> [gto_pf_data.json]
+  python3 tools/gto_ft_connect.py <dump.jsonl.gz>[,<dump2>,...] <스택 bb> <출처 id> [gto_pf_data.json]
+  여러 덤프 = 단계 평균(수렴 전에는 마지막 4단계, 사용자 결정 10-19)
 
 덤프(t2_tree_dump, reach ≥ 1e-6 행동 노드)의 sigma[행동][169 클래스] 를 그대로 옮긴다(가공 없음).
 채우는 표(그 스택 버킷 하나만 바꾸고 다른 버킷은 그대로):
@@ -33,10 +34,27 @@ def size(a):
 
 def main(dump, S, src, path):
     S = str(int(S))
+    # 여러 단계 덤프(쉼표로 구분)면 단계별 빈도의 단순 평균(사용자 결정 10-19: 수렴 전·진동하면 마지막 4단계 평균).
+    # 노드가 일부 단계에만 있으면(그 단계에서 reach < 1e-6) 있는 단계들만 평균한다.
+    dumps = dump.split(',')
+    acc = {}
+    for f in dumps:
+        for l in gzip.open(f, 'rt'):
+            r = json.loads(l)
+            k = tuple(r['line'])
+            a = acc.get(k)
+            if a is None:
+                acc[k] = dict(r, n=1)
+            elif a['actions'] == r['actions']:
+                a['sigma'] = [[x + y for x, y in zip(u, v)] for u, v in zip(a['sigma'], r['sigma'])]
+                a['actor_reach'] = [x + y for x, y in zip(a['actor_reach'], r['actor_reach'])]
+                a['n'] += 1
     nodes = {}
-    for l in gzip.open(dump, 'rt'):
-        r = json.loads(l)
-        nodes[tuple(r['line'])] = r
+    for k, a in acc.items():
+        n = a.pop('n')
+        a['sigma'] = [[x / n for x in u] for u in a['sigma']]
+        a['actor_reach'] = [x / n for x in a['actor_reach']]
+        nodes[k] = a
     d = json.load(open(path, encoding='utf-8'))
     assert d['classes'] == [c for c in d['classes']] and len(d['classes']) == 169
     root = nodes.get(())
@@ -101,7 +119,8 @@ def main(dump, S, src, path):
     if int(S) not in d['buckets']:
         d['buckets'] = sorted(d['buckets'] + [int(S)])
     d['source'] = [s for s in d['source'] if s.get('id') != src] + [{
-        'id': src, 'status': 'full_tree', 'method': 'one 9-max preflop tree, postflop values from board solves (tools/gto_fulltree)',
+        'id': src, 'status': 'full_tree', 'method': 'one 9-max preflop tree, postflop values from board solves (tools/gto_fulltree)'
+        + ('; mean of %d steps (user decision 10-19)' % len(dump.split(',')) if ',' in dump else ''),
         'stack_bb': int(S), 'tables': {t: sorted(v) for t, v in out.items()}}]
     d.pop('nearest_bucket', None)   # 한쪽 버킷 규칙은 gto_pf._nearest(±0.25bb, 사용자 규칙 10-24)
     json.dump(d, open(path, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))

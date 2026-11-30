@@ -81,8 +81,9 @@ check('100bb SB first-in = nearest record (60bb full tree, 11-30)', G.first_in('
 check('50bb 3-bet-jam call: 60 bucket too thin -> None unless both sides exist',
       all(G.call_vs_3bet_jam(o, j, 9, 50, ['Ah', 'Qc']) is None
           for o, j in (('UTG', 'BB'),) if 'UTG>BB' not in d['vs_3bjam']['60']))
-check('30bb SB first-in from its own full-tree record (ft30, 11-30); 25bb own record',
-      G.first_in('SB', 9, 30, ['Kh', '7c']) is not None and 'SB' in d['first_in']['30']
+# 11-30: ft30 2단계는 예전(균형 전) 패널 값이라 되돌림 → 30bb SB 는 자기 기록 없음 → 가장 가까운 40bb(ft40) 근사.
+check('30bb SB first-in = nearest record >=30bb (40bb full tree); 25bb own record',
+      G.first_in('SB', 9, 30, ['Kh', '7c']) == G.first_in('SB', 9, 40, ['Kh', '7c']) is not None
       and G.first_in('SB', 9, 25, ['Kh', '7c']) is not None)
 check('30bb BTN first-in has no jam', G.first_in('BTN', 9, 30, ['Kh', '7c'])['jam'] == 0.0)
 v = G.aggr_vs_open('BTN', 'BB', 9, 30, ['Ah', 'Kc'])
