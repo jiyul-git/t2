@@ -56,7 +56,11 @@ check('60bb BB vs BTN open AKo 3-bet = record',
       abs(G.aggr_vs_open('BTN', 'BB', 9, 60, ['Ah', 'Kc'])['r3'] - d['vs_open']['60']['BTN>BB']['r3'][i60]) < 1e-9)
 a40 = G.first_in('CO', 9, 40, ['Kd', 'Ts'])['open']; a60 = G.first_in('CO', 9, 60, ['Kd', 'Ts'])['open']
 check('50bb = midpoint of 40 and 60', abs(G.first_in('CO', 9, 50, ['Kd', 'Ts'])['open'] - (a40 + a60) / 2) < 1e-9)
-check('60bb SB first-in left to existing path', G.first_in('SB', 9, 60, ['Kh', '7c']) is None)
+_sb60 = G.first_in('SB', 9, 60, ['Kh', '7c'])
+check('60bb SB first-in = full-tree record (ft60_step7, 2026-11-30; SB 림프도 보드 계산 값)',
+      _sb60 is not None and abs(_sb60['limp'] - d['first_in']['60']['SB']['limp'][d['classes'].index('K7o')]) < 1e-9)
+check('full tree 60bb used 45~75bb when the other bucket is empty (BB vs SB limp at 65bb)',
+      G.defend_vs_limp(9, 65, ['5s', '4s']) is not None and G.defend_vs_limp(9, 76, ['5s', '4s']) is None)
 # --- 100bb 부모(s100, 2026-10-24): 첫 진입·오픈 받은 자리의 공격만. 4벳 표는 작은 4벳이 있어 비운다 ---
 a100 = G.first_in('CO', 9, 100, ['Kd', 'Ts'])['open']
 check('100bb CO KTo open = record', abs(a100 - d['first_in']['100']['CO']['open'][d['classes'].index('KTo')]) < 1e-9)

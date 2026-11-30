@@ -92,6 +92,22 @@ def covered(eff_bb, seats, ante):
             and b[0] - EDGE_BB <= float(eff_bb))
 
 
+def _nearest(table, key, eff_bb):
+    """한쪽 버킷이 비어 보간이 안 될 때, 전체 트리 버킷(data['nearest_bucket'], 2026-11-30)이
+    그 표·자리를 갖고 있고 실제 유효 스택이 그 버킷의 ±ratio 안이면 그 버킷 하나를 그대로 쓴다(보간 없음).
+    예: 60bb 전체 트리 표 → 45~80bb. 해당 없으면 None(기존 규칙: 한쪽 버킷이 없으면 None)."""
+    d = _load()
+    x = float(eff_bb)
+    best = None
+    for bs, rule in (d.get('nearest_bucket') or {}).items():
+        if table not in rule.get('tables', ()) or key not in (d.get(table, {}).get(bs) or {}):
+            continue
+        bv = float(bs)
+        if abs(x - bv) <= rule.get('ratio', 0.25) * bv and (best is None or abs(x - bv) < abs(x - best)):
+            best = bv
+    return None if best is None else int(best)
+
+
 def _interp(table, key, eff_bb, pick):
     """버킷 사이 선형 보간. pick(entry) → 169 리스트 또는 None."""
     d = _load()
@@ -104,7 +120,11 @@ def _interp(table, key, eff_bb, pick):
     ea = (d[table].get(str(b[lo])) or {}).get(key)
     eb = (d[table].get(str(b[hi])) or {}).get(key)
     if ea is None or eb is None:
-        return None
+        nb = _nearest(table, key, eff_bb)
+        if nb is None:
+            return None
+        ea = eb = d[table][str(nb)][key]
+        lo = hi
     va, vb = pick(ea), pick(eb)
     if va is None and vb is None:
         return None
@@ -283,7 +303,12 @@ def defend_vs_3bet(opener_pos, threebettor_pos, seats, eff_bb, hand, threebet_bb
     lo = max(0, hi - 1) if bk[hi] > x else hi
     used = [full.get(str(bk[i])) or {} for i in {lo, hi}]
     sizes = [e[key]['threebet_bb'] for e in used if key in e]
-    if len(sizes) < len({lo, hi}) or not all(FULL_3BET_RATIO[0] * s <= float(threebet_bb) <= FULL_3BET_RATIO[1] * s
+    if len(sizes) < len({lo, hi}):                 # 한쪽이 비면 전체 트리 버킷(±25%)을 그대로(_interp 와 같은 규칙)
+        nb = _nearest('vs_3bet_full', key, eff_bb)
+        sizes = [full[str(nb)][key]['threebet_bb']] if nb is not None else []
+        if not sizes:
+            return None
+    if not all(FULL_3BET_RATIO[0] * s <= float(threebet_bb) <= FULL_3BET_RATIO[1] * s
                             for s in sizes):
         return None
     g = {k: _at_masked(_interp('vs_3bet_full', key, eff_bb, lambda e, k=k: e.get(k)), hand)
