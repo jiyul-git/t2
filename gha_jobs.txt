@@ -1,0 +1,4 @@
+60 claude/ft60_3way_s5 75 s7_t37_A
+60 claude/ft60_3way_s5 76 s7_t37_B
+60 claude/ft60_3way_s5 77 s7_t38_A
+60 claude/ft60_3way_s5 80 s7_t39_B
