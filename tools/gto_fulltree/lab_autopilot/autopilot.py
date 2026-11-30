@@ -629,8 +629,8 @@ def supervise_plan(S, sv, busy, claims, active_h):
             c = claims.get((S, K, 'board_%d' % n))
             if c and age_h(c.get('t_heartbeat', c.get('t_claim'))) < 3:
                 continue                       # 누가(연구실 봇·GHA 작업자·세션) 잡고 있음
-            if any(a is not None and a < active_h for x in left for _, a in b['holders'].get(x, [])):
-                continue                       # 최근 푸시가 있는 묶음 = 진행 중
+            # (예전: 최근 3시간 안에 푸시가 있으면 '진행 중'으로 보고 건너뜀 → 시간 제한으로 끊기기 직전 저장한 묶음까지 빠졌다(11-30 보드 75·76·77·80).
+            #  지금은 작업자(GitHub Actions·세션·연구실 봇)가 모두 claim 을 하므로 claim 만 본다. 감시는 스택 실행이 없을 때만 움직인다.)
             # 다른 보드 브랜치에 이어 하던 결과가 있으면 그 보드 번호로 띄운다(처음부터 다시 풀지 않게)
             own = []
             for x in left:
