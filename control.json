@@ -66,6 +66,13 @@
   {
    "id": "c11",
    "cmd": "resume"
+  },
+  {
+   "id": "c12",
+   "cmd": "stack",
+   "stack": "100",
+   "supervise": false,
+   "note": "100bb 2단계 트리 gap 0.121 정체 — 진단 끝날 때까지 감시 재가동 멈춤"
   }
  ]
 }
