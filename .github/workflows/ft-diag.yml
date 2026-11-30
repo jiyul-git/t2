@@ -8,7 +8,7 @@ jobs:
   solve:
     runs-on: ubuntu-latest
     timeout-minutes: 340
-    strategy: { fail-fast: false, matrix: { var: [A, B] } }
+    strategy: { fail-fast: false, matrix: { var: [C1, C2] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
