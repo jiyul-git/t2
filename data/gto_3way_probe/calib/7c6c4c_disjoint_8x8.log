@@ -1,0 +1,8 @@
+engine: 0.753 GB (trunk 0.325, frontier 0.428), players [0, 1, 2], scheme mono-alt, build 0.0s, rss Some(13392) kB
+it 25 expl 3.6933% pot, conservation -1.87e-9, 161s (collect 0.0 frontier 0.0 trunk 120.1 eval 41.2) rss Some(763688)
+it 50 expl 0.9774% pot, conservation 1.06e-8, 300s (collect 0.0 frontier 0.0 trunk 217.0 eval 82.8) rss Some(763688)
+it 75 expl 0.4295% pot, conservation -8.49e-9, 429s (collect 0.0 frontier 0.0 trunk 304.4 eval 125.1) rss Some(763688)
+it 100 expl 0.2387% pot, conservation 1.47e-10, 554s (collect 0.0 frontier 0.0 trunk 387.4 eval 166.7) rss Some(763688)
+it 125 expl 0.1512% pot, conservation -4.61e-10, 674s (collect 0.0 frontier 0.0 trunk 466.7 eval 207.7) rss Some(763688)
+it 150 expl 0.1048% pot, conservation 1.37e-8, 793s (collect 0.0 frontier 0.0 trunk 544.0 eval 249.3) rss Some(764564)
+it 175 expl 0.0780% pot, conservation -1.17e-8, 910s (collect 0.0 frontier 0.0 trunk 619.8 eval 290.3) rss Some(764564)
