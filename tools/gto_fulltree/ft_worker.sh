@@ -64,4 +64,6 @@ while [ $(date +%s) -lt $END ]; do
     launch
   fi
 done
+# GitHub Actions 는 작업이 끝나면 컴퓨터가 사라진다 → 끊길 때 claim 을 풀어 다음 실행(감시 봇)이 바로 이어받게 한다
+[ "${GITHUB_ACTIONS:-}" = true ] && [ -n "$K" ] && [ "${FT_NO_PUSH:-}" != 1 ] && python3 $AP release $ST $K board_$N > /dev/null 2>&1
 echo "WORKER_RUNNING $(prog)"
