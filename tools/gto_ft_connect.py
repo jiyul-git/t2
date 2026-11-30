@@ -99,8 +99,7 @@ def main(dump, S, src, path):
     d['source'] = [s for s in d['source'] if s.get('id') != src] + [{
         'id': src, 'status': 'full_tree', 'method': 'one 9-max preflop tree, postflop values from board solves (tools/gto_fulltree)',
         'stack_bb': int(S), 'tables': {t: sorted(v) for t, v in out.items()}}]
-    nw = d.setdefault('nearest_bucket', {})                        # 한쪽 버킷이 없을 때 이 버킷을 ±25% 안에서 그대로 쓴다
-    nw[S] = {'tables': sorted(out), 'ratio': 0.25}
+    d.pop('nearest_bucket', None)   # 한쪽 버킷 규칙은 gto_pf._nearest(±0.25bb, 사용자 규칙 10-24)
     json.dump(d, open(path, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print(json.dumps({t: len(v) for t, v in out.items()}))
 

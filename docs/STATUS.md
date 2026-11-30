@@ -33,11 +33,12 @@
 
 - `gto_pf_data.json` 의 60bb 버킷을 전체 트리 60bb **7단계** 결과로 바꿨다(`tools/gto_ft_connect.py`, 덤프 그대로).
   첫 진입(SB 림프 포함), 단독 오픈 수비 36쌍, 3벳 받은 오프너 36쌍, SB 림프 → BB.
-- 60bb 표는 다른 쪽 버킷이 비어 있으면 **45~75bb** 에서 그대로 쓴다(`gto_pf._nearest`). 75~100bb 는 새 60bb 와 예전 100bb 표를 보간한다.
+- 조회 규칙(10-24 그대로): 40~60bb·60~100bb 는 양쪽 버킷 기록이 있으면 보간. 한쪽만 있으면 그 버킷 **±0.25bb** 에서만 쓰고 나머지는 기존 판단(`gto_pf._nearest`). 11-30 에 ±25% 로 넓혔던 것은 규칙 위반이라 되돌림.
+- 그 결과 BB vs SB 림프는 60bb 위쪽(60.25~100bb)에서 표를 안 쓴다(100bb 표에 그 기록 없음). 첫 진입·BB vs CO 2.5 오픈은 40~100bb 전 구간 표 사용.
 - 주의: 전체 트리는 아직 수렴 판정 전(연구실 봇 판정 continue, 6→7단계 최대 빈도 변화 16.5%p — SB 첫 진입).
   3인 팟 보정 전(SB 선베팅 과대). 다음 단계가 나오면 같은 명령으로 다시 만든다:
   `python3 tools/gto_ft_connect.py <data/ft60/step<k>/solve/dump.jsonl.gz> 60 ft60_step<k>`
-- 검사: `tools/verify_gto_pf.py` 66개 통과, 고정 시드 토너 6개 정상 종료(45~75bb 첫 진입 조회 7,951번 전부 표 사용).
+- 검사: `tools/verify_gto_pf.py` 66개 통과, range sync 0 FAIL(4,433 자리, 1,299,782 클래스 비교), pf personal·preflop closure·money compose 통과.
 
 ## 4. GTO 계산 — 방향 (11-07 사용자 결정)
 

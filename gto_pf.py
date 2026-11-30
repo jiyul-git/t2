@@ -93,19 +93,15 @@ def covered(eff_bb, seats, ante):
 
 
 def _nearest(table, key, eff_bb):
-    """한쪽 버킷이 비어 보간이 안 될 때, 전체 트리 버킷(data['nearest_bucket'], 2026-11-30)이
-    그 표·자리를 갖고 있고 실제 유효 스택이 그 버킷의 ±ratio 안이면 그 버킷 하나를 그대로 쓴다(보간 없음).
-    예: 60bb 전체 트리 표 → 45~80bb. 해당 없으면 None(기존 규칙: 한쪽 버킷이 없으면 None)."""
+    """한쪽 버킷만 있을 때(보간 불가) 그 버킷의 ±EDGE_BB(0.25bb) 안이면 그 버킷 값을 그대로 쓴다.
+    사용자 규칙(10-24, docs/T2_HANDOFF.md '버킷 사이는 양쪽 기록이 모두 있어야 쓴다. 한쪽만 있는 자리는
+    그 버킷 ±0.25bb 에서만 쓰인다'). 2026-11-30: ±25% 로 넓혔던 것을 이 규칙으로 되돌림."""
     d = _load()
     x = float(eff_bb)
-    best = None
-    for bs, rule in (d.get('nearest_bucket') or {}).items():
-        if table not in rule.get('tables', ()) or key not in (d.get(table, {}).get(bs) or {}):
-            continue
-        bv = float(bs)
-        if abs(x - bv) <= rule.get('ratio', 0.25) * bv and (best is None or abs(x - bv) < abs(x - best)):
-            best = bv
-    return None if best is None else int(best)
+    for bv in d['buckets']:
+        if abs(x - bv) <= EDGE_BB and key in (d.get(table, {}).get(str(bv)) or {}):
+            return bv
+    return None
 
 
 def _interp(table, key, eff_bb, pick):

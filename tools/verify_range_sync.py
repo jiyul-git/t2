@@ -50,7 +50,7 @@ class _Roll(random.Random):
 
 
 # ---------------- 1) 연결 목록 ----------------
-META = {'schema', 'source', 'buckets', 'classes', 'assumptions', 'nearest_bucket'}   # nearest_bucket: 표가 아니라 조회 규칙(2026-11-30)
+META = {'schema', 'source', 'buckets', 'classes', 'assumptions'}
 tables = {k for k, v in d.items() if k not in META and isinstance(v, dict)}
 synced = {t for ts in P.GTO_PF_SPOT_TABLES.values() for t in ts}
 for t in sorted(tables - synced):
@@ -79,10 +79,7 @@ def stack_points(table, key):
     bk = sorted(int(b) for b, e in d[table].items() if key in e)
     pts = [float(b) for b in bk]
     pts += [(a + b) / 2.0 for a, b in zip(bk, bk[1:])]          # 보간
-    for bs, rule in (d.get('nearest_bucket') or {}).items():      # 전체 트리 버킷 ±ratio(한쪽 버킷이 빈 구간) — 2026-11-30
-        if table in rule.get('tables', ()) and int(bs) in bk:
-            r = rule.get('ratio', 0.25) * float(bs)
-            pts += [float(bs) - 0.8 * r, float(bs) + 0.8 * r, float(bs) + 0.99 * r]
+    pts += [float(b) + 0.2 for b in bk] + [float(b) - 0.2 for b in bk if b > 4]   # 한쪽 버킷 ±0.25bb 규칙(10-24)
     return sorted(set(pts))
 
 
