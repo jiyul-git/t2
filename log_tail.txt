@@ -130,3 +130,10 @@ JobFail: 원격 명령으로 취소
 11-30 10:56:38 ft30 보드 6: 시작/재개 — 남은 묶음 ['s2_t12_B', 's2_t22_B']
 11-30 12:26:21 새 봇 코드 3fdedae1f0 자체 점검 통과 — 진행 중인 묶음이 끝나는 대로 교체
 11-30 12:26:23 원격 명령 c12 stack → OK 스택 100 설정 {'coord_actions': False}
+11-30 12:37:20 감시: 60bb boards:7 → GitHub Actions 시작 claude/gha_ft_60_s7_11300337
+11-30 12:37:33 감시: 100bb step:1 → GitHub Actions 시작 claude/gha_step_100_s2_11300337
+11-30 13:41:54 감시: 100bb step:1 → GitHub Actions 시작 claude/gha_step_100_s2_11300441
+11-30 14:45:51 끝: ('30', 2, 'board_5')
+11-30 14:46:18 감시: 100bb step:1 → GitHub Actions 시작 claude/gha_step_100_s2_11300546
+11-30 14:56:44 끝: ('30', 2, 'board_6')
+11-30 14:56:47 봇을 다시 시작합니다(새 코드 3fdedae1f0)
