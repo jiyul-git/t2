@@ -163,6 +163,193 @@ def _live_is_active(st):
         return False
 
 
+def _preview_table(st):
+    """오프스크린 필드에서 관전 미리보기로 보여 줄 테이블 하나를 고른다.
+
+    내 테이블(좌석이 이미 배정된 경우)이 있으면 그것, 없으면 가장 큰 테이블
+    (좌석 수 → 총칩 → 테이블 번호 순). 진행 중인 핸드가 있는 테이블만 대상이다.
+    """
+    fd = (st or {}).get('field') or {}
+    players = fd.get('players') or {}
+    tables = fd.get('tables') or {}
+    if not tables or not players:
+        return None
+
+    def live_players(tid):
+        """그 테이블에서 지금 앉아 있는(좌석 있고 칩 남은) 사람들.
+
+        저장본의 players 값에는 'pid' 키가 없다 — 키(str(pid))가 곧 pid 다.
+        (live2._dump 의 players 는 prof/stack/table/seat 만 저장한다.)
+        """
+        row = tables.get(tid) or {}
+        out = []
+        for raw in (row.get('pids') or []):
+            try:
+                pid = int(raw)
+            except (TypeError, ValueError):
+                continue
+            p = players.get(str(pid))
+            if not p or p.get('seat') is None:
+                continue
+            if int(p.get('stack') or 0) <= 0:
+                continue
+            out.append((pid, p))
+        return out
+
+    cands = []
+    for tid, row in tables.items():
+        live = live_players(tid)
+        if len(live) >= 2:
+            cands.append((str(tid), row, live))
+    if not cands:
+        return None
+
+    hero_pid = fd.get('hero_pid')
+    try:
+        hero_pid = int(hero_pid)
+    except (TypeError, ValueError):
+        hero_pid = None
+    hero = players.get(str(hero_pid)) if hero_pid is not None else None
+    hero_tid = None
+    if hero is not None and hero.get('table') is not None:
+        try:
+            hero_tid = str(int(hero['table']))
+        except (TypeError, ValueError):
+            hero_tid = None
+
+    chosen = next((c for c in cands if c[0] == hero_tid), None)
+    if chosen is None:
+        chosen = max(cands, key=lambda c: (len(c[2]),
+                                           sum(int(p.get('stack') or 0) for _, p in c[2]),
+                                           -int(c[0])))
+    return chosen + (hero_pid, hero)
+
+
+def _preview_view(st):
+    """대기(동기화) 중에 보여 줄 테이블의 읽기 전용 관전 화면.
+
+    필드 따라잡기가 끝나기 전에는 HERO 의 결정 화면이 없다. 그동안 빈 펠트와
+    '토너먼트 대기' 시트만 띄우면 입장했는데 아무것도 보이지 않는다. 오프스크린
+    필드의 대표 테이블을 액션·시계 없는 `spectating` 모양으로 내려 좌석·스택·
+    블라인드가 바로 보이게 한다.
+
+    waiting 계약(waiting/message/sync_progress/sync_seconds)은 그대로 두고
+    `preview_view` 키만 더한다 — 이 키를 모르는 쪽은 그냥 무시한다.
+    """
+    pick = _preview_table(st)
+    if pick is None:
+        return None
+    tid, row, live, hero_pid, hero = pick
+    fd = (st or {}).get('field') or {}
+
+    seats_list = list(row.get('seats') or [])
+    seat_of = {}
+    for pid, p in live:
+        seat = None
+        try:
+            seat = seats_list.index(pid) + 1
+        except ValueError:
+            try:
+                seat = int(p.get('seat') or 0) or None
+            except (TypeError, ValueError):
+                seat = None
+        if seat:
+            seat_of[pid] = int(seat)
+
+    # 다음 핸드의 포지션·블라인드 자리. 필드 전체를 다시 계산하지 않도록 그 테이블만
+    # 떼어 낸 미니 상태로 계산한다(계산 결과가 저장 상태를 바꾸지 않는다).
+    pos = {}
+    button_seat = row.get('button_seat')
+    sb_seat = row.get('sb_seat')
+    bb_seat = row.get('bb_seat')
+    try:
+        mini = L._table_mini(fd, tid)
+        lay = L._load_field(mini).tables[int(tid)].hand_layout()
+        pos = {int(k): v for k, v in (lay.get('pos') or {}).items()}
+        button_seat = lay.get('button')
+        sb_seat = lay.get('sb')
+        bb_seat = lay.get('bb')
+    except Exception:
+        # 포지션은 표시용이다. 계산이 안 되면 저장된 버튼/블라인드 자리만 쓴다.
+        pass
+
+    hero_seat = None
+    spec = {'seat': None, 'pid': None, 'stack': None}
+    if hero is not None and hero_pid is not None and str(tid) == str(
+            int(hero['table']) if hero.get('table') is not None else ''):
+        hero_seat = seat_of.get(hero_pid)
+        if hero_seat is not None:
+            spec = {'seat': hero_seat, 'pid': hero_pid,
+                    'stack': int(hero.get('stack') or 0)}
+
+    seats = []
+    for pid, p in live:
+        seat = seat_of.get(pid)
+        if seat is None:
+            continue
+        if hero_seat is not None and pid == hero_pid:
+            continue          # 내 자리는 좌석 목록이 아니라 하단 바(관전)에만 그린다
+        seats.append({'seat': seat, 'pid': pid, 'pos': pos.get(seat, ''),
+                      'stack': int(p.get('stack') or 0), 'bet': 0,
+                      'in_hand': True, 'allin': False, 'hero': False, 'ante': 0})
+    seats.sort(key=lambda s: s['seat'])
+    if not seats:
+        return None
+
+    lv = max(1, int(fd.get('level') or 1))
+    _, sb, bb = BLINDS[min(lv, len(BLINDS)) - 1]
+    try:
+        ante_from = int(FM.get(fd.get('fmt')).get('ante_from', 10 ** 9))
+    except Exception:
+        ante_from = 10 ** 9
+    ante = int(bb) if lv >= ante_from else 0
+
+    alive = [p for p in (fd.get('players') or {}).values()
+             if int(p.get('stack') or 0) > 0]
+    remaining = len(alive)
+    entries = int(fd.get('entries') or remaining)
+    itm = int(fd.get('itm') or 0)
+    start_stack = int(fd.get('start_stack') or 0)
+    field = {'entries': entries, 'remaining': remaining, 'itm': itm,
+             'to_itm': max(0, remaining - itm),
+             'bubble': bool(itm and itm < remaining <= itm * 1.2),
+             'avg_bb': round((entries * start_stack / remaining) / max(1, int(bb)), 1)
+                       if remaining else 0.0,
+             'tables': len(fd.get('tables') or {})}
+    if spec['pid'] is not None and spec['stack']:
+        stacks = sorted((int(p.get('stack') or 0) for p in alive), reverse=True)
+        mine = int(spec['stack'])
+        if mine in stacks:
+            field['rank'] = stacks.index(mine) + 1
+
+    return {'schema': 1, 'type': 'preview', 'preview': True,
+            # 필드 전체 핸드 번호는 '내 핸드'가 아니다. 상단에 HAND 를 띄우지 않는다.
+            'hand_no': 0, 'stage': 'preflop', 'hero_seat': hero_seat,
+            'button_seat': (int(button_seat) if button_seat else None),
+            'sb_seat': (int(sb_seat) if sb_seat else None),
+            'bb_seat': (int(bb_seat) if bb_seat else None),
+            'n_slots': int(len(seats_list) or fd.get('max_seat') or 9),
+            'hero_hole': [], 'board': [], 'seats': seats,
+            'pot_total': 0, 'pot_center': 0, 'to_call': 0, 'legal': {},
+            'log': [], 'prior_log': [],
+            'level': {'n': lv, 'sb': int(sb), 'bb': int(bb), 'ante': ante},
+            'field': field, 'notes': [],
+            'spectating': spec,
+            'table_id': int(tid), 'table_hands': int(row.get('hands') or 0)}
+
+
+def _waiting_with_preview(resp, st):
+    """대기 응답에 관전 미리보기를 덧붙인다(waiting 계약은 그대로)."""
+    try:
+        pv = _preview_view(st)
+    except Exception:
+        traceback.print_exc()
+        pv = None
+    if pv:
+        resp['preview_view'] = pv
+    return resp
+
+
 def _managed_play_state():
     """Take over only a completed off-screen hand; no action/clock reset on reload."""
     global _last, LAST_PLAY_PRESENCE
@@ -184,8 +371,9 @@ def _managed_play_state():
     if time.time() < ev['starts_at']:
         if not ev['enter_requested']:
             ECONOMY.request_enter(tid)
-        return {'waiting': True, 'message': '예약한 대회의 시작을 기다리고 있습니다.',
-                'starts_at': ev['starts_at'], **_economy_receipt(st, ev=ev)}
+        return _waiting_with_preview(
+            {'waiting': True, 'message': '예약한 대회의 시작을 기다리고 있습니다.',
+             'starts_at': ev['starts_at'], **_economy_receipt(st, ev=ev)}, st)
     # Take over only once the off-screen field is near the CURRENT tournament
     # time, not merely the request time. Taking over sets the HERO clock to now;
     # any gap left between the request time and now would otherwise be simulated
@@ -218,9 +406,10 @@ def _managed_play_state():
         else:
             pct = 0
             message = '참가가 접수되었습니다. 다음 완료 핸드에 자동으로 입장합니다.'
-        return {'waiting': True, 'message': message, 'sync_progress': pct,
-                'sync_seconds': done, 'sync_target_seconds': target,
-                **_economy_receipt(st, ev=ev)}
+        return _waiting_with_preview(
+            {'waiting': True, 'message': message, 'sync_progress': pct,
+             'sync_seconds': done, 'sync_target_seconds': target,
+             **_economy_receipt(st, ev=ev)}, st)
     L.STATE_STORE = ECONOMY
     if st.get('offscreen'):
         _clear_worker()

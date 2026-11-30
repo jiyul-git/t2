@@ -1,4 +1,4 @@
-# T2 현재 상태 (2026-11-30)
+# T2 현재 상태 (2026-12-01)
 
 **지금 무엇이 어디까지 왔는지는 이 문서 하나로 본다.** 다른 계정으로 넘길 때는 `docs/HANDOFF_ACCOUNT.md` 부터. 날짜가 박힌 인계 문서(`docs/handoff/`)는 그때의 기록이다.
 일하는 방법(규칙·연결 절차·검사 함정·배포 명령)은 `docs/T2_HANDOFF.md` 0·2·4·5·6장이 기준이다.
@@ -29,6 +29,24 @@
 - 검사기 자체 수정: `verify_action_timeout` 개인 폴더 격리, `verify_bot_turn` `_bot_time_log` 스텁,
   `verify_fresh_install_startup` 정리 오류 무시.
 - 남은 것: 입장 따라잡기(느린 필드), 7.5초 딜, 소리·진동, 첫 진입 GTO 머니게이트 1e-9, 아카이브 파일 성장.
+
+## 0-1. 2026-12-01 입장 대기 = 바로 테이블(관전) / 봇 타이머 링 (fix/lag-and-sync)
+
+- **입장 대기 중 바로 테이블**: `waiting` 응답에 `preview_view` 를 더한다(`ui_server._preview_view`).
+  따라잡기가 끝나기 전에도 오프스크린 필드의 대표 테이블(내 테이블이 있으면 그것, 없으면 가장 큰
+  테이블)을 액션·시계 없는 `spectating` 모양으로 내려 준다. 내 자리는 좌석 목록에서 빼고
+  `spectating`(seat·pid·stack)으로만 알린다. `waiting/message/sync_progress/sync_seconds` 계약은 그대로.
+- **화면**: `preview_view` 가 있으면 '토너먼트 대기' 시트 대신 바로 테이블을 그리고 액션바 자리에
+  얇은 상태 띠(`.waitband` — 동기화 % 진행 막대 + 로비로)만 둔다(`renderWaitPreview`). 폴링 3초→0.8초,
+  그 폴링은 로딩 상자를 띄우지 않는다(`sync(true)`). 미리보기 내용이 같으면 좌석을 다시 그리지 않는다.
+  `preview_view` 가 없는 응답(환불·서버 미지원)은 기존 시트 경로 그대로다.
+- **봇 타이머 생략(2026-12-01 영상 2)**: ① 예정 시각(`act_at_ms`)이 이미 지난 봇 이벤트도
+  `clock_started_ms` 로 링을 한 번 그리고 550ms 유지한 뒤 행동을 재생한다(`playNext`).
+  ② `/api/ready` 의 남은 예정표는 재동기화마다 다시 이어 그린다(`S.scheduleReplayed` 일회 가드 제거).
+  ③ step-progress 폴링 1000→300ms.
+- 검사: `ui/tools/verify_wait_preview.py`(격리 HTTP — waiting preview 계약·내 자리 제외·자산 서빙),
+  `ui/tools/verify_wait_preview_js.py`(quickjs 가짜 DOM — 띠 문구·진행률·재그리기 생략·시트 처리).
+- `?v=` app.js 114→115, style.css 72→73.
 
 ## 1. 배포
 

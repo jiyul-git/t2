@@ -88,6 +88,8 @@ const S = {
   actionArmPending: false,   // 중복 arm 요청 방지
   timeoutSubmitting: false,  // 시간초과 자동 액션 중복 방지
   actionSubmitted: false,     // 액션 클릭 후 응답 전 deadline 재-arm 방지
+  waitBand: false,           // 액션바가 입장 대기 상태 띠(.waitband)를 들고 있다
+  waitPreviewSig: null,      // 마지막으로 그린 관전 미리보기 내용(같으면 다시 그리지 않는다)
   levelRemainingSeconds: null, // 현재 레벨 종료까지 실제 초
   sessionRemainingSeconds: null, // 55분 플레이 세션 종료까지 실제 초
 };
@@ -613,7 +615,10 @@ function paintTournamentClock() {
   }
 }
 
-function renderTop(v) {
+/* quiet: /api/ready 를 부르지 않는다. 입장 대기 미리보기는 0.8초마다 다시 오는데,
+ * 그때마다 상태를 또 조회하면 요청이 두 배가 되고 남은 봇 시계가 미리보기 좌석에
+ * 그려질 수 있다(그 테이블의 차례가 아니다). */
+function renderTop(v, quiet) {
   const lv = v.level;
   $('#lvl').innerHTML = lv
     ? `레벨 ${lv.n} &nbsp;${fmt(lv.sb)}/${fmt(lv.bb)}` +
@@ -622,7 +627,7 @@ function renderTop(v) {
   $('#handno').textContent = v.hand_no ? `HAND ${displayHandNo(v)}` : '';
   paintTournamentClock();
   $('#notes').textContent = (v.notes || []).join('  ');
-  readReady().catch(() => {});
+  if (!quiet) readReady().catch(() => {});
 }
 
 /* ---------------- 좌석 ---------------- */
@@ -1067,7 +1072,9 @@ function renderHero(v) {
     (me && me.allin ? ' · ALL-IN' : '') +
     (award ? ' · ' + award : '');
 
-  $('#heroinfo .stack').innerHTML = me ? amt(me.stack) : (spec ? amt(spec.stack) : '');
+  // 대기 미리보기처럼 아직 내 스택이 정해지지 않은 관전이면 '-' 를 찍지 않는다.
+  $('#heroinfo .stack').innerHTML = me ? amt(me.stack)
+    : (spec && spec.stack != null ? amt(spec.stack) : '');
 
   ensureHeroSlots();
 
@@ -3731,8 +3738,10 @@ async function readReady() {
     const ready = await response.json();
     noteTiming(ready);
     if (ready.bot_schedule) noteSchedule(ready.bot_schedule);
-    if (ready.timing_on && ready.bot_schedule && ready.bot_schedule.length && !S.scheduleReplayed) {
-      S.scheduleReplayed = true;          // 재접속: 남은 봇 시계만 이어서 보여 준다
+    /* 남은 봇 시계는 매번 이어서 보여 준다. 예전에는 S.scheduleReplayed 로 한 번만
+     * 실행해서, 페이지 수명 중 두 번째 재동기화부터는 진행 중인 봇의 링이 사라진 채로
+     * 기다리게 됐다(2026-12-01). replayBotSchedule 은 아직 오지 않은 이벤트만 그린다. */
+    if (ready.timing_on && ready.bot_schedule && ready.bot_schedule.length) {
       replayBotSchedule(ready.bot_schedule);
     }
     paintTournamentClock();
@@ -4048,7 +4057,7 @@ function setBusy(on, msg, quiet) {
   S.busy = on;
   const box = $('#status');
 
-  document.querySelectorAll('#actionbar button').forEach((b) => {
+  document.querySelectorAll('#actionbar button:not(#waitLobby)').forEach((b) => {
     b.disabled = on;
   });
 
@@ -4200,6 +4209,9 @@ async function callStepStream(body, msg) {
   // 순번이 밀렸다 — 그 뒤 실제로 계산하는 봇의 bot_turn 이 '이미 지난 것'으로 버려져 링 없이 기다렸다
   // (2026-10-28 영상: BB 가 11초 생각하는 동안 링 없음).
   const playedTurns = new Set();
+  /* 이미 예정 시각이 지난 봇 이벤트(스트림 지연·서버 계산 지연)에 링을 한 번만 보여 주기
+   * 위한 표시. 같은 봇 차례를 두 번 붙잡지 않는다(무한 대기 방지). */
+  const lateRings = new Set();
   const turnKey = (e) => (e && e.seat !== undefined && e.clock_started_ms) ? e.seat + '|' + e.clock_started_ms : null;
   let heroPauseUntil = 0;
   let streamId = null;
@@ -4256,7 +4268,26 @@ async function callStepStream(body, msg) {
       setTimeout(() => { playing = false; playNext(); }, Math.max(0, dueMs - serverNow()));
       return;
     }
-    if (head && head.kind !== 'street' && head.seat !== undefined) clearSeatClock(head.seat);
+    if (head && head.kind !== 'street' && head.seat !== undefined) {
+      /* 예정 시각(act_at_ms)이 이미 지났다 — 스트림이 밀렸거나 서버 계산이 예정표를
+       * 앞질렀다는 뜻이다. 예전에는 이때 링 없이 곧바로 0.55초 피드백으로 넘어가서 누가
+       * 고민했는지 화면에 전혀 보이지 않았다(2026-12-01 영상: 봇 두 명이 0.53초 간격).
+       * 그 봇의 시계 시작(clock_started_ms)으로 링을 한 번 그리고, 행동을 보여 주기 전까지
+       * 짧게 유지한다. 표시 전용이다 — 서버 시각·기록·다음 차례는 그대로다. */
+      const lk = turnKey(head);
+      if (lk && head.act_at_ms && head.clock_started_ms && !lateRings.has(lk) &&
+          head.seat !== (base && base.hero_seat)) {
+        lateRings.add(lk);
+        if (!SEAT_CLOCKS[String(head.seat)] || predicted === head.seat) {
+          seatClock(head.seat, head.clock_started_ms, head.base_deadline_ms, head.bank_deadline_ms);
+          if (predicted === head.seat) predicted = null;
+        }
+        playing = true;
+        setTimeout(() => { playing = false; playNext(); }, BOT_ACTION_FEEDBACK_MS);
+        return;
+      }
+      clearSeatClock(head.seat);
+    }
 
     /*
      * HERO 액션 직후 같은 스트리트의 첫 봇 액션에는 짧은 호흡을 둔다.
@@ -4481,14 +4512,14 @@ async function callStepStream(body, msg) {
     } catch (_) { /* The stream remains active; retry the read, never the action. */ }
     finally {
       clearTimeout(timeout);
-      if (!progressStopped && !settled && !finalPayload && !streamError) progressTimer = setTimeout(pollProgress, 1000);
+      if (!progressStopped && !settled && !finalPayload && !streamError) progressTimer = setTimeout(pollProgress, 300);
     }
   };
 
   setBusy(true, msg, true);
   // HERO 액션 뒤 0.8초 호흡은 화면에만 적용한다. 서버 계산은 즉시 시작한다.
   heroPauseUntil = Date.now() + HERO_ACTION_PAUSE;
-  progressTimer = setTimeout(pollProgress, 1000);
+  progressTimer = setTimeout(pollProgress, 300);
   try {
     const transport = (async () => {
       const res = await fetch('/api/step-stream', {
@@ -4578,7 +4609,7 @@ async function callStepStream(body, msg) {
   }
 }
 
-async function call(path, body, msg) {
+async function call(path, body, msg, opts) {
   if (S.busy) {
     // 조용히 무시하면 버튼이 고장난 것처럼 보인다. 실제로 '새 게임 시작이
     // 안 먹는다'는 신고가 여기서 나왔다 — 다른 테이블 정산이 30~50초 걸리는
@@ -4594,7 +4625,7 @@ async function call(path, body, msg) {
     }
     return null;
   }
-  setBusy(true, msg, path === '/api/step');
+  setBusy(true, msg, (opts && opts.quiet) || path === '/api/step');
   const gen = S.resyncGen || 0;
   try {
     const r = await req(path, body);
@@ -4799,7 +4830,105 @@ function flushQueued() {
   return true;
 }
 
-function sync() { call('/api/state', null, '상태를 받는 중…'); }
+function sync(quiet) {
+  // 대기 중 폴링은 quiet — 0.8초마다 '상태를 받는 중…' 로딩 상자가 테이블을 가리면 안 된다.
+  call('/api/state', null, '상태를 받는 중…', {quiet: !!quiet});
+}
+
+/* ---------------- 입장 대기: 관전 미리보기 ----------------
+ * 필드를 따라잡는(동기화) 동안에는 아직 내 결정 화면이 없다. 예전에는 그 구간을
+ * 빈 펠트 + '토너먼트 대기' 시트로 덮어서, 입장했는데 화면에 아무것도 없었다.
+ * 서버가 오프스크린 필드의 대표 테이블을 preview_view 로 내려 주면 그 테이블을
+ * 액션·시계 없이 관전 모드로 그린다. 액션바 자리에는 얇은 상태 띠만 둔다.
+ * preview_view 가 없는 응답(환불, 서버 미지원)은 기존 시트 경로 그대로다.
+ *
+ * 표시 전용이다 — 서버 상태·엔진·기록은 그대로이고 여기서 보내는 요청도 없다.
+ */
+function waitBandText(resp) {
+  const m = String(resp.message || '');
+  const pct = Math.max(0, Math.min(99, Math.round(Number(resp.sync_progress) || 0)));
+  const rest = m.match(/남은 시간\s*([^.]*)/);
+  if (/휴식/.test(m)) {
+    return {label: '관전 중 · 대회 휴식' +
+      (rest ? ' · 남은 시간 ' + rest[1].trim() : ' 중'), pct: null};
+  }
+  if (/동기화 중/.test(m)) return {label: '관전 중 · 동기화 ' + pct + '%', pct};
+  if (/좌석을 준비/.test(m)) return {label: '관전 중 · 좌석 준비 중', pct};
+  if (/시작을 기다리고/.test(m)) return {label: '관전 중 · 대회 시작을 기다리는 중', pct: null};
+  if (/참가가 접수/.test(m)) return {label: '관전 중 · 다음 완료 핸드에 입장', pct: null};
+  // 모르는 문구는 서버 문장의 첫 마디만 짧게 싣는다(의미를 지어내지 않는다).
+  const cut = m.indexOf('. ');
+  const one = cut > 0 ? m.slice(0, cut) : m;
+  return {label: '관전 중' + (one ? ' · ' + one : ''), pct: null};
+}
+
+/* 대기 중에는 0.8초마다 다시 묻는다. 그때마다 '상태를 받는 중…' 로딩 상자를 띄우면
+ * 바로 보여 주려던 테이블을 상자가 반복해서 가린다 — 조용히 다시 묻는다. */
+function renderWaitPreview(resp, v) {
+  const row = $('#mainrow');
+  const sheet = !!$('#waitingLobby');
+  stopReplay();
+  closeRaise();
+  clearBubbles();
+  resetFolding();
+  // 앞선 폴링이 띄운 대기 시트만 걷는다(사용자가 연 기록/설정 시트는 그대로 둔다).
+  if (sheet || $('#overlay').hidden) hideOverlay();
+
+  S.spectating = !!v.spectating;
+  S.prevBets = null;
+  S.reveal = null;
+  S.winners = null;
+  S.awards = null;
+  S.bestFive = null;
+  S.heroSig = null;
+  S.showdownFrame = null;
+  S.epoch = (S.epoch || 0) + 1;      // 이전 핸드에서 늦게 깨어난 재생 콜백을 막는다
+  S.view = v;
+  S.view0 = v;
+  S.handNo = v.hand_no;
+  S.stage = v.stage;
+  S.boardLen = (v.board || []).length;
+  S.logLen = (v.log || []).length;
+
+  /* 0.8초마다 좌석을 통째로 다시 그리면 초상화·이름표가 계속 새로 만들어져 깜빡인다.
+   * 미리보기 내용(테이블·좌석·스택·레벨·자리)이 그대로면 테이블은 그대로 두고 띠만 고친다. */
+  const sig = JSON.stringify([
+    v.table_id, v.n_slots, v.button_seat, v.sb_seat, v.bb_seat,
+    (v.level || {}).n, (v.level || {}).sb, (v.level || {}).bb, (v.level || {}).ante,
+    (v.seats || []).map((s) => [s.seat, s.pid, s.pos, s.stack])
+  ]);
+  if (S.waitPreviewSig !== sig) {
+    S.waitPreviewSig = sig;
+    renderTop(v, true);              // 미리보기에서는 /api/ready 를 따로 부르지 않는다
+    renderSeats(v);
+    renderChips(v, false);
+    renderBoard(v);
+    renderHero(v);
+  }
+  // 이 테이블의 팟은 서버 상태가 아니다 — 지난 판의 숫자를 남기지 않는다.
+  $('#pot').textContent = '';
+  $('#potsub').innerHTML = '';
+
+  row.hidden = false;
+  let band = row.querySelector('.waitband');
+  if (!band) {
+    row.innerHTML = '';
+    band = document.createElement('div');
+    band.className = 'waitband';
+    band.innerHTML = '<span class="wbdot" aria-hidden="true"></span>' +
+      '<span class="wbtxt"></span><span class="wbprog"><i></i></span>' +
+      '<button type="button" id="waitLobby">로비로</button>';
+    row.appendChild(band);
+    band.querySelector('#waitLobby').onclick = () => { location.href = '/'; };
+  }
+  const t = waitBandText(resp);
+  const txt = band.querySelector('.wbtxt');
+  if (txt.textContent !== t.label) txt.textContent = t.label;
+  const prog = band.querySelector('.wbprog');
+  prog.hidden = t.pct == null;
+  if (t.pct != null) prog.querySelector('i').style.width = t.pct + '%';
+  S.waitBand = true;
+}
 
 /* ---------------- 응답 반영 ---------------- */
 function apply(resp) {
@@ -4820,16 +4949,33 @@ function apply(resp) {
 
   if (resp.waiting) {
     S.waitingOpen = true;
-    $('#mainrow').innerHTML = '<div class="wait">'+(resp.registration_refunded ? '참가비 환불 완료' : '토너먼트 입장 준비 중')+'</div>';
-    closeRaise(); $('#hero').hidden = true;
-    // Polling owns the waiting sheet, not a history/settings sheet opened over it.
-    if ($('#waitingLobby') || $('#overlay').hidden) {
-      showOverlayPersistent('<h2>'+(resp.registration_refunded ? '참가비 환불 완료' : '토너먼트 대기')+'</h2><div class="sub">'+esc(resp.message)+
-        '</div><div class="actions"><button id="waitingLobby" type="button">로비로</button></div>');
-      $('#waitingLobby').onclick=()=>location.href='/';
+    const preview = (!resp.registration_refunded && resp.preview_view &&
+                     (resp.preview_view.seats || []).length) ? resp.preview_view : null;
+    if (preview) {
+      // 필드를 따라잡는 동안에도 빈 펠트 + 대기 시트 대신 실제 테이블을 관전으로 보여 준다.
+      renderWaitPreview(resp, preview);
+    } else {
+      S.waitBand = false;              // 직전 폴링의 미리보기 띠는 innerHTML 로 걷힌다
+      S.waitPreviewSig = null;
+      $('#mainrow').innerHTML = '<div class="wait">'+(resp.registration_refunded ? '참가비 환불 완료' : '토너먼트 입장 준비 중')+'</div>';
+      closeRaise(); $('#hero').hidden = true;
+      // Polling owns the waiting sheet, not a history/settings sheet opened over it.
+      if ($('#waitingLobby') || $('#overlay').hidden) {
+        showOverlayPersistent('<h2>'+(resp.registration_refunded ? '참가비 환불 완료' : '토너먼트 대기')+'</h2><div class="sub">'+esc(resp.message)+
+          '</div><div class="actions"><button id="waitingLobby" type="button">로비로</button></div>');
+        $('#waitingLobby').onclick=()=>location.href='/';
+      }
     }
-    if(!resp.registration_refunded) S.autoTimer=setTimeout(sync,3000);
+    if(!resp.registration_refunded) S.autoTimer=setTimeout(()=>sync(true),800);
     return;
+  }
+
+  if (S.waitBand) {
+    S.waitBand = false;
+    S.waitPreviewSig = null;
+    const row = $('#mainrow');
+    const band = row && row.querySelector('.waitband');
+    if (band) band.remove();
   }
 
   if (S.waitingOpen) {
@@ -4898,7 +5044,6 @@ function apply(resp) {
     S.heroSig = null;
     S.showdownFrame = null;
     S.pendingMoveNote = null;
-    S.scheduleReplayed = true;
     S.boardLen = 0;
     S.handNo = v.hand_no;
     S.stage = v.stage;
