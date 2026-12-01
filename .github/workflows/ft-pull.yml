@@ -1,0 +1,84 @@
+# 대기열에서 보드를 뽑아 계산하는 작업기 N개(GitHub Actions). 사용: 브랜치 claude/gha_pull_<이름> 에 이 파일과
+# gha_pull.txt("<스택들> <작업 수> [분]", 예: "30,40 20 320")를 두고 푸시. 대기열·작업기 코드는 claude/ft_queue.
+# 작업 하나는 대기열 순서대로 남이 안 잡은 첫 보드를 뽑아 끝내고 다음 보드를 뽑는다. 시간이 다 되면 저장·표시 풀고 끝.
+name: ft-pull
+on:
+  push:
+    branches: ['claude/gha_pull_*']
+permissions:
+  contents: write
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+      stacks: ${{ steps.m.outputs.stacks }}
+      minutes: ${{ steps.m.outputs.minutes }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: |
+          read ST N MIN < gha_pull.txt
+          echo "stacks=$ST" >> "$GITHUB_OUTPUT"; echo "minutes=${MIN:-320}" >> "$GITHUB_OUTPUT"
+          python3 -c "import json;print('matrix='+json.dumps({'i':list(range(1,int('$N')+1))}))" >> "$GITHUB_OUTPUT"
+  pull:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    name: pull ${{ matrix.i }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - uses: actions/setup-python@v5
+        id: py
+        with: { python-version: '3.11' }
+      - name: dirs
+        run: |
+          sudo mkdir -p /home/user && sudo chown "$USER" /home/user
+          git config --global user.name "t2-gha"; git config --global user.email "t2-gha@users.noreply.github.com"
+      # 계산 프로그램 빌드 재사용: 계산 체크아웃(소스·도구)·빌드된 t2_cont_panel/t2_3way·Python 3.11 numpy 를 한 번 만들어 두고 다음 작업은 꺼내 쓴다.
+      # 열쇠 = census 커밋 + 준비 스크립트·패치 내용 + 러너 이미지 + Python 버전 → 하나라도 바뀌면 새로 빌드(결과가 달라질 수 없게).
+      - name: build key
+        id: key
+        run: |
+          git fetch -q --depth=1 origin claude/ft_queue && C=$(git show FETCH_HEAD:queue.json | python3 -c "import json,sys;q=json.load(sys.stdin);print(q['coord'][q['order'][0]])")
+          git fetch -q --depth=1 origin "$C"
+          H=$(for f in ft_board_setup.sh t2_cont_panel_strategy.patch; do git show FETCH_HEAD:tools/gto_fulltree/$f; done | sha256sum | cut -c1-16)
+          echo "key=calc-79a9aca6-$H-$ImageOS-$ImageVersion-py${{ steps.py.outputs.python-version }}" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        id: cache
+        with: { path: /home/user/calc_cache.tgz, key: '${{ steps.key.outputs.key }}' }
+      - name: unpack build
+        if: steps.cache.outputs.cache-hit == 'true'
+        run: tar -xzf /home/user/calc_cache.tgz -C /home/user && ls -la /home/user/calc/vendor/gtopen/target/release/examples/t2_cont_panel /home/user/calc/vendor/gtopen/target/release/examples/t2_3way
+      - name: pull
+        env:
+          FT_SESSION: gha-${{ github.run_id }}-${{ matrix.i }}
+        run: |
+          git fetch -q origin claude/ft_queue && mkdir -p /tmp/q
+          for f in ft_pull.py ft_worker.sh; do git show FETCH_HEAD:$f > /tmp/q/$f; done
+          export SPOT_PANEL_WORKERS=$(nproc)
+          python3 /tmp/q/ft_pull.py --stacks ${{ needs.plan.outputs.stacks }} --minutes ${{ needs.plan.outputs.minutes }} \
+            --owner worker-gha-${{ github.run_id }}-${{ matrix.i }} | tee /tmp/pull.out
+      - name: pack build
+        id: pack
+        if: always() && steps.cache.outputs.cache-hit != 'true'
+        run: |
+          E=calc/vendor/gtopen/target/release/examples
+          cd /home/user && [ -x $E/t2_cont_panel ] && [ -x $E/t2_3way ] && [ -x gto_ckpt/py311bin/python3 ] || { echo "빌드 없음 — 저장 안 함"; exit 0; }
+          # target/ 는 빼고(빌드 중간물 수 GB) 실행 파일 두 개만 뒤에 덧붙인다(--exclude 가 명시한 파일까지 빼므로 두 번에 나눔)
+          tar -cf calc_cache.tar --exclude=calc/.git --exclude=calc/vendor/gtopen/target calc gto_ckpt/py311 gto_ckpt/py311bin &&
+            tar -rf calc_cache.tar $E/t2_cont_panel $E/t2_3way && gzip -1 -c calc_cache.tar > calc_cache.tgz && rm calc_cache.tar && echo "ok=1" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/save@v4
+        if: always() && steps.pack.outputs.ok == '1'
+        continue-on-error: true
+        with: { path: /home/user/calc_cache.tgz, key: '${{ steps.key.outputs.key }}' }
+      - name: logs
+        if: always()
+        run: |
+          tail -3 /home/user/gto_ckpt/ft_setup.log || true
+          cat /home/user/gto_ckpt/ft_worker.log || true
