@@ -15,6 +15,10 @@ if [ ! -x $C/vendor/gtopen/target/release/examples/t2_cont_panel ]; then
   git -C $C apply --check $R/tools/gto_fulltree/t2_cont_panel_strategy.patch 2>/dev/null && git -C $C apply $R/tools/gto_fulltree/t2_cont_panel_strategy.patch
   (cd $C/vendor/gtopen && cargo build --release -p solver --features t2-cont --example t2_cont_panel)
 fi
+# 3인 끝점 묶음(ft_3way.py, 사용자 결정 12-01)용 t2_3way — census 그대로(패치 없음)
+if [ ! -x $C/vendor/gtopen/target/release/examples/t2_3way ]; then
+  (cd $C/vendor/gtopen && cargo build --release -p solver --example t2_3way)
+fi
 if [ ! -x /home/user/gto_ckpt/py311bin/python3 ]; then
   python3.11 -m venv /home/user/gto_ckpt/py311 && /home/user/gto_ckpt/py311/bin/pip install -q numpy==2.4.6
   mkdir -p /home/user/gto_ckpt/py311bin && printf '#!/bin/sh\nexec /home/user/gto_ckpt/py311/bin/python "$@"\n' > /home/user/gto_ckpt/py311bin/python3
