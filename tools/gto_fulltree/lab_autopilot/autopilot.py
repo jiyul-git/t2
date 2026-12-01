@@ -267,7 +267,7 @@ class Hub:
         return int(r.out) if r.returncode == 0 and r.out else None
 
     def refresh_heads(self, stacks):
-        pats = ['refs/heads/' + self.claims_br, 'refs/heads/' + self.status_br]
+        pats = ['refs/heads/' + self.claims_br, 'refs/heads/' + self.status_br, 'refs/heads/' + QUEUE_BR]
         for S, sc in stacks.items():
             pats += ['refs/heads/claude/ft%s_board_*' % S, 'refs/heads/' + sc['coord_branch']]
         self.heads = self.remote_heads(pats)
@@ -571,6 +571,20 @@ def read_stack(hub, S, sc, claims):
     return sv
 
 
+QUEUE_BR = 'claude/ft_queue'     # 보드 계산 대기열(queue.json: order / first / hold). 2026-12-01 사용자 결정
+
+
+def read_queue(hub):
+    """대기열 순서. 못 읽으면 None(예전 순서 그대로)."""
+    try:
+        if not hub.fetch(QUEUE_BR):
+            return None
+        q = json.loads(hub.show(QUEUE_BR, 'queue.json') or b'{}')
+        return q if q.get('order') else None
+    except Exception:      # noqa
+        return None
+
+
 def board_free(hub, cfg, sv, n, claims, local_branches):
     """보드 번호 n 을 연구실이 잡아도 되는가. (가능?, 이유). 판단은 **묶음 단위**: 묶음이 다른 보드 브랜치로 옮겨져 끝났거나 진행 중이면 그 묶음은 남의 일."""
     b = sv.boards[n]
@@ -871,7 +885,12 @@ class Autopilot:
             return out
         lb = self.local_board_branches()
         L = self.cfg['loop']
-        for S, sv in sorted(self.view.items(), key=lambda kv: self.prio(kv[0])):
+        q = read_queue(self.hub)
+        order = [str(x) for x in q['order']] if q else []
+        first = list(q.get('first', [])) if q else []
+        hold = set(q.get('hold', [])) if q else set()
+        skey = (lambda S: order.index(S)) if order else self.prio
+        for S, sv in sorted(((S, sv) for S, sv in self.view.items() if not order or S in order), key=lambda kv: skey(kv[0])):
             if not self.stack_on(S, 'enabled') or S in ctl['paused_stacks']:
                 continue
             if sv.phase in ('none', 'no_coord', 'error', 'halted'):
@@ -879,13 +898,19 @@ class Autopilot:
             if sv.phase in ('solve', 'prepare', 'collect', 'next_tables'):
                 if not self.stack_on(S, 'coord_actions'):
                     continue
+                cp = self.cfg['stacks'][S].get('coord_phases')     # 연구실이 맡는 조정 일만(예: 취합·표는 피클, 트리 풀이·준비는 연구실)
+                if cp is not None and sv.phase not in cp:
+                    continue
                 if sv.last_commit_age_h is not None and sv.last_commit_age_h < L['coord_idle_hours']:
                     continue          # 조정 세션이 방금 푸시함 — 작업 중일 수 있어 기다림
                 unit = 'coord_%s' % sv.phase
                 if not self.skipped(S, sv.K, unit):
                     out.append((S, sv.K, 'coord', unit, sv.why))
             elif sv.phase == 'boards' and self.stack_on(S, 'boards'):
-                for n in sorted(sv.boards):
+                names = lambda n: '%s-%d' % (S, n)
+                for n in sorted(sv.boards, key=lambda n: (first.index(names(n)) if names(n) in first else len(first), n)):
+                    if names(n) in hold:
+                        continue
                     ok, why = board_free(self.hub, self.cfg, sv, n, self.claims, lb)
                     if ok and not self.skipped(S, sv.K, 'board_%d' % n):
                         out.append((S, sv.K, 'board', 'board_%d' % n, why))

@@ -21,9 +21,9 @@
   "idle_wait_seconds": 1800,
   "github_refresh_seconds": 600,
   "claim_heartbeat_minutes": 30,
-  "claim_ttl_hours": 3,
+  "claim_ttl_hours": 1000000000.0,
   "active_hours": 3,
-  "stale_takeover_hours": 24,
+  "stale_takeover_hours": 1000000000.0,
   "coord_idle_hours": 4,
   "self_update": true,
   "self_update_force_hours": 12,
@@ -45,7 +45,7 @@
   "30": {
    "enabled": true,
    "priority": 1,
-   "boards": true,
+   "boards": false,
    "coord_actions": true,
    "coord_branch": "claude/ft30_coord",
    "coord_push_branch": "claude/ft30_coord",
@@ -83,7 +83,7 @@
   "40": {
    "enabled": true,
    "priority": 2,
-   "boards": true,
+   "boards": false,
    "coord_actions": false,
    "coord_branch": "claude/ft40_coord",
    "cfg_file": "cfg_p40_o25.json",
@@ -93,10 +93,15 @@
    "enabled": true,
    "priority": 3,
    "boards": true,
-   "coord_actions": false,
-   "coord_branch": "claude/ft60_coord",
+   "coord_actions": true,
+   "coord_branch": "claude/ft60_3way_s5",
    "cfg_file": "cfg_p60_o25.json",
-   "judge": {}
+   "judge": {},
+   "panel_set_from_step": 5,
+   "coord_phases": [
+    "solve",
+    "prepare"
+   ]
   },
   "100": {
    "enabled": true,
@@ -125,10 +130,6 @@
   "interval_min": 30,
   "max_launch_per_day": 5,
   "stacks": {
-   "60": {
-    "coord_branch": "claude/ft60_3way_s5",
-    "extra": ""
-   },
    "100": {
     "coord_branch": "claude/ft100_coord",
     "extra": "FT_PREP_ENV=FT_MIN_REACH=1e-3"
