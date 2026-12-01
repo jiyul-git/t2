@@ -135,9 +135,11 @@ def main():
             for S, k, n, b in cand:
                 print('%s-%d step%d %s' % (S, n, k, ' '.join(b)))
             return 0
-        if not cand:
-            print('PULL_END queue empty', flush=True)
-            return 0
+        if not cand:                                       # 비었으면 10분 뒤 다시 본다(다른 작업이 놓은 보드·다음 단계 보드를 기다림)
+            print('PULL_WAIT queue empty (남은 %d분)' % left, flush=True)
+            time.sleep(600)
+            skip.clear()
+            continue
         S, k, n, bundles = cand[0]
         print('PULL %s-%d step%d %s (남은 %d분)' % (S, n, k, ' '.join(bundles), left), flush=True)
         env = dict(os.environ, FT_STACK=S, FT_BASE=q['coord'][S], FT_OWNER=a.owner,
