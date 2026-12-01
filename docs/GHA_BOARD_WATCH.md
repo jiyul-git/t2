@@ -11,12 +11,14 @@
 - 작업 표시가 오래돼도 아무도 자동으로 가져가지 않는다. 멈춘 것 같으면 정말 멈췄는지 확인하고 사용자에게 알린다.
 
 ## 실행이 끝나면 다시 띄우기 (보드마다가 아니라 실행 하나)
-작업 하나는 5시간 45분 쓰고 끝난다(6시간 한도, 사용자 12-01). 끝나면 틀(`claude/ft_queue` 의 `gha_template/`)로 새 실행을 올린다:
+작업 하나는 5시간 45분 쓰고 끝난다(6시간 한도, 사용자 12-01). 끝나면 틀(`claude/ft_queue` 의 `gha_template/`)로 새 실행을 올린다.
+**브랜치는 늘 `claude/gha_pull_main` 하나에 커밋을 쌓는다**(12-01): GitHub 캐시는 같은 브랜치끼리만 나눠 써서, 브랜치를 매번 새로 만들면
+계산 프로그램을 작업마다 다시 빌드한다(작업당 약 2분). 같은 브랜치면 첫 실행만 빌드하고 다음부터는 꺼내 쓴다(3초).
 ```
-git fetch origin claude/ft_queue && git checkout --detach FETCH_HEAD
-T=$(mktemp -d) && cp -r gha_template/. $T && git checkout --orphan relaunch && git rm -rqf . && cp -r $T/. . && rm -rf $T
-echo "# $(date -u +%m%d%H%M)" >> gha_pull.txt && git add -A && git commit -qm "GHA pull relaunch"
-git push origin HEAD:refs/heads/claude/gha_pull_$(date -u +%m%d%H%M)      # 새 커밋이어야 실행이 생긴다
+git fetch origin claude/ft_queue && T=$(mktemp -d) && git archive FETCH_HEAD gha_template | tar -x -C $T
+if git fetch origin claude/gha_pull_main; then git checkout -q --detach FETCH_HEAD; else git checkout -q --orphan relaunch && { git rm -rqf . 2>/dev/null || true; }; fi
+cp -r $T/gha_template/. . && rm -rf $T && echo "# $(date -u +%m%d%H%M)" >> gha_pull.txt && git add -A && git commit -qm "GHA pull relaunch"
+git push origin HEAD:refs/heads/claude/gha_pull_main      # 새 커밋이어야 실행이 생긴다(강제 푸시 금지)
 ```
 `gha_pull.txt` 첫 줄 = "<스택들> <작업 수> <분>" (기본 "30,40 20 338"). 동시 20개가 GitHub 무료 한도.
 
