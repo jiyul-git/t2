@@ -11,8 +11,8 @@
 1단계(11장의 1~10) 구현 완료. 임시 그림으로 동작하며, 실제 그림은 12장에서 이어진다.
 
 - 코드: `ui/web/lounge/` (태양, 조명, 위치, 안내판, 행동, 에셋 로더, 렌더러, 진입점, 디버그 패널)
-- 임시 그림: `ui/web/lounge/assets/` (`ui/tools/lounge_make_placeholders.py`로 다시 만들 수 있다)
-- 시험: `ui/tools/verify_lounge_*.js`, `ui/tools/verify_lounge_assets.py`, `ui/tools/lounge_check_assets.py`. CI는 `.github/workflows/lounge-scene.yml`
+- 그림: `ui/web/lounge/assets/` (예전 임시 그림 생성기 `lounge_make_placeholders.py` 는 2026-12-01 에 뺐다 — `docs/ARCHIVE_INDEX.md`)
+- 시험: 2026-12-01 사용자 결정으로 라운지 자동 검사기(조명·해·날씨·전광판·행동·그림 규격)와 CI 를 뺐다. 화면은 스크린샷(`ui/tools/lounge_screens.js`)으로 직접 본다. 아래 본문의 "시험" 항목은 그때의 기록이다.
 - 화면 확인: `node ui/tools/lounge_screens.js docs/lounge` (Playwright 필요). 서울 2026-03-20의 5개 시각 스크린샷이 `docs/lounge/`에 있고, 프레임 비용은 평균 1ms 안팎(기준 6ms)이다.
 - 위치 버튼은 두지 않는다. 장면이 뜬 뒤 브라우저에 정확한 위치를 한 번 요청한다(5.3절).
 - 알려진 한계: 걷는 캐릭터끼리 겹쳐 지나갈 수 있다(충돌 회피 없음). 대화 교대 순간은 최대 한 루프 어긋난다(7.3절). 위치 요청은 장면을 기다리게 하지 않는다.

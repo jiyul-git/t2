@@ -8,7 +8,7 @@
 | 명령 | 내용 | 기준 |
 |---|---|---|
 | `bash tools/t2_handoff/regress.sh` | 봇 판단 회귀 20개 + 레인지 동기화·머니점프 합성·개인 층 | 끝줄 `SAME_AS_BASELINE` (기준 `regress_baseline.txt`) |
-| `bash tools/t2_handoff/ui_checks.sh` | 게이트웨이·화면·시계·대회 패널 검사, `ui/tools/verify_*.js` | 전부 0 (라운지 그림 2개는 opencv 필요) |
+| `bash tools/t2_handoff/ui_checks.sh` | 게이트웨이, 서버 규칙(시계·타임아웃·봇 차례·휴식·이어하기·예약 대회·설치·스트림·카드 누출), 화면의 게임 상태 논리(`ui/tools/verify_*.js`). 화면 모양·배치 검사는 없다(스크린샷으로 직접 판단) | 전부 0 |
 | `bash ui/tools/predeploy_check.sh` | 배포 전: 새 설치·실제 서버 시작·강제 블라인드 올인·병렬 테이블 | 전부 통과 |
 | `python3 tools/regress.py check` | 고정 시드 대회의 모든 행동 지문(SHA) — 리팩터가 행동을 안 바꿨는지 | 기준 지문과 같음 |
 
@@ -18,7 +18,6 @@
 - `verify_core_*`, `verify_hand130_*`, `verify_human_model_v3*`, `verify_money_*`, `verify_p6_calloff.py`, `verify_calloff_price_routing.py` — 과거에 고친 판단 버그가 돌아오지 않는지(regress.sh 가 돌림). 고정 입력은 `fixtures/`.
 - `verify_forced_blind_allin_*`, `verify_parallel_tables.py` — predeploy_check.sh 가 돌림.
 - `verify_timing_familiarity.py`, `verify_preflop_error_fallback.py` — CI(timing-familiarity-test3).
-- `verify_ui_tournament_panel.py` — ui_checks.sh.
 
 ## GTO 표 연결
 

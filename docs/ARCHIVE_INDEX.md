@@ -647,3 +647,23 @@
 | `docs/semantic_audit/stage9/build_triage.py` | (py, 15 KB) |
 
 | `docs/design/PROJECT.md` | t2 PROJECT — 2026-10-10 기준 상태·브랜치 계약(이후 `docs/STATUS.md`·`README.md`·`docs/DECISIONS.md` 가 대신함) |
+| `ui/tools/verify_installation_paired_behavior.py` | Compare actual field actions/state against the exact production base. (P17 배포 기준 커밋 비교용, 인자 필요) |
+| `ui/tools/verify_original_install_failure.py` | Reproduce P17's exact production-base packaging failure, not a simulated import. (P17 배포 기준 커밋 비교용, 인자 필요) |
+
+## 화면(UI) 검사기 (2026-12-01, 사용자 결정: 화면은 자동 검사 대신 스크린샷으로 직접 판단)
+
+| 경로 | 무엇이었나 |
+|---|---|
+| `ui/tools/verify_lounge_behavior.js` | docs/LOUNGE_SCENE_DESIGN.md 7.5 / 7.7: invariants over 24 simulated hours, several seeds, two clip sets (the old programmatic placeholders, kept as te |
+| `ui/tools/verify_lounge_board.js` | docs/LOUNGE_SCENE_DESIGN.md 9 Independent FNV-1a check against known vectors. Status mapping.  |
+| `ui/tools/verify_lounge_lighting.js` | docs/LOUNGE_SCENE_DESIGN.md 8.1: exact key values, interpolation, clamping, CSS variables. Table text of the design doc, restated independently of lig |
+| `ui/tools/verify_lounge_location.js` | docs/LOUNGE_SCENE_DESIGN.md 5.3 Time zone table: required zones are present and plausible. 1. Start: time zone, no prompt, no permission query.  |
+| `ui/tools/verify_lounge_sun.js` | docs/LOUNGE_SCENE_DESIGN.md 5.1 reference values. Scan a local day minute by minute for sunrise/sunset (-0.833 deg) and the maximum. Spot checks, Seou |
+| `ui/tools/verify_lounge_weather.js` | docs/LOUNGE_SCENE_DESIGN.md 13-14: weather.js (code mapping, cache, failures, rounding, off switch, polling), the cloud factor of the lighting, the ra |
+| `ui/tools/verify_lounge_assets.py` | !/usr/bin/env python3 Self-test for the lounge placeholder generator and asset checker (design doc 6.4-6.5, step 5).   |
+| `ui/tools/lounge_check_assets.py` | !/usr/bin/env python3 Asset contract check for the lobby lounge scene (docs/LOUNGE_SCENE_DESIGN.md 6.4).   |
+| `ui/tools/lounge_make_placeholders.py` | !/usr/bin/env python3 Placeholder art for the lobby lounge scene (docs/LOUNGE_SCENE_DESIGN.md 6.5).   |
+| `ui/tools/lounge_placeholder_manifests.json` |  |
+| `ui/tools/verify_menu_rank_swipe.js` | Short slow drag snaps back; fast flick commits; cancellation never commits.  |
+| `tools/verify_ui_tournament_panel.py` | !/usr/bin/env python3 UI tournament-info / standings drawer wiring checks.   |
+| `.github/workflows/lounge-scene.yml` | Lobby lounge scene (docs/LOUNGE_SCENE_DESIGN.md): sun/lighting/location/board/behaviour tests, asset contract check and the checker's own self-test. R |

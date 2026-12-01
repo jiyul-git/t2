@@ -33,6 +33,12 @@ def engine_modules(src):
         path = todo.pop()
         with open(path, encoding='utf-8') as fh:
             tree = ast.parse(fh.read(), path)
+        optional = set()     # try: import X / except ImportError 안의 import — 옛 커밋에는 없을 수 있는 선택 모듈
+        for t in ast.walk(tree):
+            if isinstance(t, ast.Try) and any(h.type is None or any(
+                    isinstance(x, ast.Name) and x.id in ('ImportError', 'ModuleNotFoundError', 'Exception')
+                    for x in (h.type.elts if isinstance(h.type, ast.Tuple) else [h.type])) for h in t.handlers):
+                optional |= {id(x) for b in t.body for x in ast.walk(b)}
         for n in ast.walk(tree):
             names = []
             if isinstance(n, ast.Import):
@@ -43,7 +49,7 @@ def engine_modules(src):
                 if m in top and m not in seen:
                     seen.add(m)
                     todo.append(os.path.join(src, m + '.py'))
-                elif (m not in top and m not in entry and m not in sys.stdlib_module_names
+                elif (m not in top and m not in entry and id(n) not in optional and m not in sys.stdlib_module_names
                       and importlib.util.find_spec(m) is None):
                     sys.exit('중단: %s 가 요구하는 %s.py 가 원본에 없습니다.' % (os.path.relpath(path, src), m))
     return sorted(seen)

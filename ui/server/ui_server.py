@@ -379,7 +379,7 @@ def _schedule_tick():
         ev, target = _SR.choose_job(jobs, SCHEDULE_CURSOR, tid)
         SCHEDULE_CURSOR += 1
         if SCHEDULE_POOL is None:
-            SCHEDULE_POOL = ProcessPoolExecutor(max_workers=1)
+            SCHEDULE_POOL = ProcessPoolExecutor(max_workers=1, initializer=L.pool_worker_init)
         # A late admission may have to catch a 99/179-player field up from
         # tournament start.  advance() computes all tables of a time window in
         # parallel and merges whole windows, so a moderate budget (hands +
@@ -957,7 +957,7 @@ def _pool():
         return None
     if POOL is None:
         try:
-            POOL = ProcessPoolExecutor(max_workers=1)
+            POOL = ProcessPoolExecutor(max_workers=1, initializer=L.pool_worker_init)
         except Exception:
             COUNT['pool_unavailable'] += 1
             return None
@@ -2532,7 +2532,7 @@ if __name__ == '__main__':
     _tm = _TM.start()
     if os.environ.get('T2_SCHEDULE_ENABLED', '1') != '0':
         # Start the process before the listening socket exists (fork-safe).
-        SCHEDULE_POOL = ProcessPoolExecutor(max_workers=1)
+        SCHEDULE_POOL = ProcessPoolExecutor(max_workers=1, initializer=L.pool_worker_init)
         SCHEDULE_POOL.submit(_SR.worker_ready).result()
         SCHEDULE_FUTURE = None
         ECONOMY.ensure_schedule()

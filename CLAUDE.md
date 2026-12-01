@@ -8,3 +8,4 @@
 3. 현재 상태는 `docs/STATUS.md`, 전체 트리 진행은 `docs/GTO_FULLTREE_STATUS.md`, 인계는 `docs/T2_HANDOFF.md`.
 4. 일하는 방식 요약(자세한 것은 DECISIONS.md 첫 표): 한국어·짧게·쉬운 말, KST, PNG 만, 수치로 판단,
    확인 안 한 것을 확인했다고 말하지 않기, master 는 승인 후에만.
+5. 화면(UI) 모양·배치는 검사기를 만들지 말고 스크린샷으로 직접 판단한다. 일회성 조사 스크립트·과정 데이터는 test3 에 올리지 않는다(결론만 문서로).

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Exercise actual ZIP installers and wallet preservation across code replacement."""
+import re
 import contextlib
 import hashlib
 import json
@@ -267,7 +268,11 @@ class PersonalInstallationTests(unittest.TestCase):
         for name in ('personal_data.py', 'tournament_store.py', 'scheduled_runtime.py'):
             (repo / name).unlink()
         (repo / 'ui/server').mkdir(parents=True)
-        shutil.copy2(repo / 'ui_server.py', repo / 'ui/server/ui_server.py')
+        # 옛 커밋의 서버는 지갑·대회 저장 모듈을 import 하지 않았다. 지금 서버를 그대로 두면 그 모듈 없이는 시작할 수 없으므로
+        # (setup_run_dir 가 2026-12-01 부터 미리 멈춘다) 옛 서버처럼 그 import 줄을 뺀다.
+        legacy_server = ''.join(l for l in (repo / 'ui_server.py').read_text(encoding='utf-8').splitlines(True)
+                                if not re.match(r'\s*import (tournament_store|scheduled_runtime|personal_data)\b', l))
+        (repo / 'ui/server/ui_server.py').write_text(legacy_server, encoding='utf-8')
         shutil.copy2(repo / 'ui_view.py', repo / 'ui/server/ui_view.py')
         shutil.copytree(repo / 'web', repo / 'ui/web')
         for args in (['init', '-q'], ['add', '.'],
