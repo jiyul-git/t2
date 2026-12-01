@@ -22,8 +22,21 @@ QUEUE_BR = 'claude/ft_queue'
 CLAIMS_BR = 'claude/ft_claims'
 
 
+PEEK = '/tmp/ft_pull_peek'     # 대기열·작업 표시·보드 상태를 읽는 별도 저장소. 작업용 저장소에 얕은 ref 를 만들면
+                               # ft_worker.sh 가 보드 브랜치와 조정 브랜치를 합칠 때 공통 기록을 못 찾는다(2026-12-01 시험에서 확인)
+
+
+def _peek_init():
+    if not os.path.isdir(PEEK):
+        url = subprocess.run(['git', 'config', '--get', 'remote.origin.url'], capture_output=True, text=True).stdout.strip() \
+            or 'https://github.com/jiyul-git/t2.git'
+        subprocess.run(['git', 'init', '-q', '--bare', PEEK], check=True)
+        subprocess.run(['git', '-C', PEEK, 'remote', 'add', 'origin', url], check=True)
+
+
 def git(*a, check=False):
-    r = subprocess.run(['git'] + list(a), capture_output=True, text=True)
+    _peek_init()
+    r = subprocess.run(['git', '-C', PEEK] + list(a), capture_output=True, text=True)
     if check and r.returncode:
         raise RuntimeError('git %s: %s' % (' '.join(a[:3]), r.stderr.strip()[-200:]))
     return r
