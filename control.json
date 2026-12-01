@@ -1,5 +1,5 @@
 {
- "seq": 6,
+ "seq": 7,
  "commands": [
   {
    "id": "c1",
@@ -107,6 +107,13 @@
    "enabled": true,
    "boards": false,
    "note": "40bb 보드는 GitHub Actions. 연구실은 모으기·트리 풀이 등 조정 단계만"
+  },
+  {
+   "id": "c18",
+   "cmd": "stack",
+   "stack": "60",
+   "coord_actions": true,
+   "note": "사용자 12-01: 60·100bb 는 연구실. 60bb 7단계 보드 80/80 끝 → 모으기·판정·8단계 표·트리 풀이·준비를 연구실이 진행(Claude 2차 검증: continue 확인)"
   }
  ]
 }
