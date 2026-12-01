@@ -237,7 +237,6 @@ def _threebet_likelihood(prof, combo, event, opener_pos, observer_context):
 FIRST_IN_FIELDS = (
     'field_q', 'bubble_factor', 'tilt', 'payout_flat', 'reentry',
     'progress', 'behind_stacks_bb', 'erosion')
-THREEBET_FIELDS = ('opener_pos',)
 
 
 def conditioned_preflop_range(observer_profile, event, dead=(),

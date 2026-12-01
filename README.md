@@ -20,10 +20,9 @@
 | `gateway/` | Termux 게이트웨이(계정별 게임 서버를 띄우고 프록시). `gateway/README.md` |
 | `android/` | 안드로이드 앱(WebView). push 하면 `android-apk.yml` 이 빌드 |
 | `data/gto_records/` | 봇에 연결한 GTO 기록 사본(출처표 `MANIFEST.tsv`) |
-| `tools/` | 검사·분석 도구. 분류는 `tools/README.md`, 이어받기 검사는 `tools/t2_handoff/` |
+| `tools/` | 지금 돌리는 검사와 GTO 연결 도구(`tools/README.md`) |
 | `docs/` | 문서. 아래 표 |
-| `legacy/` | 더 이상 쓰지 않는 코드·결과물·Actions 설정 보관(지우지 않음). 각 폴더 README 에 이유 |
-| `.github/workflows/` | 지금 도는 자동 검사 5개(앱 빌드, 라운지 그림, test3 검사 3개) |
+| `.github/workflows/` | 자동 검사 3개(앱 빌드, 라운지 그림, 시간 규칙) |
 
 ## 문서
 | 문서 | 내용 |
@@ -32,10 +31,9 @@
 | `docs/HANDOFF_ACCOUNT.md` | 다른 계정으로 인계: 누가 무엇을 돌리는지, 세션 여는 문구, 조정 이어받기 |
 | `docs/GTO_FULLTREE_STATUS.md` | GTO 전체 트리 정밀 계산 진행(스택·단계·브랜치·세션) |
 | `docs/T2_HANDOFF.md` | 일하는 방법: 사용자 규칙, 연결 절차, 검사 함정, Termux 명령 |
-| `docs/handoff/` | 날짜별 인계 기록(색인 `docs/handoff/README.md`) |
-| `docs/design/` | 설계 문서(결정 시스템, 레인지, 토너먼트 런타임, 머니점프 등 — 2026-10-08 기준 정리본) |
-| `docs/GTO_*`, `docs/MULTIWAY_*`, `docs/PF_*` | GTO 연결·조사 보고(날짜별) |
-| `docs/semantic_audit/` | 예전 전수 점검 기록(기록이므로 고치지 않음) |
+| `docs/DECISIONS.md` | 사용자 결정 한 줄씩(작업 전에 먼저 본다, `CLAUDE.md`) |
+| `docs/design/` | 지금 동작을 설명하는 설계 문서(결정 구조, 레인지, 토너먼트, 머니점프, 프리플랍 개인 층 등) |
+| `docs/ARCHIVE_INDEX.md` | 2026-12-01 정리로 뺀 파일(옛 조사 스크립트·과정 기록·옛 코드) 색인과 되살리는 방법 |
 
 ## 검사 (test3 에 올리기 전)
 ```

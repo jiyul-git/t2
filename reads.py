@@ -1,7 +1,7 @@
 """각 플레이어가 각자 관찰한 것만으로 상대 성향을 추정한다.
    진짜 프로필은 절대 참조하지 않는다."""
-import copy, math, random
-import json as _json_mod, os.path as _os_path, os as _os
+import copy, math
+import json as _json_mod, os.path as _os_path
 
 # 모집단 사전분포 — 표본이 적을 때 끌려가는 기준점
 PRIOR = {'vpip': 0.26, 'pfr': 0.15, 'cbet': 0.55, 'barrel': 0.42,
@@ -883,40 +883,6 @@ def _axis_counts(r, num, den):
     return float(r.get(num, 0) or 0), float(d)
 
 
-def table_deviation(book, observer, target, others, memory=None):
-    """관찰자 기준 target 의 테이블 기준선 대비 편차(축별 dict).
-
-    others: 같은 테이블의 다른 상대 pid(관찰자·target 은 무시).
-    memory: 관찰자 기억 창(손 수). None 이면 전체 기록.
-    축마다 {'dev', 'rate', 'base', 'n', 'base_n'}. dev 는 w*(rate-base),
-    w = n/(n+K). 기준선 표본이 없으면 dev/base None, target 표본이 없으면 dev 0.
-    RNG 없음.
-    """
-    def recent(pid):
-        r = book.d.get(book._k(observer, pid))
-        if not r or not r.get('hands'):
-            return None
-        return _recent_record(r, memory) if memory else r
-    rt = recent(target)
-    pool = [x for x in (recent(p) for p in others if p not in (observer, target)) if x]
-    out = {}
-    for axis, num, den in TABLE_DEV_AXES:
-        bn = bd = 0.0
-        for r in pool:
-            a, b = _axis_counts(r, num, den)
-            bn += a; bd += b
-        tn, td = _axis_counts(rt, num, den) if rt else (0.0, 0.0)
-        base = (bn / bd) if bd else None
-        rate = (tn / td) if td else None
-        if base is None:
-            dev = None
-        elif rate is None:
-            dev = 0.0
-        else:
-            dev = (td / (td + TABLE_DEV_K)) * (rate - base)
-        out[axis] = {'dev': dev, 'rate': rate, 'base': base, 'n': int(td), 'base_n': int(bd)}
-    return out
-
 
 def infer_latent(est):
     """관찰 가능한 행동 빈도에서 **잠재요인을 추정**한다. (study, aggro, exp)
@@ -1073,23 +1039,11 @@ def range_profile(perceived):
     }
 
 
-import json as _json, os as _os
 
 # 전역 기본 경로는 두지 않는다.
 # 예전에는 book.json 하나를 모두가 공유해서 (1) 대회끼리 리딩이 섞이고
 # (2) 같은 시드가 디스크 상태에 따라 다르게 재생됐다.
 # 장부는 그것을 소유한 대회 상태에 저장한다. 경로를 쓰려면 반드시 명시할 것.
-
-def save_book(bk, path):
-    _json.dump(bk.d, open(path, 'w', encoding='utf-8'))
-
-def load_book(path):
-    bk = Book()
-    p = path
-    if _os.path.exists(p):
-        try: bk.d = _json.load(open(p, encoding='utf-8'))
-        except (OSError, ValueError): pass      # 없거나 깨진 파일만 무시
-    return bk
 
 
 # ===================== OpponentBelief =====================
@@ -1213,68 +1167,3 @@ def style_certainty(styles):
     flat = 1.0 / n
     return max(0.0, min(1.0, (top - flat) / max(1e-9, 1.0 - flat)))
 
-
-def opponent_belief(book, observer, target, observer_type, rng=None):
-    """관찰자의 내부 상태. **실제 프로필의 복사본이 아니다.**
-
-    두 갈래의 증거를 결합한다. 어느 쪽도 정답이 아니고 **둘 다 관찰에서
-    나온 추정**이므로, 고정 비율이 아니라 각자의 확신도로 가중한다.
-
-      직접 경로  행동 → 잠재요인(study/aggro/exp) → 개념 (estimate_concepts)
-                 연속적이고 정밀하다.
-      스타일 경로 행동 → "TAG 같다"는 가설 분포 → 그 스타일의 개념 prior
-                 사람이 실제로 하는 중간 추론이다.
-
-    둘 다 약하면 중립(5.0)으로 끌린다 — 모르면 평균으로 보는 것이 맞다.
-    """
-    est = perceived_profile(book, observer, target, observer_type, rng)
-    o = OBSERVER.get(observer_type, DEFAULT_OBS)
-    n = est.get('n') or 0
-    conf = est.get('confidence') or 0.0
-
-    # 스타일 가설 — 표본과 관찰력이 분포의 날카로움을 정한다.
-    sharp = max(0.03, (0.15 + 1.20 * conf) * (0.15 + 1.9 * o['skill']) ** 2)
-    styles = style_hypotheses(est, sharp)
-    s_cert = style_certainty(styles)
-
-    # 직접 경로 — 기존 층을 그대로 쓴다(대체하지 않는다).
-    ec = estimate_concepts(est, observer_type, rng)
-    direct, unc, w_direct = ec['concepts'], ec['uncertainty'], ec['weight']
-
-    # 스타일 경로의 개념 prior
-    prior = concept_belief(styles, conf)
-
-    w_style = s_cert * (0.30 + 0.70 * o['skill'])
-    merged, parts = {}, {}
-    for k in sorted(set(direct) | set(prior)):
-        d = direct.get(k)
-        pr = prior.get(k)
-        wd = w_direct if d is not None else 0.0
-        # 라벨 안의 분산이 크면 스타일 prior 를 덜 믿는다. 실측 sd 가 2.4
-        # 안팎이라 'TAG 라고 확신해도 range_read 는 단정 못 한다'가 맞다.
-        ws = 0.0
-        if pr is not None:
-            _sd = prior_spread(styles, k)
-            ws = w_style * (2.0 / (2.0 + _sd))
-        # 둘 다 약하면 중립이 지배한다. 표본 없이 개념을 단정하면
-        # 그 자체가 정보 누출과 같은 효과를 낸다.
-        wn = max(0.15, 1.0 - wd - ws)
-        tot = wd + ws + wn
-        v = (wd * (d if d is not None else 5.0)
-             + ws * (pr if pr is not None else 5.0)
-             + wn * 5.0) / tot
-        merged[k] = round(v, 2)
-        parts[k] = {'direct': d, 'style_prior': pr,
-                    'w_direct': round(wd, 2), 'w_style': round(ws, 2),
-                    'w_neutral': round(wn, 2)}
-
-    return {'observed_behavior': est,
-            'style_belief': styles,
-            'style_top': next(iter(styles)) if styles else None,
-            'style_certainty': round(s_cert, 3),
-            'latent_belief': ec.get('latent'),
-            'concept_belief': merged,
-            'concept_parts': parts,
-            'concept_uncertainty': unc,
-            'confidence': round(conf, 3),
-            'samples': n}

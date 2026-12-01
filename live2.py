@@ -2,11 +2,10 @@
 import copy, json, os, random, math, time
 import telemetry_sync as TM
 import zlib as _zlib
-import fieldsim as FS, play, session as SE, view, persona as PS, reads as RD
+import fieldsim as FS, play, session as SE, view, reads as RD
 import timing as TMG
 import formats as FM
 import runner as RU
-from table import BLINDS
 
 D = os.path.dirname(os.path.abspath(__file__))
 # 상태 파일 경로. 환경변수로 바꿀 수 있다 —
@@ -1018,8 +1017,6 @@ def build_hand(st):
     return f, tb, alive, h, hero_seat
 
 
-def level_of(f): return f.level
-
 
 PARALLEL_TABLES_MODE = 'parallel_tables_v1'
 
@@ -1583,7 +1580,6 @@ def finish(st, f, tb, alive, h, run, defer_others=False,
     tb.advance_button()
     tb.hands += 1
 
-    import dynamics as DY
     try: pass   # 틸트는 대회 객체가 들고 있다
     except Exception: pass
 

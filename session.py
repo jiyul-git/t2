@@ -1,10 +1,8 @@
 """제너레이터 기반 재개형 핸드 진행 + 쇼다운/사이드팟 정산 + 토너 세션."""
-import random, json, os, hashlib, itertools, zlib as _zlib
-import zlib as _zlib
-import bot, preflop as pf, ranges as R, plan as PL, icm, dynamics as DY, runner as RU, reads as RD, gto as _GTO, persona as PS, money_pressure as MP, action_events as AE
+import random, os, itertools, zlib as _zlib
+import bot, ranges as R, plan as PL, icm, runner as RU, reads as RD, gto as _GTO, persona as PS, money_pressure as MP, action_events as AE
 import timing as TM
 import range_posterior_v1 as RP
-from play import Hand, POST, PRE
 
 D = os.path.dirname(os.path.abspath(__file__))
 # Current test rule: every player reaching showdown exposes their hand.
@@ -1856,7 +1854,7 @@ class HandRun:
                              'tocall': tc,
                              'stack': rnd.stacks[s], 'min_raise': rnd.current+rnd.min_raise,
                              'can_raise': rnd.can_raise(s), 'log': list(rnd.log),
-                             'contrib': dict(rnd.contrib), 'live': list(rnd.live()),
+                             'live': list(rnd.live()),
                              'allin': list(rnd.allin),
                              'pot_layers': _pf_pot_layers,
                              # 좌석별 실제 안테(균등 분담). UI 가 안테 칩을 그린다.
@@ -2265,7 +2263,7 @@ class HandRun:
                                  'stack': r2.stacks[s], 'min_raise': r2.current+r2.min_raise,
                                  'can_raise': r2.can_raise(s), 'log': list(r2.log),
                                  'prior_log': list(getattr(self, 'full_log', [])),
-                                 'live': r2.live(), 'contrib': dict(r2.contrib),
+                                 'live': r2.live(),
                                  'allin': list(r2.allin),
                                  'pot_layers': _pot_layers, 'hash': h.hash}
                     try: r2.apply(s, act[0], act[1])
@@ -2738,7 +2736,6 @@ class HandRun:
                             _pl.get('layer_bet_ev_judgments') or []),
                         'blocker': _pl.get('blocker'),
                         'blocker_net': _pl.get('blocker_net'),
-                        'range_adv': _pl.get('range_adv'),
                         'spr': _pl.get('spr'), 'danger': _pl.get('danger'),
                         # 계획이 언제 세워졌고 어느 스트리트에서 갱신됐나.
                         # 'refresh 가 안 돌아서 낡은 rel 로 판단'을 잡으려면 필요하다.

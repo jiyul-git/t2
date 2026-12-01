@@ -23,9 +23,9 @@ live2 는 아카이브·리딩 장부를 모듈 폴더에 쓴다. sidecar 이름
        amount: 이번 스트리트 총 투입 목표(raise-to)
        token : 직전 응답의 token. 다르면 409 — 재전송으로 액션이 두 번 들어가는 것을 막는다.
 """
-import math, hmac, secrets, json, mimetypes, os, posixpath, sys, threading, time, traceback, urllib.parse, socket, copy
+import math, secrets, json, mimetypes, os, posixpath, sys, threading, time, traceback, urllib.parse, socket, copy
 from concurrent.futures import Future, ProcessPoolExecutor
-from http.server import HTTPServer, ThreadingHTTPServer, BaseHTTPRequestHandler
+from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
 D = os.path.dirname(os.path.abspath(__file__))
 if D not in sys.path:
@@ -721,18 +721,6 @@ def _stream_gate_ack(sid, seq):
         state['cond'].notify_all()
     return True
 
-
-def _stream_gate_wait(sid, seq):
-    with STREAM_LOCK:
-        state = STREAMS.get(str(sid))
-    if state is None:
-        return False
-    with state['cond']:
-        ok = state['cond'].wait_for(
-            lambda: state['closed'] or int(state['acked']) >= int(seq),
-            timeout=max(1.0, STREAM_ACK_TIMEOUT))
-    COUNT['motion_ack' if ok else 'motion_ack_timeout'] += 1
-    return ok
 
 
 def _stream_gate_close(sid):

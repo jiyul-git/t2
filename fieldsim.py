@@ -217,12 +217,6 @@ class Table:
         self._sync_legacy_button()
         return self.button_seat
 
-    def restore_button(self, button=None, button_seat=None):
-        """구 호출부 호환. 새 코드는 restore_positions를 사용한다."""
-        return self.restore_positions(
-            button, button_seat, self.sb_seat, self.bb_seat,
-            legacy_dead_hint=False)
-
     def dealer_seat(self):
         """현재 BTN 마커. dead button이면 빈 물리 좌석을 그대로 반환한다."""
         return self.button_seat
@@ -397,14 +391,6 @@ class Table:
 
         self._sync_legacy_button()
         return self.button_seat
-
-    def player_after_button(self, offset):
-        """legacy helper: 현재 BTN 마커 뒤 생존자 offset번째."""
-        order = self._clockwise_live_after(self.button_seat)
-        if not order:
-            return None
-        idx = max(0, int(offset) - 1) % len(order)
-        return self.player_at(order[idx])
 
     def next_bb_player(self):
         """다음 핸드에 BB를 낼 플레이어. TDA table-balance 이동 대상."""

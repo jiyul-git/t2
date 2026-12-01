@@ -1,6 +1,6 @@
 # T2 현재 상태 (2026-11-08)
 
-**지금 무엇이 어디까지 왔는지는 이 문서 하나로 본다.** 다른 계정으로 넘길 때는 `docs/HANDOFF_ACCOUNT.md` 부터. 날짜가 박힌 인계 문서(`docs/handoff/`)는 그때의 기록이다.
+**지금 무엇이 어디까지 왔는지는 이 문서 하나로 본다.** 다른 계정으로 넘길 때는 `docs/HANDOFF_ACCOUNT.md` 부터. 예전 날짜별 인계·조사 기록은 2026-12-01 정리로 빠졌다(`docs/ARCHIVE_INDEX.md`).
 일하는 방법(규칙·연결 절차·검사 함정·배포 명령)은 `docs/T2_HANDOFF.md` 0·2·4·5·6장이 기준이다.
 
 ## 1. 배포
@@ -63,7 +63,9 @@
 
 ## 6. 코드 정리
 
-- 1단계(끝, `912796c`): 안 쓰는 맨 위 파일 → `legacy/root_20261107/`, 설계 문서 → `docs/design/`, `README.md`.
-- 2단계(이 커밋): 이 문서, `docs/GTO_FULLTREE_STATUS.md`, 인계 문서 색인, 안 쓰는 GitHub Actions 설정 → `legacy/workflows/`.
-- 3단계(다음): `ui/web/app.js`, `ui/server/ui_server.py` 를 동작 그대로 나누기.
-- 봇 판단 코드(`plan.py`, `session.py`)는 GTO 연결이 끝난 뒤.
+- 11-07: 맨 위 안 쓰는 파일·설계 문서·Actions 설정 정리.
+- 12-01: 실행 시스템(게임 서버·게이트웨이·앱)과 지금 돌리는 검사 밖의 파일을 뺐다 — 옛 조사 스크립트 326개, `legacy/`, 과정 기록 문서 194개,
+  맨 위 과정 데이터, 측정 결과 데이터, 3주째 실패하던 P17 CI. 색인과 되살리는 방법은 `docs/ARCHIVE_INDEX.md`.
+  실행 코드에서는 어디서도 부르지 않는 함수·상수(347줄)와 안 쓰는 import 를 지웠다(행동 지문 동일 확인).
+  실행 폴더 만들기는 `ui/tools/setup_run_dir.py` 하나로 합치고 모듈 목록을 import 를 따라 자동으로 정한다(`.sh` 는 껍데기).
+- 다음: `ui/web/app.js`, `ui/server/ui_server.py` 를 동작 그대로 나누기. 봇 판단 코드(`plan.py`, `session.py`)는 GTO 연결이 끝난 뒤.

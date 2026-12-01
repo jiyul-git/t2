@@ -1,5 +1,4 @@
 """히어로가 실제로 보게 되는 화면."""
-from table import POST_ORDER as POST
 TAG = {'fold':'폴드','check':'체크','call':'콜','bet':'벳','raise':'레이즈','allin':'올인'}
 
 def bbs(x, bb): return round(x/bb, 1)

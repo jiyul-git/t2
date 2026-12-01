@@ -379,12 +379,6 @@ def equity_vs_pools(hero, board, pools, sims=500, seed=None, audit=None):
     return _record(run, share, sum_sq, split_draws, reason)
 
 
-def equity_vs_range(hero, board, opp_pcts, sims=500, seed=None):
-    """opp_pcts: 상대별 레인지 비율."""
-    dead = set(hero) | set(board)
-    return equity_vs_pools(hero, board,
-                           [range_combos(p, dead) for p in opp_pcts], sims, seed)
-
 
 def equity_vs_combos(hero, board, opp_ranges, sims=500, seed=None, audit=None):
     """opp_ranges: 상대별 실제 콤보 리스트 (액션으로 좁혀진 레인지).

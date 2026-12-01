@@ -160,7 +160,7 @@ def open_size_defend_scale(open_bb):
 
     이름과 달리 `_MDF` 표는 수학적 MDF(=1−α)가 아니라 '3x 기준 디펜스 폭을
     다른 사이즈로 옮기는 대용 곡선'이다(ledger L056). 출처·검증 상태는
-    docs/semantic_audit/r2/9MAX_DEFEND_PRIOR_PROVENANCE.md 2절 — MISSING_KNOWLEDGE.
+    docs/design/PUBLIC_CHART_PROVENANCE.md 2절 — MISSING_KNOWLEDGE.
     """
     return mdf(open_bb) / mdf(3.0)
 

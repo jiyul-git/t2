@@ -85,28 +85,11 @@ class Table:
         _, sb, bb = BLINDS[lv-1]
         return sb, bb, bb          # sb, bb, 안테 총액(=1BB, 참가 인원 균등 분담: runner.post_antes)
 
-    def level_for_hand(self, n): return min(1 + (n-1)//HANDS_PER_LEVEL, len(BLINDS))
-
     # --- 포지션 ---
     ORDER = SEAT_ORDER
     POST  = POST_ORDER
 
     def alive(self): return [x for x in self.s['seats'] if self.s['stacks'][str(x)] > 0]
-
-    def posmap(self):
-        a = self.alive(); n = len(a)
-        i = a.index(self.s['button'])
-        order, _, _ = orders(n)
-        return {a[(i+k) % n]: order[k] for k in range(n)}
-
-    def street_order(self, live_positions):
-        _, _, post = orders(len(self.alive()))
-        return [p for p in post if p in live_positions]
-
-    def rotate_button(self):
-        a = self.alive()
-        i = a.index(self.s['button']) if self.s['button'] in a else 0
-        self.s['button'] = a[(i+1) % len(a)]
 
     # --- 칩 이동 ---
     def post(self, seat, amt):
@@ -116,18 +99,6 @@ class Table:
         self.s['pot'] += amt
         return amt
 
-    def reset_committed(self): self.s['committed'] = {}
-
-    def award(self, seat, amt=None):
-        amt = self.s['pot'] if amt is None else amt
-        self.s['stacks'][str(seat)] += amt
-        self.s['pot'] -= amt
-
     def bb(self, seat): 
         _, _, _ = self.blinds()
         return round(self.s['stacks'][str(seat)] / self.blinds()[1], 1)
-
-    def bust_check(self):
-        out = [s for s in self.s['seats'] if self.s['stacks'][str(s)] <= 0 and s not in self.s['busted']]
-        for s in out: self.s['busted'].append(s)
-        return out

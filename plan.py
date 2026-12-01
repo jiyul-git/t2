@@ -1,5 +1,5 @@
 import random, zlib as _zlib, hashlib as _hashlib
-import bot, ranges as R, preflop as pf, archetypes as A, persona as PS, texture as TX
+import bot, ranges as R, archetypes as A, persona as PS, texture as TX
 import icm as _ICM
 import reads as RD
 
@@ -897,7 +897,7 @@ def multiway_value_thresholds(n_opp, monster, strong):
     감쇠가 이 값을 쓴다(넛급 0, 트립스/셋 최대 1, L115). 그 수비 개념은 그대로다.
 
     문턱 자체에는 더 이상 인원 가산(예전 +0.06/0.07/0.06 × mw)을 붙이지 않는다
-    (2026-10-31, docs/MULTIWAY_FIX_20261031.md). 이 문턱과 비교하는 eq 는
+    (2026-10-31, docs/design/MULTIWAY_VALUE_THRESHOLD.md). 이 문턱과 비교하는 eq 는
     _plan_eq 가 **상대 전원과 동시에 겨룬** 에쿼티라, 인원이 늘면 eq 가 이미
     떨어진다(3인 팟 탑페어 평균 0.52). 같은 '사람이 많으면 이기기 어렵다'를
     문턱에서 한 번 더 올리면 두 번 깎인다 — 개념 등록부가 이미 지적한 중복
@@ -3768,7 +3768,6 @@ def checkraise_street_skill(profile, street):
 def checkraise_decision(hero, board, profile, plan_state, pot, tocall, stack, street,
                         seed=None, opp_est=None):
     """체크 후 벳을 맞았을 때 레이즈할지. 개념 보유·성향·강도의 함수."""
-    import archetypes as _A
     rng = random.Random(seed)
     sk = checkraise_street_skill(profile, street)
     if sk <= 0.2: return False
@@ -4596,9 +4595,6 @@ def river_fix(state, hero, board, profile=None, opp_range=None, rng=None,
     return river_semibluff_resolution(st, hero, board, profile, opp_range, rng,
                                       n_opp=n_opp, opp_ranges=opp_ranges)
 
-
-def _prof_hint(st):
-    return {'type': st.get('type')}
 
 def record_deviation(state, street, executed_action, planned_action, reason=''):
     """계획과 다른 액션이 실행됐을 때 그 사실을 기록한다.

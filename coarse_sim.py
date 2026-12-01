@@ -1,4 +1,4 @@
-"""관찰되지 않는 봇 테이블의 통계 진행(coarse). 설계: docs/semantic_audit/OBSERVED_FIELD_DESIGN.md
+"""관찰되지 않는 봇 테이블의 통계 진행(coarse). 설계: docs/design/OBSERVED_FIELD.md
 
 봇 엔진을 import 하지도 부르지도 않는다. 실제 진행에서 기록한 핸드(tools/coarse_calib_collect.py)를
 재표본(bootstrap)한다 — 지금 테이블과 포지션 구성·스택 깊이(bb)·버블 거리가 비슷한 실제 핸드를 골라
@@ -60,16 +60,6 @@ def hand_row(rec):
                  bubble_bucket(rec.get('remaining'), rec.get('itm')),
                  [roles[x][0] for x in labels], [roles[x][1] for x in labels]]
 
-
-def build_library(paths):
-    lib = {}
-    for path in paths:
-        with open(path) as fp:
-            for line in fp:
-                row = hand_row(json.loads(line))
-                if row is not None:
-                    lib.setdefault(row[0], []).append(row[1])
-    return lib
 
 
 def library(fmt):

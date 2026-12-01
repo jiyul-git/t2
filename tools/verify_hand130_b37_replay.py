@@ -6,7 +6,7 @@ pot sizes, and stored 800-request equity results. The archive excerpt does NOT
 contain the 288 weighted opponent combos or the original MC trace; therefore
 this verifies decision and gate replay, not a full equity Monte Carlo rerun.
 
-Source: docs/handoff/T2_T3_HANDOFF_20261010.md appendix F.
+Source: tools/fixtures/hand130_b37.json (예전 T2_T3 인계 문서 부록 F).
 """
 import json
 import os
@@ -21,12 +21,9 @@ import plan as PL
 
 
 def original():
-    p = os.path.join(ROOT, "docs", "handoff", "T2_T3_HANDOFF_20261010.md")
-    with open(p, encoding="utf-8") as f:
-        text = f.read()
-    appendix = text.split("# 부록 F. 직접 확인한 HAND130 원자료 발췌", 1)[1]
-    block = appendix.split("```json", 1)[1].split("```", 1)[0]
-    return json.loads(block)
+    # HAND130 원자료(예전 docs/handoff/T2_T3_HANDOFF_20261010.md 부록 F 의 JSON 그대로, 2026-12-01 에 고정 입력으로 뽑음)
+    with open(os.path.join(ROOT, "tools", "fixtures", "hand130_b37.json"), encoding="utf-8") as f:
+        return json.load(f)
 
 
 def eq(actual, expected, key, tol=0.00000051):

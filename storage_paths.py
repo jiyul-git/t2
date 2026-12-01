@@ -107,14 +107,6 @@ def sidecar_path(kind, path=None, env=None):
     return os.path.join(D, _name(kind, namespace_for_state(st)))
 
 
-def name_for(kind, suffix):
-    """접미사를 직접 아는 쪽을 위한 이름 조립. 규칙을 두 곳에 적지 않는다.
-
-    `fieldsim.BOT_SUFFIX` 는 live2 가 워커용으로 **잠시 덮어쓰는** 모듈
-    전역이라 경로를 미리 굳힐 수 없다. 그래서 이름 규칙만 빌려 준다.
-    """
-    return _name(kind, suffix)
-
 
 def path_for(kind, suffix, root=None):
     return os.path.join(root or D, _name(kind, suffix))
@@ -174,10 +166,6 @@ def resolve_read(kind, path=None, env=None, allow_legacy_alt=False):
     return {'path': None, 'source': SRC_MISSING,
             'legacy_path': None, 'usable': False, 'note': None}
 
-
-def read_path(kind, path=None, env=None, allow_legacy_alt=False):
-    """쓸 수 있는 경로만. 모호한 legacy 는 opt-in 없이는 None 이다."""
-    return resolve_read(kind, path, env, allow_legacy_alt)['path']
 
 
 def describe(path=None, env=None):
