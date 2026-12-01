@@ -49,6 +49,14 @@ LAB = labels()
 PRIOR = [(6 if len(c) == 2 else 4 if c[2] == 's' else 12) / 1326 for c in LAB]
 
 
+def lines_path():
+    """고정 갈래 파일: data/ft<S>/threeway_lines.json, 없으면 가장 최근 단계 폴더의 복사본(올리는 쪽이 단계 폴더만 올려도 고정이 유지되게)."""
+    if os.path.exists(LINES):
+        return LINES
+    cs = sorted(glob.glob(os.path.join(D, 'step*/threeway_lines.json')), key=lambda p: int(p.split('/step')[-1].split('/')[0]))
+    return cs[-1] if cs else None
+
+
 def sha(p):
     return hashlib.sha256(open(p, 'rb').read()).hexdigest()
 
@@ -112,8 +120,8 @@ def term3(e, keep, stack):
 
 def lines_from_export(k, ck, dump):
     """처음 한 번: 덤프에서 3인 끝점 상위 10개를 고르고 트리 체크포인트에서 노드 번호·팟·투자액을 받아 고정 파일로 남긴다."""
-    if os.path.exists(LINES):
-        raise SystemExit('%s 이미 있음(갈래는 고정)' % LINES)
+    if lines_path():
+        raise SystemExit('%s 이미 있음(갈래는 고정)' % lines_path())
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import ft60
     nodes = read_dump(dump)
@@ -130,8 +138,10 @@ def lines_from_export(k, ck, dump):
 
 
 def prepare(k, dump=None):
-    L = json.load(open(LINES))
+    L = json.load(open(lines_path()))
     sd = os.path.join(D, 'step%d' % k)
+    os.makedirs(sd, exist_ok=True)
+    json.dump(L, open(os.path.join(sd, 'threeway_lines.json'), 'w'), indent=1)
     dump = dump or os.path.join(sd, 'solve/dump.jsonl.gz')
     nodes = read_dump(dump)
     reach = {l: w for w, l in threeway_terminals(nodes)}
@@ -234,7 +244,8 @@ def mix(k, out_dir, nd, cur, man):
     if not os.path.exists(bf):
         return None
     hp = os.path.join(D, 'history3.json')
-    hist = json.load(open(hp)) if os.path.exists(hp) else {}
+    hk = os.path.join(sd, 'tables/history3.json')          # 단계 폴더 복사본(올리는 쪽이 단계 폴더만 올려도 이어지게)
+    hist = json.load(open(hp)) if os.path.exists(hp) else json.load(open(hk)) if os.path.exists(hk) else {}
     rep = {}
     for r in csv.DictReader(open(bf), delimiter='\t'):
         b = r['bundle']
@@ -270,12 +281,13 @@ def mix(k, out_dir, nd, cur, man):
                               % (STACK, k, k + 1, NRO, NRO, TARGET, a, '' if old is not None else ', no previous table'),
                               'cycling': cyc, 'max_pct_pot': max(v['pct_pot'] for v in vals.values())}}
         if tab['live'] is None:
-            tab['live'] = next(e['live'] for e in json.load(open(LINES))['lines'] if e['node'] == node)
+            tab['live'] = next(e['live'] for e in json.load(open(lines_path()))['lines'] if e['node'] == node)
         json.dump(tab, open(os.path.join(nd, fn), 'w'))
         man['tables'] = [x for x in man['tables'] if x['file'] != fn]
         man['tables'].append({'file': fn, 'line': t['line'], 'alpha': a, 'threeway': True})
         rep[b] = {'node': node, 'alpha': a, 'cycling': cyc, 'weighted_value_first_seat': round(h[-1], 4)}
     json.dump(hist, open(hp, 'w'), indent=1)
+    json.dump(hist, open(os.path.join(nd, 'history3.json'), 'w'), indent=1)
     return rep
 
 
