@@ -78,12 +78,12 @@ hb=0
 while [ $(date +%s) -lt $END ]; do
   sleep 60; hb=$((hb+1)); [ $((hb % 30)) -eq 0 ] && claim
   if ! pgrep -f ft_board.py > /dev/null; then
-    done_all && { [ -n "$K" ] && [ "${FT_NO_PUSH:-}" != 1 ] && python3 $AP release $ST $K board_$N > /dev/null 2>&1; echo "WORKER_ALL_DONE"; exit 0; }
+    done_all && { [ -n "$K" ] && [ "${FT_NO_PUSH:-}" != 1 ] && python3 $AP release $ST $K board_$N --owner "$OWNER" > /dev/null 2>&1; echo "WORKER_ALL_DONE"; exit 0; }
     now=$(git rev-parse HEAD); [ "$now" = "$last" ] && fails=$((fails+1)) || fails=0; last=$now
     [ $fails -ge 5 ] && { echo "WORKER_FAIL died 5x without progress: $(tail -2 $BL | tr '\n' ' ' | cut -c1-150)"; exit 1; }
     launch
   fi
 done
 # GitHub Actions 는 작업이 끝나면 컴퓨터가 사라진다 → 끊길 때 claim 을 풀어 다음 실행(감시 봇)이 바로 이어받게 한다
-[ "${GITHUB_ACTIONS:-}" = true ] && [ -n "$K" ] && [ "${FT_NO_PUSH:-}" != 1 ] && python3 $AP release $ST $K board_$N > /dev/null 2>&1
+[ "${GITHUB_ACTIONS:-}" = true ] && [ -n "$K" ] && [ "${FT_NO_PUSH:-}" != 1 ] && python3 $AP release $ST $K board_$N --owner "$OWNER" > /dev/null 2>&1
 echo "WORKER_RUNNING $(prog)"
