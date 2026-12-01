@@ -46,8 +46,8 @@ jobs:
         id: key
         run: |
           git fetch -q --depth=1 origin claude/ft_queue && C=$(git show FETCH_HEAD:queue.json | python3 -c "import json,sys;q=json.load(sys.stdin);print(q['coord'][q['order'][0]])")
-          git fetch -q --depth=1 origin "$C"
-          H=$(for f in ft_board_setup.sh t2_cont_panel_strategy.patch; do git show FETCH_HEAD:tools/gto_fulltree/$f; done | sha256sum | cut -c1-16)
+          git fetch -q --depth=1 origin "$C"; echo "coord=$C" >> "$GITHUB_OUTPUT"
+          H=$(for f in ft_board_setup.sh t2_cont_panel_strategy.patch t2_matrix_batch.patch; do git show FETCH_HEAD:tools/gto_fulltree/$f; done | sha256sum | cut -c1-16)
           echo "key=calc-79a9aca6-$H-$ImageOS-$ImageVersion-py${{ steps.py.outputs.python-version }}" >> "$GITHUB_OUTPUT"
       - uses: actions/cache/restore@v4
         id: cache
@@ -55,6 +55,25 @@ jobs:
       - name: unpack build
         if: steps.cache.outputs.cache-hit == 'true'
         run: tar -xzf /home/user/calc_cache.tgz -C /home/user && ls -la /home/user/calc/vendor/gtopen/target/release/examples/t2_cont_panel /home/user/calc/vendor/gtopen/target/release/examples/t2_3way
+      # 캐시가 없으면 먼저 빌드해서 바로 저장(보드를 뽑기 전에 — 대기열이 비어도 다음 실행은 꺼내 쓴다). 준비 스크립트는 조정 브랜치의 것.
+      - name: build (cache miss)
+        id: pack
+        if: steps.cache.outputs.cache-hit != 'true'
+        continue-on-error: true          # 실패해도 작업기는 돌린다(작업기가 준비를 다시 한다)
+        run: |
+          T=/tmp/ftsetup; rm -rf $T; mkdir -p $T && cd $T && git init -q && git remote add origin "$(git -C "$GITHUB_WORKSPACE" remote get-url origin)"
+          XH=$(git -C "$GITHUB_WORKSPACE" config --local --get http.https://github.com/.extraheader || true); [ -n "$XH" ] && git config http.https://github.com/.extraheader "$XH"
+          git fetch -q --depth=1 origin "${{ steps.key.outputs.coord }}" && git checkout -q FETCH_HEAD -- tools/gto_fulltree
+          sh tools/gto_fulltree/ft_board_setup.sh > /tmp/ft_setup_pre.log 2>&1; tail -1 /tmp/ft_setup_pre.log | grep -q FT_BOARD_SETUP_OK || { tail -20 /tmp/ft_setup_pre.log; exit 1; }
+          E=calc/vendor/gtopen/target/release/examples
+          cd /home/user
+          # target/ 는 빼고(빌드 중간물) 실행 파일 두 개만 뒤에 덧붙인다(--exclude 가 명시한 파일까지 빼므로 두 번에 나눔)
+          tar -cf calc_cache.tar --exclude=calc/.git --exclude=calc/vendor/gtopen/target calc gto_ckpt/py311 gto_ckpt/py311bin &&
+            tar -rf calc_cache.tar $E/t2_cont_panel $E/t2_3way && gzip -1 -c calc_cache.tar > calc_cache.tgz && rm calc_cache.tar && echo "ok=1" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/save@v4
+        if: steps.pack.outputs.ok == '1'
+        continue-on-error: true
+        with: { path: /home/user/calc_cache.tgz, key: '${{ steps.key.outputs.key }}' }
       - name: pull
         env:
           FT_SESSION: gha-${{ github.run_id }}-${{ matrix.i }}
@@ -64,19 +83,6 @@ jobs:
           export SPOT_PANEL_WORKERS=$(nproc)
           python3 /tmp/q/ft_pull.py --stacks ${{ needs.plan.outputs.stacks }} --minutes ${{ needs.plan.outputs.minutes }} \
             --owner worker-gha-${{ github.run_id }}-${{ matrix.i }} | tee /tmp/pull.out
-      - name: pack build
-        id: pack
-        if: always() && steps.cache.outputs.cache-hit != 'true'
-        run: |
-          E=calc/vendor/gtopen/target/release/examples
-          cd /home/user && [ -x $E/t2_cont_panel ] && [ -x $E/t2_3way ] && [ -x gto_ckpt/py311bin/python3 ] || { echo "빌드 없음 — 저장 안 함"; exit 0; }
-          # target/ 는 빼고(빌드 중간물 수 GB) 실행 파일 두 개만 뒤에 덧붙인다(--exclude 가 명시한 파일까지 빼므로 두 번에 나눔)
-          tar -cf calc_cache.tar --exclude=calc/.git --exclude=calc/vendor/gtopen/target calc gto_ckpt/py311 gto_ckpt/py311bin &&
-            tar -rf calc_cache.tar $E/t2_cont_panel $E/t2_3way && gzip -1 -c calc_cache.tar > calc_cache.tgz && rm calc_cache.tar && echo "ok=1" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache/save@v4
-        if: always() && steps.pack.outputs.ok == '1'
-        continue-on-error: true
-        with: { path: /home/user/calc_cache.tgz, key: '${{ steps.key.outputs.key }}' }
       - name: logs
         if: always()
         run: |
