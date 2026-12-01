@@ -1,5 +1,5 @@
 {
- "seq": 8,
+ "seq": 9,
  "commands": [
   {
    "id": "c1",
@@ -121,6 +121,15 @@
    "stack": "60",
    "coord_actions": false,
    "note": "c18 되돌림: 연구실 자체 조정은 옛 브랜치 claude/ft60_coord(4단계)를 본다. 60bb 다음 단계는 감시(supervise, claude/ft60_3way_s5)가 GHA ft-step 으로 띄운다"
+  },
+  {
+   "id": "c20",
+   "cmd": "stack",
+   "stack": "60",
+   "enabled": true,
+   "boards": true,
+   "coord_actions": true,
+   "note": "60bb: 보드 + 트리 풀이·준비(새 코드의 coord_phases). 취합·표는 피클. 새 코드(대기열 순서) 적용 뒤 유효"
   }
  ]
 }
