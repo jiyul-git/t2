@@ -54,8 +54,13 @@ OWNER=${FT_OWNER:-worker-${FT_SESSION:-$(hostname)}}
 # 푸시하는데, Actions 의 푸시 토큰은 체크아웃 저장소 설정에만 있다. → Actions 에서는 저장소 위치와 토큰을 넘겨 준다.
 if [ "${GITHUB_ACTIONS:-}" = true ]; then
   mkdir -p "$HOME/t2lab"; printf '{"repo": "%s"}\n' "$R" > "$HOME/t2lab/config.local.json"
+  # 토큰 헤더를 전역으로 옮긴다(로컬에서는 지운다). 로컬·전역 둘 다 두면 헤더가 두 번 붙어 GitHub 가 400 을 돌려
+  # 결과 푸시가 전부 실패한다(2026-12-01 실행 46529282860 에서 발생).
   XH=$(git config --local --get http.https://github.com/.extraheader 2>/dev/null)
-  [ -n "$XH" ] && git config --global http.https://github.com/.extraheader "$XH"
+  if [ -n "$XH" ]; then
+    git config --global --replace-all http.https://github.com/.extraheader "$XH"
+    git config --local --unset-all http.https://github.com/.extraheader
+  fi
 fi
 claim() {
   [ -z "$K" ] && return 0; [ "${FT_NO_PUSH:-}" = 1 ] && return 0
