@@ -125,7 +125,7 @@ def main():
     skip = set()
     while True:
         left = (end - time.time()) / 60
-        if left < 25:
+        if left < 8:                                       # 6시간 한도 안에서 5시간 45분까지 쓴다(사용자 12-01)
             print('PULL_END time', flush=True)
             return 0
         fetch('+refs/heads/%s:refs/remotes/origin/%s' % (QUEUE_BR, QUEUE_BR))
@@ -143,7 +143,7 @@ def main():
         S, k, n, bundles = cand[0]
         print('PULL %s-%d step%d %s (남은 %d분)' % (S, n, k, ' '.join(bundles), left), flush=True)
         env = dict(os.environ, FT_STACK=S, FT_BASE=q['coord'][S], FT_OWNER=a.owner,
-                   FT_WORKER_MIN=str(int(left - 15)))
+                   FT_WORKER_MIN=str(int(left - 3)))
         r = subprocess.run(['bash', worker, str(n)] + bundles, env=env, capture_output=True, text=True)
         last = (r.stdout.strip().splitlines() or [''])[-1]
         print('  -> %s' % last, flush=True)
