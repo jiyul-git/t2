@@ -1,10 +1,10 @@
 {
- "owner": "worker-gha-46491494867",
- "host": "ip-10-0-130-173",
+ "owner": "worker-gha-46567703722",
+ "host": "runnervm3lb7s",
  "stack": "60",
  "step": 7,
  "unit": "board_18",
- "t_claim": "2026-12-01T00:08:58Z",
- "t_heartbeat": "2026-12-01T00:08:58Z",
- "note": ""
+ "t_claim": "2026-12-01T04:13:59Z",
+ "t_heartbeat": "2026-12-01T04:13:59Z",
+ "note": "takeover of worker-gha-46491494867"
 }
