@@ -39,13 +39,13 @@ done_all() {
 }
 prog() { git log -1 --format=%s 2>/dev/null | cut -c1-60; }
 launch() {
-  pkill -f solve_panel.py 2>/dev/null; pkill -f t2_cont_panel 2>/dev/null; sleep 2
+  pkill -f solve_panel.py 2>/dev/null; pkill -f t2_cont_panel 2>/dev/null; pkill -f "t2_3way solve" 2>/dev/null; sleep 2
   FT_STACK=$ST FT_SESSION=${FT_SESSION:-worker} setsid nohup $G/py311bin/python3 tools/gto_fulltree/ft_board.py $B >> $BL 2>&1 < /dev/null &
   log "launch $B"
 }
 done_all && { echo "WORKER_ALL_DONE"; exit 0; }
 # 공용 작업판(claude/ft_claims, 연구실 봇과 같은 규칙): 보드 번호를 잡고 30분마다 갱신. 남이 잡고 있으면 시작하지 않는다.
-K=$(awk -F'\t' -v b="${B%% *}" '$1==b{print $2}' data/ft$ST/step*/bundles.tsv 2>/dev/null | head -1)
+K=$(awk -F'\t' -v b="${B%% *}" '$1==b{print $2}' data/ft$ST/step*/bundles.tsv data/ft$ST/step*/bundles3.tsv 2>/dev/null | head -1)
 # 공용 작업판 claim 용 연구실 봇 코드(autopilot.py 혼자는 judge.py·config.json 없이 안 돌아 claim 이 조용히 실패했었음)
 mkdir -p $G/ap; AP=$G/ap/autopilot.py; git fetch -q origin claude/lab_autopilot && for f in autopilot.py judge.py config.json; do git show FETCH_HEAD:tools/gto_fulltree/lab_autopilot/$f > $G/ap/$f; done
 OWNER=${FT_OWNER:-worker-${FT_SESSION:-$(hostname)}}
