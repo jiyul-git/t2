@@ -1,6 +1,3 @@
-11-27 10:24:09 ft30 보드 1: 시작/재개 — 남은 묶음 ['s2_t20_A']
-11-27 13:47:43 끝: ('30', 2, 'board_1')
-11-27 13:47:46 끝: ('30', 2, 'board_2')
 11-27 13:48:02 시작: 스택 30 단계 2 board_3 (새로)
 11-27 13:48:05 시작: 스택 30 단계 2 board_4 (새로)
 11-27 13:48:12 ft30 보드 3: 시작/재개 — 남은 묶음 ['s2_t01_A', 's2_t11_A', 's2_t21_A']
@@ -198,3 +195,6 @@ fatal: error reading section header 'acknowledgments'
 12-01 18:52:41 감시 60 읽기 실패: ls-remote 실패: fatal: unable to access 'https://github.com/jiyul-git/t2.git/': Could not resolve host: github.com
 12-01 18:56:08 가져오기 실패 claude/ft_claims: fatal: unable to access 'https://github.com/jiyul-git/t2.git/': Could not resolve host: github.com
 12-01 18:58:47 원격 명령 c18 stack → OK 스택 60 설정 {'enabled': False, 'coord_actions': True}
+12-01 18:58:51 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인
+12-01 19:29:14 감시: 60bb step:7 → GitHub Actions 시작 claude/gha_step_60_s8_12011029
+12-01 19:30:20 원격 명령 c19 stack → OK 스택 60 설정 {'enabled': False, 'coord_actions': False}
