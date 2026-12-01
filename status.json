@@ -1,7 +1,7 @@
 {
  "schema": "lab_status_v1",
  "status": "warn",
- "time": "2026-12-01T11:03:25Z",
+ "time": "2026-12-01T11:03:32Z",
  "host": "DESKTOP-FUUG7O5",
  "owner": "t2-lab",
  "uptime_h": 6.2,
@@ -9,7 +9,7 @@
  "code_release": "4e39956370",
  "code_sha": "4e3995637",
  "update": {
-  "pending": "a130e80e78",
+  "pending": null,
   "failed": null
  },
  "cpu": {
@@ -22,7 +22,7 @@
   ]
  },
  "mem_avail_gb": null,
- "disk_free_gb": 83.8,
+ "disk_free_gb": 84.0,
  "paused": {
   "all": false,
   "stacks": []
@@ -736,7 +736,6 @@
    "ctx": {},
    "log_file": "main.log",
    "log_tail": [
-    "11-28 03:23:24 끝: ('30', 2, 'board_3')",
     "11-28 03:23:28 끝: ('30', 2, 'board_4')",
     "11-28 03:23:30 봇을 다시 시작합니다(새 코드 0abdd43f33)",
     "11-28 03:23:33 새 코드로 교체 — 바로 다시 시작",
@@ -935,7 +934,8 @@
     "12-01 19:30:24 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
     "12-01 20:03:22 새 봇 코드 a130e80e78 자체 점검 통과 — 진행 중인 묶음이 끝나는 대로 교체",
     "12-01 20:03:25 원격 명령 c20 stack → OK 스택 60 설정 {'enabled': True, 'coord_actions': True, 'boards': True}",
-    "12-01 20:03:25 원격 명령 c21 stack → OK 스택 60 설정 {'enabled': True, 'coord_actions': False, 'boards': True}"
+    "12-01 20:03:25 원격 명령 c21 stack → OK 스택 60 설정 {'enabled': True, 'coord_actions': False, 'boards': True}",
+    "12-01 20:03:32 봇을 다시 시작합니다(새 코드 a130e80e78)"
    ]
   }
  ],
