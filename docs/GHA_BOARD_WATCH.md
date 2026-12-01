@@ -11,13 +11,14 @@
 - 작업 표시가 오래돼도 아무도 자동으로 가져가지 않는다. 멈춘 것 같으면 정말 멈췄는지 확인하고 사용자에게 알린다.
 
 ## 실행이 끝나면 다시 띄우기 (보드마다가 아니라 실행 하나)
-지금 실행: `claude/gha_pull_12011122` (작업 18개) + `claude/gha_pull_test_*` (2개). 끝나면(5시간 반) 같은 내용으로 새 브랜치를 올린다:
+작업 하나는 5시간 45분 쓰고 끝난다(6시간 한도, 사용자 12-01). 끝나면 틀(`claude/ft_queue` 의 `gha_template/`)로 새 실행을 올린다:
 ```
-git fetch origin claude/gha_pull_12011122 && git checkout --detach FETCH_HEAD
-echo "# $(date -u +%m%d%H%M)" >> gha_pull.txt && git commit -qam "GHA pull relaunch"
+git fetch origin claude/ft_queue && git checkout --detach FETCH_HEAD
+T=$(mktemp -d) && cp -r gha_template/. $T && git checkout --orphan relaunch && git rm -rqf . && cp -r $T/. . && rm -rf $T
+echo "# $(date -u +%m%d%H%M)" >> gha_pull.txt && git add -A && git commit -qm "GHA pull relaunch"
 git push origin HEAD:refs/heads/claude/gha_pull_$(date -u +%m%d%H%M)      # 새 커밋이어야 실행이 생긴다
 ```
-`gha_pull.txt` 첫 줄 = "<스택들> <작업 수> [분]" (예 "30,40 20 320"). 동시 20개가 GitHub 무료 한도.
+`gha_pull.txt` 첫 줄 = "<스택들> <작업 수> <분>" (기본 "30,40 20 338"). 동시 20개가 GitHub 무료 한도.
 
 진짜 오류: 작업 로그에 `WORKER_FAIL`(branch·setup·push), `error: 400`, 또는 보드 브랜치에 1시간 넘게 커밋 없음 → 사용자에게.
 손대지 말 것: master, test3, 계산 방법·기준(`docs/DECISIONS.md`), 연구실 control.json.
