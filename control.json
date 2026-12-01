@@ -1,5 +1,5 @@
 {
- "seq": 9,
+ "seq": 10,
  "commands": [
   {
    "id": "c1",
@@ -130,6 +130,13 @@
    "boards": true,
    "coord_actions": true,
    "note": "60bb: 보드 + 트리 풀이·준비(새 코드의 coord_phases). 취합·표는 피클. 새 코드(대기열 순서) 적용 뒤 유효"
+  },
+  {
+   "id": "c21",
+   "cmd": "stack",
+   "stack": "60",
+   "coord_actions": false,
+   "note": "새 코드 적용 확인 전에는 조정 일 끔(옛 코드는 옛 브랜치 ft60_coord 를 봄). 새 릴리스 확인 뒤 다시 켬"
   }
  ]
 }
