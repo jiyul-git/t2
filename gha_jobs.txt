@@ -1,4 +1,6 @@
-# 2026-11-30 22:34Z 재시작: 30bb 2단계 먼저, 40bb 6단계 뒤(330분 제한으로 끊긴 것 이어 풀기)
+# 2026-12-01 04:25Z 재시작: 푸시 400 버그 수정 뒤. 30bb 2단계 7~20 → 60bb 7단계 18 → 40bb 6단계 1~20
+30 claude/ft30_gha_base 7 s2_t03_A s2_t13_A s2_t23_A
+30 claude/ft30_gha_base 8 s2_t03_B s2_t13_B s2_t23_B
 30 claude/ft30_gha_base 9 s2_t04_A s2_t14_A
 30 claude/ft30_gha_base 10 s2_t04_B s2_t14_B
 30 claude/ft30_gha_base 11 s2_t05_A s2_t15_A
@@ -11,6 +13,7 @@
 30 claude/ft30_gha_base 18 s2_t08_B s2_t18_B
 30 claude/ft30_gha_base 19 s2_t09_A s2_t19_A
 30 claude/ft30_gha_base 20 s2_t09_B s2_t19_B
+60 claude/ft60_3way_s5 18 s7_t08_B
 40 claude/ft40_gha_base 1 s6_t00_A s6_t10_A s6_t20_A s6_t30_A
 40 claude/ft40_gha_base 2 s6_t00_B s6_t10_B s6_t20_B s6_t30_B
 40 claude/ft40_gha_base 3 s6_t01_A s6_t11_A s6_t21_A s6_t31_A
