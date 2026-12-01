@@ -1,0 +1,55 @@
+# 대기열에서 보드를 뽑아 계산하는 작업기 N개(GitHub Actions). 사용: 브랜치 claude/gha_pull_<이름> 에 이 파일과
+# gha_pull.txt("<스택들> <작업 수> [분]", 예: "30,40 20 320")를 두고 푸시. 대기열·작업기 코드는 claude/ft_queue.
+# 작업 하나는 대기열 순서대로 남이 안 잡은 첫 보드를 뽑아 끝내고 다음 보드를 뽑는다. 시간이 다 되면 저장·표시 풀고 끝.
+name: ft-pull
+on:
+  push:
+    branches: ['claude/gha_pull_*']
+permissions:
+  contents: write
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+      stacks: ${{ steps.m.outputs.stacks }}
+      minutes: ${{ steps.m.outputs.minutes }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: |
+          read ST N MIN < gha_pull.txt
+          echo "stacks=$ST" >> "$GITHUB_OUTPUT"; echo "minutes=${MIN:-320}" >> "$GITHUB_OUTPUT"
+          python3 -c "import json;print('matrix='+json.dumps({'i':list(range(1,int('$N')+1))}))" >> "$GITHUB_OUTPUT"
+  pull:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    name: pull ${{ matrix.i }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: dirs
+        run: |
+          sudo mkdir -p /home/user && sudo chown "$USER" /home/user
+          git config --global user.name "t2-gha"; git config --global user.email "t2-gha@users.noreply.github.com"
+      - name: pull
+        env:
+          FT_SESSION: gha-${{ github.run_id }}-${{ matrix.i }}
+        run: |
+          git fetch -q origin claude/ft_queue && mkdir -p /tmp/q
+          for f in ft_pull.py ft_worker.sh; do git show FETCH_HEAD:$f > /tmp/q/$f; done
+          export SPOT_PANEL_WORKERS=$(nproc)
+          python3 /tmp/q/ft_pull.py --stacks ${{ needs.plan.outputs.stacks }} --minutes ${{ needs.plan.outputs.minutes }} \
+            --owner worker-gha-${{ github.run_id }}-${{ matrix.i }} | tee /tmp/pull.out
+      - name: logs
+        if: always()
+        run: |
+          tail -3 /home/user/gto_ckpt/ft_setup.log || true
+          cat /home/user/gto_ckpt/ft_worker.log || true
