@@ -204,7 +204,7 @@ def prepare(k, ck, dump, n=N_TERMS, sd=None):
     if os.environ.get('FT_3WAY', '1') == '1':
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import ft_3way
-        if not os.path.exists(ft_3way.LINES):
+        if not ft_3way.lines_path():
             ft_3way.lines_from_export(k, ck, dump)
         ft_3way.prepare(k, dump)
 
