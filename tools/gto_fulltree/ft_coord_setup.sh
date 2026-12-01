@@ -8,7 +8,7 @@ R=$(cd "$(dirname "$0")/../.." && pwd)
 C=${FT_CALC:-/home/user/calc}
 CEN=79a9aca658a2c1fcbec7e24d910429a2a8e79917
 if [ ! -d $C ]; then
-  for i in 1 2 3 4; do git -C $R fetch -q --depth=1 origin $CEN && break || sleep $((2 ** i)); done
+  for i in 1 2 3 4; do git -C $R fetch -q --depth=1 origin chatgpt/terminal-census-v2-20260930 && break || sleep $((2 ** i)); done
   [ "$(git -C $R rev-parse FETCH_HEAD)" = "$CEN" ] || { echo "census tip moved"; exit 1; }
   git -C $R worktree add --no-checkout $C $CEN
   git -C $C sparse-checkout set vendor/gtopen tools/gto_spot tools/gto_validation tools/gto_hu_continuation data/gto_hu_continuation data/gto_terminal_expansion/terminals data/gto_spot/plan_a
@@ -18,6 +18,8 @@ fi
 mkdir -p $C/data/gto_spot/plan_a
 for f in $C/data/gto_spot/plan_a/cfg_p*_o25.json; do [ -e "$f" ] && break; git -C $R show origin/chatgpt/terminal-census-v2-20260930:data/gto_spot/plan_a/cfg_p60_o25.json > $C/data/gto_spot/plan_a/cfg_p60_o25.json 2>/dev/null || true; done
 git -C $C apply --check $R/tools/gto_fulltree/t2_cont_panel_strategy.patch 2>/dev/null && git -C $C apply $R/tools/gto_fulltree/t2_cont_panel_strategy.patch || true
+git -C $C apply --check $R/tools/gto_fulltree/t2_matrix_batch.patch 2>/dev/null && git -C $C apply $R/tools/gto_fulltree/t2_matrix_batch.patch || true
+grep -q T2_MATRIX_BATCH $C/vendor/gtopen/crates/solver/examples/t2_cont_panel.rs || { echo "matrix batch patch missing"; exit 1; }
 git -C $C apply --check $R/tools/gto_fulltree/t2_matrix_terminal.patch 2>/dev/null && git -C $C apply $R/tools/gto_fulltree/t2_matrix_terminal.patch || true
 grep -q "fn matrix_for" $C/vendor/gtopen/crates/solver/src/preflop/t2cont.rs || { echo "matrix patch missing"; exit 1; }
 X=$C/vendor/gtopen/crates/solver
