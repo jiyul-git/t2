@@ -1925,7 +1925,8 @@ class Autopilot:
         """푸시 규칙: 경고 구성이 바뀌었거나 원격 명령을 새로 처리했으면 바로(최소 5분 간격), 아니면 heartbeat_hours(기본 6시간)마다 한 번. 같은 오류가 계속돼도 6시간마다만 다시 올린다."""
         d = self.status_doc()
         json.dump(d, open(os.path.join(self.root, 'state/status.json'), 'w'), indent=1, ensure_ascii=False)
-        sig = hashlib.sha256(json.dumps([[a['code'], a['key'], a['severity']] for a in d['alerts']] + [sorted(d['control']['applied'])] + [d['status']]).encode()).hexdigest()
+        sig = hashlib.sha256(json.dumps([[a['code'], a['key'], a['severity']] for a in d['alerts']] + [sorted(d['control']['applied'])] + [d['status']]
+                                     + [sorted('%s/%s/%s' % (j['stack'], j['step'], j['unit']) for j in d.get('jobs') or [])]).encode()).hexdigest()   # 12-02: 일 시작·끝도 바로 올림(상태 화면이 '대기'로 몇 시간 남지 않게)
         due = force or sig != self.pushed_sig or time.time() - self.t_pushed >= self.cget('loop.heartbeat_hours') * 3600
         if not due or (not force and time.time() - self.t_pushed < 300):
             return
