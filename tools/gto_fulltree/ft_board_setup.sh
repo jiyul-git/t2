@@ -15,6 +15,16 @@ if [ ! -x $C/vendor/gtopen/target/release/examples/t2_cont_panel ]; then
   git -C $C apply --check $R/tools/gto_fulltree/t2_cont_panel_strategy.patch 2>/dev/null && git -C $C apply $R/tools/gto_fulltree/t2_cont_panel_strategy.patch
   (cd $C/vendor/gtopen && cargo build --release -p solver --features t2-cont --example t2_cont_panel)
 fi
+# 행렬(값 표) 한 번에 계산(12-01): 상대 클래스 169개를 트리 한 번 순회로. 결과는 예전과 비트 동일(보드 3개 확인), 행렬 시간 약 2.3배 빠름.
+# 이미 빌드된 체크아웃(연구실·캐시)도 소스에 없으면 패치를 넣고 다시 빌드한다. 예전 방식은 T2_MATRIX_BATCH=0.
+if ! grep -q T2_MATRIX_BATCH $C/vendor/gtopen/crates/solver/examples/t2_cont_panel.rs; then
+  (cd $C && git apply $R/tools/gto_fulltree/t2_matrix_batch.patch)
+  (cd $C/vendor/gtopen && cargo build --release -p solver --features t2-cont --example t2_cont_panel)
+fi
+# 3인 끝점 묶음(ft_3way.py, 사용자 결정 12-01)용 t2_3way — census 그대로(패치 없음)
+if [ ! -x $C/vendor/gtopen/target/release/examples/t2_3way ]; then
+  (cd $C/vendor/gtopen && cargo build --release -p solver --example t2_3way)
+fi
 if [ ! -x /home/user/gto_ckpt/py311bin/python3 ]; then
   python3.11 -m venv /home/user/gto_ckpt/py311 && /home/user/gto_ckpt/py311/bin/pip install -q numpy==2.4.6
   mkdir -p /home/user/gto_ckpt/py311bin && printf '#!/bin/sh\nexec /home/user/gto_ckpt/py311/bin/python "$@"\n' > /home/user/gto_ckpt/py311bin/python3
@@ -22,4 +32,5 @@ if [ ! -x /home/user/gto_ckpt/py311bin/python3 ]; then
 fi
 /home/user/gto_ckpt/py311bin/python3 -c "import numpy; assert numpy.__version__ == '2.4.6'"
 grep -q T2_EXPORT_STRATEGY $C/vendor/gtopen/crates/solver/examples/t2_cont_panel.rs || { echo "strategy patch missing"; exit 1; }
+grep -q T2_MATRIX_BATCH $C/vendor/gtopen/crates/solver/examples/t2_cont_panel.rs || { echo "matrix batch patch missing"; exit 1; }
 echo FT_BOARD_SETUP_OK
