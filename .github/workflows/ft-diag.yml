@@ -1,4 +1,4 @@
-# 진단 전용(계산 방식 변경 아님): 100bb 2단계 트리 gap 정체 원인 — 표 변형 A/B 로 트리만 풀어 50회마다 gap 을 남긴다.
+# 진단 전용(계산 방식 변경 아님): 100bb 2단계 트리 gap 정체 원인 — 표 변형 A/B/C/D 로 트리만 풀어 50회마다 gap 을 남긴다.
 name: ft-diag
 on:
   push:
@@ -8,7 +8,7 @@ jobs:
   solve:
     runs-on: ubuntu-latest
     timeout-minutes: 340
-    strategy: { fail-fast: false, matrix: { var: [C1, C2] } }
+    strategy: { fail-fast: false, matrix: { var: [D] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
