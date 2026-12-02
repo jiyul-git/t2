@@ -1,0 +1,358 @@
+# 한 단계 전체를 GitHub Actions 한 번 실행으로(AI 토큰 0): ft_step.sh(collect k → 표 → 트리 풀이 k+1 → prepare) 후 같은 실행 안에서 보드 묶음을 전부 계산.
+# 사용: 브랜치 claude/gha_step_<이름> 에 gha_step.txt("<STACK> <k> <조정 브랜치> [환경=값 ...]")와 이 파일을 두고 푸시. 결과는 조정 브랜치·보드 브랜치로 푸시된다.
+# 보드 작업이 6시간 안에 못 끝나면 그 작업만 "Re-run failed jobs"(이어서 함). 트리 풀이가 6시간(작업 하나 제한)을 넘기면 5시간 20분에 상태 저장 → 같은 실행의 다음 작업(step2~4)이 바로 이어 풂(최대 약 21시간). 그래도 안 끝나면 감시 봇이 다시 띄우고 이어 풂.
+name: ft-step
+on:
+  push:
+    branches: ['claude/gha_step_*']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  step1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+      done: ${{ steps.s.outputs.done }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: restore partial tree solve (6시간 제한으로 끊긴 이전 실행)
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cp gha_step.txt /tmp/gha_step.txt
+          read ST K BR EXTRA < gha_step.txt; K1=$((K+1)); W=/home/user/gto_ckpt/ft${ST}c/solve_s$K1; TAG=$(echo $BR | tr / _)
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq "[.artifacts[]|select((.expired|not) and (.name|test(\"^solve-ft$ST-s$K1(-$TAG-|$)\")))]|sort_by(.created_at)|reverse|.[0].id // empty")
+          if [ -n "$id" ]; then
+            sudo mkdir -p /home/user && sudo chown "$USER" /home/user; mkdir -p $W
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > /tmp/p.zip && unzip -oq /tmp/p.zip -d $W && rm /tmp/p.zip
+            cp $W/ck_ok.gtop $W/ck.gtop; cat $W/ok_n > $W/next_n; echo "RESTORED solve_s$K1 at $(cat $W/ok_n)"
+          else echo "no partial solve"; fi
+      - name: step
+        id: s
+        run: |
+          read ST K BR EXTRA < gha_step.txt
+          for kv in $EXTRA; do export "$kv"; done      # 예: FT_PREP_ENV=FT_MIN_REACH=1e-3
+          sudo mkdir -p /home/user && sudo chown "$USER" /home/user
+          git config --global user.name "t2-gha"; git config --global user.email "t2-gha@users.noreply.github.com"
+          pip install -q numpy==2.4.6
+          git fetch -q origin "$BR" && git checkout -q -B "$BR" FETCH_HEAD
+          sh tools/gto_fulltree/ft_coord_setup.sh > /tmp/setup.log 2>&1 || { tail -20 /tmp/setup.log; exit 1; }
+          sh tools/gto_fulltree/ft_board_setup.sh > /tmp/bsetup.log 2>&1 || { tail -20 /tmp/bsetup.log; exit 1; }
+          git show origin/claude/lab_autopilot:tools/gto_fulltree/lab_autopilot/autopilot.py > /dev/null 2>&1 || true
+          # 시험(FT_STEP_TEST_OK=1): 새 저장(ok_n 바뀜)이 생기면 바로 끊어 다음 작업이 이어받는지 본다
+          if [ -n "${FT_STEP_TEST_OK:-}" ]; then W=/home/user/gto_ckpt/ft${ST}c/solve_s$((K+1)); s0=$(cat $W/ok_n 2>/dev/null || true); ( while [ "$(cat $W/ok_n 2>/dev/null || true)" = "$s0" ]; do sleep 20; done; echo "TEST_CUT at $(cat $W/ok_n)"; sleep 5; pkill -TERM -f "ft_step.sh $K"; pkill -TERM -f "ft_solve.sh"; pkill -TERM -f t2_pf_solve ) & fi
+          timeout -s TERM ${FT_STEP_TIMEOUT:-320m} env FT_STACK=$ST FT_LAUNCH=0 bash tools/gto_fulltree/ft_step.sh $K 2>&1 | tail -5 | tee /tmp/step.out
+          grep -q STEP_READY /tmp/step.out
+          echo done=1 >> $GITHUB_OUTPUT
+          echo "ST=$ST" >> $GITHUB_ENV; echo "K1=$((K+1))" >> $GITHUB_ENV
+      - name: save partial tree solve
+        if: always()
+        run: |
+          read ST K BR EXTRA < /tmp/gha_step.txt; K1=$((K+1)); W=/home/user/gto_ckpt/ft${ST}c/solve_s$K1; O=/tmp/partial
+          echo "PST=$ST" >> $GITHUB_ENV; echo "PK1=$K1" >> $GITHUB_ENV; echo "PTAG=$(echo $BR | tr / _)" >> $GITHUB_ENV; rm -rf $O; mkdir -p $O
+          if [ -s $W/ok_n ] && [ -s $W/ck_ok.gtop ]; then
+            n=$(cat $W/ok_n); cp $W/ck_ok.gtop $W/ok_n $O/; [ -s $W/final_n ] && cp $W/final_n $O/; [ -s $W/dump.jsonl ] && cp $W/dump.jsonl $O/
+            for f in $W/solve_*.json $W/exact_*.json; do [ -f "$f" ] || continue; m=$(basename $f .json); m=${m#*_}; [ "$m" -le "$n" ] && cp $f $O/; done
+            echo "SAVE_PARTIAL $n"; ls $O | head
+          fi
+      - name: upload partial tree solve
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: solve-ft${{ env.PST }}-s${{ env.PK1 }}-${{ env.PTAG }}-${{ github.run_id }}-step1
+          path: /tmp/partial
+          retention-days: 7
+          compression-level: 1
+          if-no-files-found: ignore
+      - name: save tree checkpoint (다음 단계 이어 풀기 시험용, 30일)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ck-ft${{ env.ST }}-s${{ env.K1 }}
+          path: /home/user/gto_ckpt/ft${{ env.ST }}c/solve_s${{ env.K1 }}/ck.gtop
+          retention-days: 30
+          compression-level: 1
+          if-no-files-found: ignore
+      - id: m
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json,os
+          st,k1=os.environ['ST'],os.environ['K1']
+          rows=[l.split() for l in open('data/ft%s/step%s/gha_jobs.txt'%(st,k1)) if l.strip()]
+          print('matrix='+json.dumps({'include':[{'stack':r[0],'base':r[1],'board':r[2],'bundles':' '.join(r[3:])} for r in rows]}))
+          PY
+      - name: logs
+        if: always()
+        run: tail -30 /home/user/gto_ckpt/ft*c/solve*.log 2>/dev/null || true; tail -5 /home/user/gto_ckpt/ft*c/prep*.log 2>/dev/null || true
+  step2:
+    needs: [step1]
+    if: ${{ !cancelled() && needs.step1.outputs.done != '1' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+      done: ${{ steps.s.outputs.done }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: restore partial tree solve (6시간 제한으로 끊긴 이전 실행)
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cp gha_step.txt /tmp/gha_step.txt
+          read ST K BR EXTRA < gha_step.txt; K1=$((K+1)); W=/home/user/gto_ckpt/ft${ST}c/solve_s$K1; TAG=$(echo $BR | tr / _)
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq "[.artifacts[]|select((.expired|not) and (.name|test(\"^solve-ft$ST-s$K1(-$TAG-|$)\")))]|sort_by(.created_at)|reverse|.[0].id // empty")
+          if [ -n "$id" ]; then
+            sudo mkdir -p /home/user && sudo chown "$USER" /home/user; mkdir -p $W
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > /tmp/p.zip && unzip -oq /tmp/p.zip -d $W && rm /tmp/p.zip
+            cp $W/ck_ok.gtop $W/ck.gtop; cat $W/ok_n > $W/next_n; echo "RESTORED solve_s$K1 at $(cat $W/ok_n)"
+          else echo "no partial solve"; fi
+      - name: step
+        id: s
+        run: |
+          read ST K BR EXTRA < gha_step.txt
+          for kv in $EXTRA; do export "$kv"; done      # 예: FT_PREP_ENV=FT_MIN_REACH=1e-3
+          sudo mkdir -p /home/user && sudo chown "$USER" /home/user
+          git config --global user.name "t2-gha"; git config --global user.email "t2-gha@users.noreply.github.com"
+          pip install -q numpy==2.4.6
+          git fetch -q origin "$BR" && git checkout -q -B "$BR" FETCH_HEAD
+          sh tools/gto_fulltree/ft_coord_setup.sh > /tmp/setup.log 2>&1 || { tail -20 /tmp/setup.log; exit 1; }
+          sh tools/gto_fulltree/ft_board_setup.sh > /tmp/bsetup.log 2>&1 || { tail -20 /tmp/bsetup.log; exit 1; }
+          git show origin/claude/lab_autopilot:tools/gto_fulltree/lab_autopilot/autopilot.py > /dev/null 2>&1 || true
+          # 시험(FT_STEP_TEST_OK=1): 새 저장(ok_n 바뀜)이 생기면 바로 끊어 다음 작업이 이어받는지 본다
+          if [ -n "${FT_STEP_TEST_OK:-}" ]; then W=/home/user/gto_ckpt/ft${ST}c/solve_s$((K+1)); s0=$(cat $W/ok_n 2>/dev/null || true); ( while [ "$(cat $W/ok_n 2>/dev/null || true)" = "$s0" ]; do sleep 20; done; echo "TEST_CUT at $(cat $W/ok_n)"; sleep 5; pkill -TERM -f "ft_step.sh $K"; pkill -TERM -f "ft_solve.sh"; pkill -TERM -f t2_pf_solve ) & fi
+          timeout -s TERM ${FT_STEP_TIMEOUT:-320m} env FT_STACK=$ST FT_LAUNCH=0 bash tools/gto_fulltree/ft_step.sh $K 2>&1 | tail -5 | tee /tmp/step.out
+          grep -q STEP_READY /tmp/step.out
+          echo done=1 >> $GITHUB_OUTPUT
+          echo "ST=$ST" >> $GITHUB_ENV; echo "K1=$((K+1))" >> $GITHUB_ENV
+      - name: save partial tree solve
+        if: always()
+        run: |
+          read ST K BR EXTRA < /tmp/gha_step.txt; K1=$((K+1)); W=/home/user/gto_ckpt/ft${ST}c/solve_s$K1; O=/tmp/partial
+          echo "PST=$ST" >> $GITHUB_ENV; echo "PK1=$K1" >> $GITHUB_ENV; echo "PTAG=$(echo $BR | tr / _)" >> $GITHUB_ENV; rm -rf $O; mkdir -p $O
+          if [ -s $W/ok_n ] && [ -s $W/ck_ok.gtop ]; then
+            n=$(cat $W/ok_n); cp $W/ck_ok.gtop $W/ok_n $O/; [ -s $W/final_n ] && cp $W/final_n $O/; [ -s $W/dump.jsonl ] && cp $W/dump.jsonl $O/
+            for f in $W/solve_*.json $W/exact_*.json; do [ -f "$f" ] || continue; m=$(basename $f .json); m=${m#*_}; [ "$m" -le "$n" ] && cp $f $O/; done
+            echo "SAVE_PARTIAL $n"; ls $O | head
+          fi
+      - name: upload partial tree solve
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: solve-ft${{ env.PST }}-s${{ env.PK1 }}-${{ env.PTAG }}-${{ github.run_id }}-step2
+          path: /tmp/partial
+          retention-days: 7
+          compression-level: 1
+          if-no-files-found: ignore
+      - name: save tree checkpoint (다음 단계 이어 풀기 시험용, 30일)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ck-ft${{ env.ST }}-s${{ env.K1 }}
+          path: /home/user/gto_ckpt/ft${{ env.ST }}c/solve_s${{ env.K1 }}/ck.gtop
+          retention-days: 30
+          compression-level: 1
+          if-no-files-found: ignore
+      - id: m
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json,os
+          st,k1=os.environ['ST'],os.environ['K1']
+          rows=[l.split() for l in open('data/ft%s/step%s/gha_jobs.txt'%(st,k1)) if l.strip()]
+          print('matrix='+json.dumps({'include':[{'stack':r[0],'base':r[1],'board':r[2],'bundles':' '.join(r[3:])} for r in rows]}))
+          PY
+      - name: logs
+        if: always()
+        run: tail -30 /home/user/gto_ckpt/ft*c/solve*.log 2>/dev/null || true; tail -5 /home/user/gto_ckpt/ft*c/prep*.log 2>/dev/null || true
+  step3:
+    needs: [step1, step2]
+    if: ${{ !cancelled() && needs.step1.outputs.done != '1' && needs.step2.outputs.done != '1' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+      done: ${{ steps.s.outputs.done }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: restore partial tree solve (6시간 제한으로 끊긴 이전 실행)
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cp gha_step.txt /tmp/gha_step.txt
+          read ST K BR EXTRA < gha_step.txt; K1=$((K+1)); W=/home/user/gto_ckpt/ft${ST}c/solve_s$K1; TAG=$(echo $BR | tr / _)
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq "[.artifacts[]|select((.expired|not) and (.name|test(\"^solve-ft$ST-s$K1(-$TAG-|$)\")))]|sort_by(.created_at)|reverse|.[0].id // empty")
+          if [ -n "$id" ]; then
+            sudo mkdir -p /home/user && sudo chown "$USER" /home/user; mkdir -p $W
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > /tmp/p.zip && unzip -oq /tmp/p.zip -d $W && rm /tmp/p.zip
+            cp $W/ck_ok.gtop $W/ck.gtop; cat $W/ok_n > $W/next_n; echo "RESTORED solve_s$K1 at $(cat $W/ok_n)"
+          else echo "no partial solve"; fi
+      - name: step
+        id: s
+        run: |
+          read ST K BR EXTRA < gha_step.txt
+          for kv in $EXTRA; do export "$kv"; done      # 예: FT_PREP_ENV=FT_MIN_REACH=1e-3
+          sudo mkdir -p /home/user && sudo chown "$USER" /home/user
+          git config --global user.name "t2-gha"; git config --global user.email "t2-gha@users.noreply.github.com"
+          pip install -q numpy==2.4.6
+          git fetch -q origin "$BR" && git checkout -q -B "$BR" FETCH_HEAD
+          sh tools/gto_fulltree/ft_coord_setup.sh > /tmp/setup.log 2>&1 || { tail -20 /tmp/setup.log; exit 1; }
+          sh tools/gto_fulltree/ft_board_setup.sh > /tmp/bsetup.log 2>&1 || { tail -20 /tmp/bsetup.log; exit 1; }
+          git show origin/claude/lab_autopilot:tools/gto_fulltree/lab_autopilot/autopilot.py > /dev/null 2>&1 || true
+          # 시험(FT_STEP_TEST_OK=1): 새 저장(ok_n 바뀜)이 생기면 바로 끊어 다음 작업이 이어받는지 본다
+          if [ -n "${FT_STEP_TEST_OK:-}" ]; then W=/home/user/gto_ckpt/ft${ST}c/solve_s$((K+1)); s0=$(cat $W/ok_n 2>/dev/null || true); ( while [ "$(cat $W/ok_n 2>/dev/null || true)" = "$s0" ]; do sleep 20; done; echo "TEST_CUT at $(cat $W/ok_n)"; sleep 5; pkill -TERM -f "ft_step.sh $K"; pkill -TERM -f "ft_solve.sh"; pkill -TERM -f t2_pf_solve ) & fi
+          timeout -s TERM ${FT_STEP_TIMEOUT:-320m} env FT_STACK=$ST FT_LAUNCH=0 bash tools/gto_fulltree/ft_step.sh $K 2>&1 | tail -5 | tee /tmp/step.out
+          grep -q STEP_READY /tmp/step.out
+          echo done=1 >> $GITHUB_OUTPUT
+          echo "ST=$ST" >> $GITHUB_ENV; echo "K1=$((K+1))" >> $GITHUB_ENV
+      - name: save partial tree solve
+        if: always()
+        run: |
+          read ST K BR EXTRA < /tmp/gha_step.txt; K1=$((K+1)); W=/home/user/gto_ckpt/ft${ST}c/solve_s$K1; O=/tmp/partial
+          echo "PST=$ST" >> $GITHUB_ENV; echo "PK1=$K1" >> $GITHUB_ENV; echo "PTAG=$(echo $BR | tr / _)" >> $GITHUB_ENV; rm -rf $O; mkdir -p $O
+          if [ -s $W/ok_n ] && [ -s $W/ck_ok.gtop ]; then
+            n=$(cat $W/ok_n); cp $W/ck_ok.gtop $W/ok_n $O/; [ -s $W/final_n ] && cp $W/final_n $O/; [ -s $W/dump.jsonl ] && cp $W/dump.jsonl $O/
+            for f in $W/solve_*.json $W/exact_*.json; do [ -f "$f" ] || continue; m=$(basename $f .json); m=${m#*_}; [ "$m" -le "$n" ] && cp $f $O/; done
+            echo "SAVE_PARTIAL $n"; ls $O | head
+          fi
+      - name: upload partial tree solve
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: solve-ft${{ env.PST }}-s${{ env.PK1 }}-${{ env.PTAG }}-${{ github.run_id }}-step3
+          path: /tmp/partial
+          retention-days: 7
+          compression-level: 1
+          if-no-files-found: ignore
+      - name: save tree checkpoint (다음 단계 이어 풀기 시험용, 30일)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ck-ft${{ env.ST }}-s${{ env.K1 }}
+          path: /home/user/gto_ckpt/ft${{ env.ST }}c/solve_s${{ env.K1 }}/ck.gtop
+          retention-days: 30
+          compression-level: 1
+          if-no-files-found: ignore
+      - id: m
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json,os
+          st,k1=os.environ['ST'],os.environ['K1']
+          rows=[l.split() for l in open('data/ft%s/step%s/gha_jobs.txt'%(st,k1)) if l.strip()]
+          print('matrix='+json.dumps({'include':[{'stack':r[0],'base':r[1],'board':r[2],'bundles':' '.join(r[3:])} for r in rows]}))
+          PY
+      - name: logs
+        if: always()
+        run: tail -30 /home/user/gto_ckpt/ft*c/solve*.log 2>/dev/null || true; tail -5 /home/user/gto_ckpt/ft*c/prep*.log 2>/dev/null || true
+  step4:
+    needs: [step1, step2, step3]
+    if: ${{ !cancelled() && needs.step1.outputs.done != '1' && needs.step2.outputs.done != '1' && needs.step3.outputs.done != '1' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+      done: ${{ steps.s.outputs.done }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: restore partial tree solve (6시간 제한으로 끊긴 이전 실행)
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cp gha_step.txt /tmp/gha_step.txt
+          read ST K BR EXTRA < gha_step.txt; K1=$((K+1)); W=/home/user/gto_ckpt/ft${ST}c/solve_s$K1; TAG=$(echo $BR | tr / _)
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq "[.artifacts[]|select((.expired|not) and (.name|test(\"^solve-ft$ST-s$K1(-$TAG-|$)\")))]|sort_by(.created_at)|reverse|.[0].id // empty")
+          if [ -n "$id" ]; then
+            sudo mkdir -p /home/user && sudo chown "$USER" /home/user; mkdir -p $W
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > /tmp/p.zip && unzip -oq /tmp/p.zip -d $W && rm /tmp/p.zip
+            cp $W/ck_ok.gtop $W/ck.gtop; cat $W/ok_n > $W/next_n; echo "RESTORED solve_s$K1 at $(cat $W/ok_n)"
+          else echo "no partial solve"; fi
+      - name: step
+        id: s
+        run: |
+          read ST K BR EXTRA < gha_step.txt
+          for kv in $EXTRA; do export "$kv"; done      # 예: FT_PREP_ENV=FT_MIN_REACH=1e-3
+          sudo mkdir -p /home/user && sudo chown "$USER" /home/user
+          git config --global user.name "t2-gha"; git config --global user.email "t2-gha@users.noreply.github.com"
+          pip install -q numpy==2.4.6
+          git fetch -q origin "$BR" && git checkout -q -B "$BR" FETCH_HEAD
+          sh tools/gto_fulltree/ft_coord_setup.sh > /tmp/setup.log 2>&1 || { tail -20 /tmp/setup.log; exit 1; }
+          sh tools/gto_fulltree/ft_board_setup.sh > /tmp/bsetup.log 2>&1 || { tail -20 /tmp/bsetup.log; exit 1; }
+          git show origin/claude/lab_autopilot:tools/gto_fulltree/lab_autopilot/autopilot.py > /dev/null 2>&1 || true
+          # 시험(FT_STEP_TEST_OK=1): 새 저장(ok_n 바뀜)이 생기면 바로 끊어 다음 작업이 이어받는지 본다
+          if [ -n "${FT_STEP_TEST_OK:-}" ]; then W=/home/user/gto_ckpt/ft${ST}c/solve_s$((K+1)); s0=$(cat $W/ok_n 2>/dev/null || true); ( while [ "$(cat $W/ok_n 2>/dev/null || true)" = "$s0" ]; do sleep 20; done; echo "TEST_CUT at $(cat $W/ok_n)"; sleep 5; pkill -TERM -f "ft_step.sh $K"; pkill -TERM -f "ft_solve.sh"; pkill -TERM -f t2_pf_solve ) & fi
+          timeout -s TERM ${FT_STEP_TIMEOUT:-320m} env FT_STACK=$ST FT_LAUNCH=0 bash tools/gto_fulltree/ft_step.sh $K 2>&1 | tail -5 | tee /tmp/step.out
+          grep -q STEP_READY /tmp/step.out
+          echo done=1 >> $GITHUB_OUTPUT
+          echo "ST=$ST" >> $GITHUB_ENV; echo "K1=$((K+1))" >> $GITHUB_ENV
+      - name: save partial tree solve
+        if: always()
+        run: |
+          read ST K BR EXTRA < /tmp/gha_step.txt; K1=$((K+1)); W=/home/user/gto_ckpt/ft${ST}c/solve_s$K1; O=/tmp/partial
+          echo "PST=$ST" >> $GITHUB_ENV; echo "PK1=$K1" >> $GITHUB_ENV; echo "PTAG=$(echo $BR | tr / _)" >> $GITHUB_ENV; rm -rf $O; mkdir -p $O
+          if [ -s $W/ok_n ] && [ -s $W/ck_ok.gtop ]; then
+            n=$(cat $W/ok_n); cp $W/ck_ok.gtop $W/ok_n $O/; [ -s $W/final_n ] && cp $W/final_n $O/; [ -s $W/dump.jsonl ] && cp $W/dump.jsonl $O/
+            for f in $W/solve_*.json $W/exact_*.json; do [ -f "$f" ] || continue; m=$(basename $f .json); m=${m#*_}; [ "$m" -le "$n" ] && cp $f $O/; done
+            echo "SAVE_PARTIAL $n"; ls $O | head
+          fi
+      - name: upload partial tree solve
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: solve-ft${{ env.PST }}-s${{ env.PK1 }}-${{ env.PTAG }}-${{ github.run_id }}-step4
+          path: /tmp/partial
+          retention-days: 7
+          compression-level: 1
+          if-no-files-found: ignore
+      - name: save tree checkpoint (다음 단계 이어 풀기 시험용, 30일)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ck-ft${{ env.ST }}-s${{ env.K1 }}
+          path: /home/user/gto_ckpt/ft${{ env.ST }}c/solve_s${{ env.K1 }}/ck.gtop
+          retention-days: 30
+          compression-level: 1
+          if-no-files-found: ignore
+      - id: m
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json,os
+          st,k1=os.environ['ST'],os.environ['K1']
+          rows=[l.split() for l in open('data/ft%s/step%s/gha_jobs.txt'%(st,k1)) if l.strip()]
+          print('matrix='+json.dumps({'include':[{'stack':r[0],'base':r[1],'board':r[2],'bundles':' '.join(r[3:])} for r in rows]}))
+          PY
+      - name: logs
+        if: always()
+        run: tail -30 /home/user/gto_ckpt/ft*c/solve*.log 2>/dev/null || true; tail -5 /home/user/gto_ckpt/ft*c/prep*.log 2>/dev/null || true
+  board:
+    needs: [step1, step2, step3, step4]
+    # 12-01: 보드는 대기열 작업기(ft-pull, claude/gha_pull_main)가 뽑아 간다 → 여기서는 보드를 돌리지 않는다
+    if: ${{ false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJson(needs.step1.outputs.matrix || needs.step2.outputs.matrix || needs.step3.outputs.matrix || needs.step4.outputs.matrix) }}
+    name: b${{ matrix.board }} ${{ matrix.bundles }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: worker
+        env:
+          FT_STACK: ${{ matrix.stack }}
+          FT_BASE: ${{ matrix.base }}
+          FT_WORKER_MIN: '330'
+          FT_SESSION: gha-${{ github.run_id }}
+        run: |
+          sudo mkdir -p /home/user && sudo chown "$USER" /home/user
+          git config --global user.name "t2-gha"; git config --global user.email "t2-gha@users.noreply.github.com"
+          git fetch -q origin "$FT_BASE"
+          git show FETCH_HEAD:tools/gto_fulltree/ft_worker.sh > /tmp/ftw.sh
+          export SPOT_PANEL_WORKERS=$(nproc)
+          bash /tmp/ftw.sh ${{ matrix.board }} ${{ matrix.bundles }} | tee /tmp/ftw.out
+          tail -1 /tmp/ftw.out | grep -q WORKER_ALL_DONE
+      - name: logs
+        if: always()
+        run: tail -5 /home/user/gto_ckpt/ft${{ matrix.stack }}_board.log 2>/dev/null; cat /home/user/gto_ckpt/ft_worker.log 2>/dev/null; true

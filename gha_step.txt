@@ -1,0 +1,1 @@
+30 2 claude/ft30_coord
