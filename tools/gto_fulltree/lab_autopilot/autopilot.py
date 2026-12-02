@@ -1062,10 +1062,35 @@ class Autopilot:
             raise RuntimeError('보드 %s: coord 병합 충돌 — 손으로 확인 필요' % n)
         return W, g, br
 
+    def ensure_matrix_batch(self, W, L):
+        """12-01: 값 표(행렬) 한 번에 계산 패치(t2_matrix_batch.patch, 결과 비트 동일·약 2.3배 빠름)가 계산 체크아웃에 없으면
+        넣고 t2_cont_panel 만 다시 빌드. 실패해도 예전 프로그램으로 계속(결과는 같으므로)."""
+        import fcntl
+        rs = os.path.join(self.env.calc, 'vendor/gtopen/crates/solver/examples/t2_cont_panel.rs')
+        pf = os.path.join(W, 'tools/gto_fulltree/t2_matrix_batch.patch')
+        try:
+            if not os.path.exists(pf) or 'T2_MATRIX_BATCH' in open(rs).read():
+                return
+            with open(os.path.join(self.root, 'state/matrix_batch.lock'), 'w') as lk:
+                fcntl.flock(lk, fcntl.LOCK_EX)
+                if 'T2_MATRIX_BATCH' in open(rs).read():
+                    return
+                cg = Git(self.env.calc, env=self.hub.genv)
+                if cg.run('apply', '--check', pf).returncode != 0 or cg.run('apply', pf).returncode != 0:
+                    log.warning('값 표 패치 적용 실패 — 예전 프로그램으로 계속')
+                    return
+                env = self.env.base('build', threads=self.cfg['cpu']['coord_threads'])
+                rc = runlog(self.env.nice + ['cargo', 'build', '--release', '-p', 'solver', '--features', 't2-cont', '--example', 't2_cont_panel'],
+                            os.path.join(self.env.calc, 'vendor/gtopen'), env, L)
+                log.info('값 표 빠른 계산 패치 적용·빌드 %s', '완료' if rc == 0 else '실패(rc=%s) — 예전 프로그램으로 계속' % rc)
+        except Exception as e:
+            log.warning('값 표 패치 확인 중 오류(무시하고 계속): %s', e)
+
     def job_board(self, job):
         S, k, n = job.S, job.k, int(job.unit.split('_')[1])
         sc = self.cfg['stacks'][S]
         W, g, br = self.board_worktree(S, n, sc)
+        self.ensure_matrix_batch(W, os.path.join(self.root, 'logs', 'matrix_batch_build.log'))
         rows = [l.split('\t') for l in open(os.path.join(W, 'data/ft%s/step%d/assign.tsv' % (S, k))).read().splitlines()[1:]]
         B = [r[0] for r in rows if int(r[1]) == n]
         if not B:
