@@ -18,6 +18,8 @@ fi
 mkdir -p $C/data/gto_spot/plan_a
 for f in $C/data/gto_spot/plan_a/cfg_p*_o25.json; do [ -e "$f" ] && break; git -C $R show origin/chatgpt/terminal-census-v2-20260930:data/gto_spot/plan_a/cfg_p60_o25.json > $C/data/gto_spot/plan_a/cfg_p60_o25.json 2>/dev/null || true; done
 git -C $C apply --check $R/tools/gto_fulltree/t2_cont_panel_strategy.patch 2>/dev/null && git -C $C apply $R/tools/gto_fulltree/t2_cont_panel_strategy.patch || true
+git -C $C apply --check $R/tools/gto_fulltree/t2_matrix_batch.patch 2>/dev/null && git -C $C apply $R/tools/gto_fulltree/t2_matrix_batch.patch || true
+grep -q T2_MATRIX_BATCH $C/vendor/gtopen/crates/solver/examples/t2_cont_panel.rs || { echo "matrix batch patch missing"; exit 1; }
 git -C $C apply --check $R/tools/gto_fulltree/t2_matrix_terminal.patch 2>/dev/null && git -C $C apply $R/tools/gto_fulltree/t2_matrix_terminal.patch || true
 grep -q "fn matrix_for" $C/vendor/gtopen/crates/solver/src/preflop/t2cont.rs || { echo "matrix patch missing"; exit 1; }
 X=$C/vendor/gtopen/crates/solver
