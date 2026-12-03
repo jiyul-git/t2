@@ -1,0 +1,1 @@
+30 3 claude/ft30_coord FT_CFG=/home/user/calc/data/gto_spot/plan_a/cfg_p30_v1.json FT_PREP_ENV=FT_MIN_REACH=1e-3
