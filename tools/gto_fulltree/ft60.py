@@ -200,6 +200,13 @@ def prepare(k, ck, dump, n=N_TERMS, sd=None):
             'ck_sha256': sha(ck), 'dump_sha256': sha(dump)}
     json.dump(summ, open(os.path.join(sd, 'prepare.json'), 'w'), indent=1)
     print(json.dumps(summ))
+    # 3인 끝점 10개(사용자 결정 12-01): 매 단계 그 단계 범위로 다시 푼다. 갈래는 처음 고른 것으로 고정(threeway_lines.json).
+    if os.environ.get('FT_3WAY', '1') == '1':
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import ft_3way
+        if not ft_3way.lines_path():
+            ft_3way.lines_from_export(k, ck, dump)
+        ft_3way.prepare(k, dump)
 
 
 def timing(out, n_terms, n_boards):
@@ -361,12 +368,19 @@ def collect(k):
     used = {e['node']: e for e in (json.loads(l) for l in gzip.open(os.path.join(sd, 'used_gross.jsonl.gz'), 'rt'))}
     terms = sorted({int(r['term']) for r in rows})
     missing = [r['bundle'] for r in rows if r['bundle'] not in got]
+    b3f = os.path.join(sd, 'bundles3.tsv')          # 3인 끝점 묶음(ft_3way.py): 다 와야 단계가 끝난 것. 판정(C2 등)에는 넣지 않는다
+    rows3 = list(__import__('csv').DictReader(open(b3f), delimiter='\t')) if os.path.exists(b3f) else []
+    missing += [r['bundle'] for r in rows3 if r['bundle'] not in got]
     rep = {'step': k, 'bundles_done': len(got), 'bundles_missing': missing, 'terminals': {}}
+    if rows3:
+        rep['threeway'] = {r['bundle']: {k_: got[r['bundle']].get(k_) for k_ in ('max_pct_pot', 'boards_over_accept')} if r['bundle'] in got else None
+                           for r in rows3}
     for r in rows:
         if r['bundle'] in got:
             g = got[r['bundle']]
             assert g['term_sha256'] == r['term_sha256'] and g['panel_sha256'] == r['panel_sha256'], ('stale result', r['bundle'])
-    failed = [(b, g['flop_failures_after_retry']) for b, g in got.items() if g['flop_failures_after_retry']]
+    names2 = {r['bundle'] for r in rows}
+    failed = [(b, g['flop_failures_after_retry']) for b, g in got.items() if b in names2 and g['flop_failures_after_retry']]
     rep['flop_failures_after_retry'] = failed
     tables_raw = {'A': {}, 'B': {}, 'AB': {}}
     ok1 = ok2v = True
@@ -585,6 +599,12 @@ def next_tables(k):
             man['tables'].append({'file': 'node%d.json' % node, 'line': tab['line'], 'alpha': a if old is not None else 1.0})
         json.dump(tab, open(os.path.join(nd, 'node%d.json' % node), 'w'))
         done_nodes.add(node)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import ft_3way
+    rep3 = ft_3way.mix(k, os.path.join(WORK, 'collect_s%d' % k), nd, cur, man)     # 3인 끝점: 같은 섞기 규칙(사용자 결정 12-01)
+    if rep3:
+        json.dump(rep3, open(os.path.join(sd, 'collect/threeway_mix.json'), 'w'), indent=1)
+        done_nodes |= {v['node'] for v in rep3.values()}
     for node, tab in cur.items():
         if node not in done_nodes:
             json.dump(tab, open(os.path.join(nd, 'node%d.json' % node), 'w'))
