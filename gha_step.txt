@@ -1,0 +1,1 @@
+40 6 claude/ft40_gha_base FT_CFG=/home/user/calc/data/gto_spot/plan_a/cfg_p40_v1.json
