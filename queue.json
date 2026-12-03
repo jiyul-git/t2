@@ -1,4 +1,4 @@
 {"order": ["60", "100", "30", "40"],
- "coord": {"30": "claude/ft30_coord", "40": "claude/ft40_coord", "60": "claude/ft60_3way_s5", "100": "claude/ft100_coord"},
+ "coord": {"30": "claude/ft30_coord", "40": "claude/ft40_gha_base", "60": "claude/ft60_3way_s5", "100": "claude/ft100_coord"},
  "first": [],
  "hold": []}
