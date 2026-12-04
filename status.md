@@ -1,9 +1,9 @@
-# 연구실 봇 상태: **error** — 2026-12-04T17:05:52Z (live)
+# 연구실 봇 상태: **error** — 2026-12-04T17:11:02Z (live)
 
-- 호스트 DESKTOP-FUUG7O5, 가동 12.1시간, 코드 8763b06cd4, CPU 6/6 코어, 메모리 여유 None GB, 디스크 여유 66.7 GB
+- 호스트 DESKTOP-FUUG7O5, 가동 12.2시간, 코드 8763b06cd4, CPU 0/6 코어, 메모리 여유 None GB, 디스크 여유 66.6 GB
 - 감시 60bb: solve 단계 8 표는 있음, 트리 풀이 없음 → busy (마지막 시작: 2026-12-01T10:29:14Z claude/gha_step_60_s8_12011029)
 - 감시 100bb: solve 단계 2 표는 있음, 트리 풀이 없음 → step (마지막 시작: 2026-11-30T05:46:18Z claude/gha_step_100_s2_11300546)
-- 지금 하는 일: ft60 단계9 coord_prepare()
+- 지금 하는 일: 없음 (대기)
 - **30bb** 단계 4: boards — 보드 번호 90/100 끝
 - **40bb** 단계 6: collect — 묶음 전부 끝 → collect
 - **60bb** 단계 9: prepare — 단계 9 풀이는 있음, prepare 없음

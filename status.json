@@ -1,10 +1,10 @@
 {
  "schema": "lab_status_v1",
  "status": "error",
- "time": "2026-12-04T17:05:52Z",
+ "time": "2026-12-04T17:11:02Z",
  "host": "DESKTOP-FUUG7O5",
  "owner": "t2-lab",
- "uptime_h": 12.1,
+ "uptime_h": 12.2,
  "mode": "live",
  "code_release": "8763b06cd4",
  "code_sha": "8763b06cd",
@@ -14,7 +14,7 @@
  },
  "cpu": {
   "budget": 6,
-  "in_use": 6,
+  "in_use": 0,
   "load": [
    0.5185546875,
    0.57763671875,
@@ -22,22 +22,12 @@
   ]
  },
  "mem_avail_gb": null,
- "disk_free_gb": 66.7,
+ "disk_free_gb": 66.6,
  "paused": {
   "all": false,
   "stacks": []
  },
- "jobs": [
-  {
-   "stack": "60",
-   "step": 9,
-   "unit": "coord_prepare",
-   "started": "2026-12-04T17:05:52Z",
-   "progress": "",
-   "cpu_idle_min": 0,
-   "file_idle_min": 0
-  }
- ],
+ "jobs": [],
  "stacks": {
   "30": {
    "phase": "boards",
@@ -1134,7 +1124,6 @@
    "ctx": {},
    "log_file": "main.log",
    "log_tail": [
-    "12-01 10:16:25 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
     "12-01 10:46:36 감시 60 읽기 실패: ls-remote 실패: fatal: unable to access 'https://github.com/jiyul-git/t2.git/': Could not resolve host: github.com",
     "12-01 10:46:47 깃허브 읽기 실패(1번째, 다음에 다시): ls-remote 실패: fatal: unable to access 'https://github.com/jiyul-git/t2.git/': Could not resolve host: github.com",
     "12-01 10:47:53 control.json 읽기 실패: ls-remote 실패: fatal: unable to access 'https://github.com/jiyul-git/t2.git/': Could not resolve host: github.com",
@@ -1333,7 +1322,8 @@
     "12-05 00:46:24 원격 명령 c25 config → OK cpu.coord_threads = 6",
     "12-05 01:34:27 끝: ('60', 9, 'coord_solve')",
     "12-05 01:34:32 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
-    "12-05 02:05:52 시작: 스택 60 단계 9 coord_prepare (단계 9 풀이는 있음, prepare 없음)"
+    "12-05 02:05:52 시작: 스택 60 단계 9 coord_prepare (단계 9 풀이는 있음, prepare 없음)",
+    "12-05 02:10:58 끝: ('60', 9, 'coord_prepare')"
    ]
   }
  ],
@@ -1537,6 +1527,7 @@
  },
  "blocked": {
   "100|2|coord_solve": "2026-12-04T19:46:03Z",
-  "60|9|coord_solve": "2026-12-04T22:34:27Z"
+  "60|9|coord_solve": "2026-12-04T22:34:27Z",
+  "60|9|coord_prepare": "2026-12-04T23:10:58Z"
  }
 }
