@@ -1,0 +1,8 @@
+{
+ "step": 9,
+ "status": "exact gap 0.01987 (<0.02 \uc0ac\uc6a9\uc790 \uae30\uc900)",
+ "final_iterations": 650,
+ "exact_gap": 0.01987016551086248,
+ "start": "from scratch, lab autopilot",
+ "by": "lab autopilot"
+}
