@@ -1,2 +1,2 @@
 30,40 20 338
-# revert to 30,40 only (1204)
+# relaunch 2026-12-04 20:38 KST (19/20 slots idle on 47256051077)
