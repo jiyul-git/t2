@@ -1,0 +1,38 @@
+{
+ "bundle": "s4_t07_B",
+ "step": 4,
+ "term_sha256": "6e0eee8e602883743bf44a77b7d16bdecb22e6d7b1899745dec1242b5099d932",
+ "panel_sha256": "f9451a84913b27c79b460f66c191df64571fc8685394bea33ff2ad1f143907b0",
+ "matrix": true,
+ "boards": 72,
+ "flop_failures_after_retry": [],
+ "retried": {
+  "AhTcTh": {
+   "first_pct_pot": 0.7657410685803261,
+   "retry_pct_pot": 0.2926785538476204,
+   "ok_after_retry": true
+  },
+  "AdAsJh": {
+   "first_pct_pot": 0.7414522214821019,
+   "retry_pct_pot": 0.27512295662437314,
+   "ok_after_retry": true
+  },
+  "AhTdTh": {
+   "first_pct_pot": 0.7656894690976274,
+   "retry_pct_pot": 0.292735100941488,
+   "ok_after_retry": true
+  },
+  "Ts5h5s": {
+   "first_pct_pot": 0.40645190433936984,
+   "retry_pct_pot": 0.2625825422703352,
+   "ok_after_retry": true
+  }
+ },
+ "max_pct_pot": 0.29806668134733283,
+ "mean_pct_pot": 0.2686937575519462,
+ "values_sha256": "232d581ec1804909c92deaaa5c2c21782ba4a5bf0e952af80a6239ba52b5f996",
+ "matrix_sums_sha256": "7136574e57cac54231f81ce181f846b8042010d94f0b1c572af2bd39ca68e230",
+ "session": "gha-47256051077-17",
+ "branch": "claude/ft30_board_16",
+ "wall_min_this_run": 127.9
+}
