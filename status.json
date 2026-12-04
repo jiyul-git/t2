@@ -1,10 +1,10 @@
 {
  "schema": "lab_status_v1",
- "status": "error",
- "time": "2026-12-04T04:12:00Z",
+ "status": "warn",
+ "time": "2026-12-04T04:59:01Z",
  "host": "DESKTOP-FUUG7O5",
  "owner": "t2-lab",
- "uptime_h": 39.3,
+ "uptime_h": 0.0,
  "mode": "live",
  "code_release": "8763b06cd4",
  "code_sha": "8763b06cd",
@@ -28,1122 +28,223 @@
   "stacks": []
  },
  "jobs": [],
- "stacks": {
-  "30": {
-   "phase": "boards",
-   "why": "보드 번호 20/100 끝",
-   "step": 4,
-   "coord_tip_age_h": 9.5,
-   "stall_streak": 0,
-   "boards": {
-    "1": {
-     "done": true,
-     "bundles": {
-      "s4_t00_A": "done"
-     },
-     "tip_age_h": 6.3,
-     "claim": null
-    },
-    "2": {
-     "done": true,
-     "bundles": {
-      "s4_t00_B": "done"
-     },
-     "tip_age_h": 5.8,
-     "claim": null
-    },
-    "3": {
-     "done": true,
-     "bundles": {
-      "s4_t01_A": "done"
-     },
-     "tip_age_h": 5.6,
-     "claim": null
-    },
-    "4": {
-     "done": true,
-     "bundles": {
-      "s4_t01_B": "done"
-     },
-     "tip_age_h": 4.4,
-     "claim": null
-    },
-    "5": {
-     "done": true,
-     "bundles": {
-      "s4_t02_A": "done"
-     },
-     "tip_age_h": 3.3,
-     "claim": null
-    },
-    "6": {
-     "done": true,
-     "bundles": {
-      "s4_t02_B": "done"
-     },
-     "tip_age_h": 2.4,
-     "claim": null
-    },
-    "7": {
-     "done": true,
-     "bundles": {
-      "s4_t03_A": "done"
-     },
-     "tip_age_h": 2.5,
-     "claim": null
-    },
-    "8": {
-     "done": true,
-     "bundles": {
-      "s4_t03_B": "done"
-     },
-     "tip_age_h": 3.0,
-     "claim": null
-    },
-    "9": {
-     "done": true,
-     "bundles": {
-      "s4_t04_A": "done"
-     },
-     "tip_age_h": 2.3,
-     "claim": null
-    },
-    "10": {
-     "done": true,
-     "bundles": {
-      "s4_t04_B": "done"
-     },
-     "tip_age_h": 2.5,
-     "claim": null
-    },
-    "11": {
-     "done": true,
-     "bundles": {
-      "s4_t05_A": "done"
-     },
-     "tip_age_h": 3.1,
-     "claim": null
-    },
-    "12": {
-     "done": true,
-     "bundles": {
-      "s4_t05_B": "done"
-     },
-     "tip_age_h": 3.1,
-     "claim": null
-    },
-    "13": {
-     "done": true,
-     "bundles": {
-      "s4_t06_A": "done"
-     },
-     "tip_age_h": 2.9,
-     "claim": null
-    },
-    "14": {
-     "done": true,
-     "bundles": {
-      "s4_t06_B": "done"
-     },
-     "tip_age_h": 1.2,
-     "claim": null
-    },
-    "15": {
-     "done": false,
-     "bundles": {
-      "s4_t07_A": "partial"
-     },
-     "tip_age_h": 0.2,
-     "claim": "worker-gha-47228219724-17"
-    },
-    "16": {
-     "done": false,
-     "bundles": {
-      "s4_t07_B": "partial"
-     },
-     "tip_age_h": 0.2,
-     "claim": "worker-gha-47228219724-6"
-    },
-    "17": {
-     "done": true,
-     "bundles": {
-      "s4_t08_A": "done"
-     },
-     "tip_age_h": 2.1,
-     "claim": null
-    },
-    "18": {
-     "done": true,
-     "bundles": {
-      "s4_t08_B": "done"
-     },
-     "tip_age_h": 2.9,
-     "claim": null
-    },
-    "19": {
-     "done": true,
-     "bundles": {
-      "s4_t09_A": "done"
-     },
-     "tip_age_h": 2.3,
-     "claim": null
-    },
-    "20": {
-     "done": true,
-     "bundles": {
-      "s4_t09_B": "done"
-     },
-     "tip_age_h": 0.9,
-     "claim": null
-    },
-    "21": {
-     "done": true,
-     "bundles": {
-      "s4_t10_A": "done"
-     },
-     "tip_age_h": 0.7,
-     "claim": null
-    },
-    "22": {
-     "done": true,
-     "bundles": {
-      "s4_t10_B": "done"
-     },
-     "tip_age_h": 1.0,
-     "claim": null
-    },
-    "23": {
-     "done": false,
-     "bundles": {
-      "s4_t11_A": "partial"
-     },
-     "tip_age_h": 0.1,
-     "claim": "worker-gha-47228219724-19"
-    },
-    "24": {
-     "done": false,
-     "bundles": {
-      "s4_t11_B": "partial"
-     },
-     "tip_age_h": 0.1,
-     "claim": "worker-gha-47228219724-3"
-    },
-    "25": {
-     "done": false,
-     "bundles": {
-      "s4_t12_A": "partial"
-     },
-     "tip_age_h": 0.2,
-     "claim": "worker-gha-47228219724-12"
-    },
-    "26": {
-     "done": false,
-     "bundles": {
-      "s4_t12_B": "partial"
-     },
-     "tip_age_h": 0.1,
-     "claim": "worker-gha-47228219724-15"
-    },
-    "27": {
-     "done": false,
-     "bundles": {
-      "s4_t13_A": "partial"
-     },
-     "tip_age_h": 0.1,
-     "claim": "worker-gha-47228219724-2"
-    },
-    "28": {
-     "done": false,
-     "bundles": {
-      "s4_t13_B": "partial"
-     },
-     "tip_age_h": 0.1,
-     "claim": "worker-gha-47228219724-18"
-    },
-    "29": {
-     "done": false,
-     "bundles": {
-      "s4_t15_A": "partial"
-     },
-     "tip_age_h": 0.0,
-     "claim": "worker-gha-47228219724-5"
-    },
-    "30": {
-     "done": false,
-     "bundles": {
-      "s4_t15_B": "partial"
-     },
-     "tip_age_h": 0.0,
-     "claim": "worker-gha-47228219724-8"
-    },
-    "31": {
-     "done": false,
-     "bundles": {
-      "s4_t33_A": "partial"
-     },
-     "tip_age_h": 0.3,
-     "claim": "worker-gha-47228219724-10"
-    },
-    "32": {
-     "done": false,
-     "bundles": {
-      "s4_t33_B": "partial"
-     },
-     "tip_age_h": 0.3,
-     "claim": "worker-gha-47228219724-4"
-    },
-    "33": {
-     "done": false,
-     "bundles": {
-      "s4_t36_A": "partial"
-     },
-     "tip_age_h": 0.1,
-     "claim": "worker-gha-47228219724-7"
-    },
-    "34": {
-     "done": false,
-     "bundles": {
-      "s4_t36_B": "partial"
-     },
-     "tip_age_h": 0.0,
-     "claim": "worker-gha-47228219724-14"
-    },
-    "35": {
-     "done": false,
-     "bundles": {
-      "s4_t38_A": "partial"
-     },
-     "tip_age_h": 0.3,
-     "claim": "worker-gha-47228219724-9"
-    },
-    "36": {
-     "done": false,
-     "bundles": {
-      "s4_t38_B": "partial"
-     },
-     "tip_age_h": 0.3,
-     "claim": "worker-gha-47228219724-13"
-    },
-    "37": {
-     "done": false,
-     "bundles": {
-      "s4_t39_A": "partial"
-     },
-     "tip_age_h": 0.4,
-     "claim": "worker-gha-47228219724-20"
-    },
-    "38": {
-     "done": false,
-     "bundles": {
-      "s4_t39_B": "partial"
-     },
-     "tip_age_h": 0.0,
-     "claim": "worker-gha-47228219724-1"
-    },
-    "39": {
-     "done": false,
-     "bundles": {
-      "s4_t42_A": "partial"
-     },
-     "tip_age_h": 0.3,
-     "claim": "worker-gha-47228219724-16"
-    },
-    "40": {
-     "done": false,
-     "bundles": {
-      "s4_t42_B": "partial"
-     },
-     "tip_age_h": 0.2,
-     "claim": "worker-gha-47228219724-11"
-    },
-    "41": {
-     "done": false,
-     "bundles": {
-      "s4_t14_A": "none"
-     },
-     "tip_age_h": 33.8,
-     "claim": null
-    },
-    "42": {
-     "done": false,
-     "bundles": {
-      "s4_t14_B": "none"
-     },
-     "tip_age_h": 34.4,
-     "claim": null
-    },
-    "43": {
-     "done": false,
-     "bundles": {
-      "s4_t16_A": "none"
-     },
-     "tip_age_h": 33.1,
-     "claim": null
-    },
-    "44": {
-     "done": false,
-     "bundles": {
-      "s4_t16_B": "none"
-     },
-     "tip_age_h": 33.5,
-     "claim": null
-    },
-    "45": {
-     "done": false,
-     "bundles": {
-      "s4_t17_A": "none"
-     },
-     "tip_age_h": 32.7,
-     "claim": null
-    },
-    "46": {
-     "done": false,
-     "bundles": {
-      "s4_t17_B": "none"
-     },
-     "tip_age_h": 33.9,
-     "claim": null
-    },
-    "47": {
-     "done": false,
-     "bundles": {
-      "s4_t18_A": "none"
-     },
-     "tip_age_h": 32.3,
-     "claim": null
-    },
-    "48": {
-     "done": false,
-     "bundles": {
-      "s4_t18_B": "none"
-     },
-     "tip_age_h": 32.7,
-     "claim": null
-    },
-    "49": {
-     "done": false,
-     "bundles": {
-      "s4_t19_A": "none"
-     },
-     "tip_age_h": 32.5,
-     "claim": null
-    },
-    "50": {
-     "done": false,
-     "bundles": {
-      "s4_t19_B": "none"
-     },
-     "tip_age_h": 32.4,
-     "claim": null
-    },
-    "51": {
-     "done": false,
-     "bundles": {
-      "s4_t20_A": "none"
-     },
-     "tip_age_h": 30.1,
-     "claim": null
-    },
-    "52": {
-     "done": false,
-     "bundles": {
-      "s4_t20_B": "none"
-     },
-     "tip_age_h": 32.6,
-     "claim": null
-    },
-    "53": {
-     "done": false,
-     "bundles": {
-      "s4_t21_A": "none"
-     },
-     "tip_age_h": 33.2,
-     "claim": null
-    },
-    "54": {
-     "done": false,
-     "bundles": {
-      "s4_t21_B": "none"
-     },
-     "tip_age_h": 33.2,
-     "claim": null
-    },
-    "55": {
-     "done": false,
-     "bundles": {
-      "s4_t22_A": "none"
-     },
-     "tip_age_h": 29.1,
-     "claim": null
-    },
-    "56": {
-     "done": false,
-     "bundles": {
-      "s4_t22_B": "none"
-     },
-     "tip_age_h": 33.3,
-     "claim": null
-    },
-    "57": {
-     "done": false,
-     "bundles": {
-      "s4_t23_A": "none"
-     },
-     "tip_age_h": 32.3,
-     "claim": null
-    },
-    "58": {
-     "done": false,
-     "bundles": {
-      "s4_t23_B": "none"
-     },
-     "tip_age_h": 33.0,
-     "claim": null
-    },
-    "59": {
-     "done": false,
-     "bundles": {
-      "s4_t24_A": "none"
-     },
-     "tip_age_h": 30.0,
-     "claim": null
-    },
-    "60": {
-     "done": false,
-     "bundles": {
-      "s4_t24_B": "none"
-     },
-     "tip_age_h": 29.8,
-     "claim": null
-    },
-    "61": {
-     "done": false,
-     "bundles": {
-      "s4_t25_A": "none"
-     },
-     "tip_age_h": 32.3,
-     "claim": null
-    },
-    "62": {
-     "done": false,
-     "bundles": {
-      "s4_t25_B": "none"
-     },
-     "tip_age_h": 32.7,
-     "claim": null
-    },
-    "63": {
-     "done": false,
-     "bundles": {
-      "s4_t26_A": "none"
-     },
-     "tip_age_h": 30.1,
-     "claim": null
-    },
-    "64": {
-     "done": false,
-     "bundles": {
-      "s4_t26_B": "none"
-     },
-     "tip_age_h": 29.7,
-     "claim": null
-    },
-    "65": {
-     "done": false,
-     "bundles": {
-      "s4_t27_A": "none"
-     },
-     "tip_age_h": 29.9,
-     "claim": null
-    },
-    "66": {
-     "done": false,
-     "bundles": {
-      "s4_t27_B": "none"
-     },
-     "tip_age_h": 29.2,
-     "claim": null
-    },
-    "67": {
-     "done": false,
-     "bundles": {
-      "s4_t28_A": "none"
-     },
-     "tip_age_h": 29.4,
-     "claim": null
-    },
-    "68": {
-     "done": false,
-     "bundles": {
-      "s4_t28_B": "none"
-     },
-     "tip_age_h": 28.6,
-     "claim": null
-    },
-    "69": {
-     "done": false,
-     "bundles": {
-      "s4_t29_A": "none"
-     },
-     "tip_age_h": 26.8,
-     "claim": null
-    },
-    "70": {
-     "done": false,
-     "bundles": {
-      "s4_t29_B": "none"
-     },
-     "tip_age_h": 27.0,
-     "claim": null
-    },
-    "71": {
-     "done": false,
-     "bundles": {
-      "s4_t30_A": "none"
-     },
-     "tip_age_h": 28.9,
-     "claim": null
-    },
-    "72": {
-     "done": false,
-     "bundles": {
-      "s4_t30_B": "none"
-     },
-     "tip_age_h": 28.8,
-     "claim": null
-    },
-    "73": {
-     "done": false,
-     "bundles": {
-      "s4_t31_A": "none"
-     },
-     "tip_age_h": 25.9,
-     "claim": null
-    },
-    "74": {
-     "done": false,
-     "bundles": {
-      "s4_t31_B": "none"
-     },
-     "tip_age_h": 28.1,
-     "claim": null
-    },
-    "75": {
-     "done": false,
-     "bundles": {
-      "s4_t32_A": "none"
-     },
-     "tip_age_h": 29.0,
-     "claim": null
-    },
-    "76": {
-     "done": false,
-     "bundles": {
-      "s4_t32_B": "none"
-     },
-     "tip_age_h": 28.1,
-     "claim": null
-    },
-    "77": {
-     "done": false,
-     "bundles": {
-      "s4_t34_A": "none"
-     },
-     "tip_age_h": 28.5,
-     "claim": null
-    },
-    "78": {
-     "done": false,
-     "bundles": {
-      "s4_t34_B": "none"
-     },
-     "tip_age_h": 28.5,
-     "claim": null
-    },
-    "79": {
-     "done": false,
-     "bundles": {
-      "s4_t35_A": "none"
-     },
-     "tip_age_h": 28.2,
-     "claim": null
-    },
-    "80": {
-     "done": false,
-     "bundles": {
-      "s4_t35_B": "none"
-     },
-     "tip_age_h": 28.3,
-     "claim": null
-    },
-    "81": {
-     "done": false,
-     "bundles": {
-      "s4_t37_A": "none"
-     },
-     "tip_age_h": 21.9,
-     "claim": null
-    },
-    "82": {
-     "done": false,
-     "bundles": {
-      "s4_t37_B": "none"
-     },
-     "tip_age_h": 16.8,
-     "claim": null
-    },
-    "83": {
-     "done": false,
-     "bundles": {
-      "s4_t40_A": "none"
-     },
-     "tip_age_h": 15.5,
-     "claim": null
-    },
-    "84": {
-     "done": false,
-     "bundles": {
-      "s4_t40_B": "none"
-     },
-     "tip_age_h": 19.7,
-     "claim": null
-    },
-    "85": {
-     "done": false,
-     "bundles": {
-      "s4_t41_A": "none"
-     },
-     "tip_age_h": 16.3,
-     "claim": null
-    },
-    "86": {
-     "done": false,
-     "bundles": {
-      "s4_t41_B": "none"
-     },
-     "tip_age_h": 15.1,
-     "claim": null
-    },
-    "87": {
-     "done": false,
-     "bundles": {
-      "s4_t43_A": "none"
-     },
-     "tip_age_h": 15.0,
-     "claim": null
-    },
-    "88": {
-     "done": false,
-     "bundles": {
-      "s4_t43_B": "none"
-     },
-     "tip_age_h": 21.0,
-     "claim": null
-    },
-    "89": {
-     "done": false,
-     "bundles": {
-      "s4_t44_A": "none"
-     },
-     "tip_age_h": 20.1,
-     "claim": null
-    },
-    "90": {
-     "done": false,
-     "bundles": {
-      "s4_t44_B": "none"
-     },
-     "tip_age_h": 18.7,
-     "claim": null
-    },
-    "91": {
-     "done": false,
-     "bundles": {
-      "s4_w00_A": "none"
-     },
-     "tip_age_h": null,
-     "claim": null
-    },
-    "92": {
-     "done": false,
-     "bundles": {
-      "s4_w01_A": "none"
-     },
-     "tip_age_h": null,
-     "claim": null
-    },
-    "93": {
-     "done": false,
-     "bundles": {
-      "s4_w02_A": "none"
-     },
-     "tip_age_h": null,
-     "claim": null
-    },
-    "94": {
-     "done": false,
-     "bundles": {
-      "s4_w03_A": "none"
-     },
-     "tip_age_h": null,
-     "claim": null
-    },
-    "95": {
-     "done": false,
-     "bundles": {
-      "s4_w04_A": "none"
-     },
-     "tip_age_h": null,
-     "claim": null
-    },
-    "96": {
-     "done": false,
-     "bundles": {
-      "s4_w05_A": "none"
-     },
-     "tip_age_h": null,
-     "claim": null
-    },
-    "97": {
-     "done": false,
-     "bundles": {
-      "s4_w06_A": "none"
-     },
-     "tip_age_h": null,
-     "claim": null
-    },
-    "98": {
-     "done": false,
-     "bundles": {
-      "s4_w07_A": "none"
-     },
-     "tip_age_h": null,
-     "claim": null
-    },
-    "99": {
-     "done": false,
-     "bundles": {
-      "s4_w08_A": "none"
-     },
-     "tip_age_h": null,
-     "claim": null
-    },
-    "100": {
-     "done": false,
-     "bundles": {
-      "s4_w09_A": "none"
-     },
-     "tip_age_h": null,
-     "claim": null
-    }
-   }
-  },
-  "40": {
-   "phase": "collect",
-   "why": "묶음 전부 끝 → collect",
-   "step": 6,
-   "coord_tip_age_h": 38.7,
-   "stall_streak": 0,
-   "boards": {
-    "1": {
-     "done": true,
-     "bundles": {
-      "s6_t00_A": "done",
-      "s6_t10_A": "done",
-      "s6_t20_A": "done",
-      "s6_t30_A": "done"
-     },
-     "tip_age_h": 8.6,
-     "claim": null
-    },
-    "2": {
-     "done": true,
-     "bundles": {
-      "s6_t00_B": "done",
-      "s6_t10_B": "done",
-      "s6_t20_B": "done",
-      "s6_t30_B": "done"
-     },
-     "tip_age_h": 8.6,
-     "claim": null
-    },
-    "3": {
-     "done": true,
-     "bundles": {
-      "s6_t01_A": "done",
-      "s6_t11_A": "done",
-      "s6_t21_A": "done",
-      "s6_t31_A": "done"
-     },
-     "tip_age_h": 6.8,
-     "claim": null
-    },
-    "4": {
-     "done": true,
-     "bundles": {
-      "s6_t01_B": "done",
-      "s6_t11_B": "done",
-      "s6_t21_B": "done",
-      "s6_t31_B": "done"
-     },
-     "tip_age_h": 5.4,
-     "claim": null
-    },
-    "5": {
-     "done": true,
-     "bundles": {
-      "s6_t02_A": "done",
-      "s6_t12_A": "done",
-      "s6_t22_A": "done",
-      "s6_t32_A": "done"
-     },
-     "tip_age_h": 6.5,
-     "claim": null
-    },
-    "6": {
-     "done": true,
-     "bundles": {
-      "s6_t02_B": "done",
-      "s6_t12_B": "done",
-      "s6_t22_B": "done",
-      "s6_t32_B": "done"
-     },
-     "tip_age_h": 6.8,
-     "claim": null
-    },
-    "7": {
-     "done": true,
-     "bundles": {
-      "s6_t03_A": "done",
-      "s6_t13_A": "done",
-      "s6_t23_A": "done",
-      "s6_t33_A": "done"
-     },
-     "tip_age_h": 8.8,
-     "claim": null
-    },
-    "8": {
-     "done": true,
-     "bundles": {
-      "s6_t03_B": "done",
-      "s6_t13_B": "done",
-      "s6_t23_B": "done",
-      "s6_t33_B": "done"
-     },
-     "tip_age_h": 7.1,
-     "claim": null
-    },
-    "9": {
-     "done": true,
-     "bundles": {
-      "s6_t04_A": "done",
-      "s6_t14_A": "done",
-      "s6_t24_A": "done",
-      "s6_t34_A": "done"
-     },
-     "tip_age_h": 10.7,
-     "claim": null
-    },
-    "10": {
-     "done": true,
-     "bundles": {
-      "s6_t04_B": "done",
-      "s6_t14_B": "done",
-      "s6_t24_B": "done",
-      "s6_t34_B": "done"
-     },
-     "tip_age_h": 6.5,
-     "claim": null
-    },
-    "11": {
-     "done": true,
-     "bundles": {
-      "s6_t05_A": "done",
-      "s6_t15_A": "done",
-      "s6_t25_A": "done"
-     },
-     "tip_age_h": 7.6,
-     "claim": null
-    },
-    "12": {
-     "done": true,
-     "bundles": {
-      "s6_t05_B": "done",
-      "s6_t15_B": "done",
-      "s6_t25_B": "done"
-     },
-     "tip_age_h": 6.9,
-     "claim": null
-    },
-    "13": {
-     "done": true,
-     "bundles": {
-      "s6_t06_A": "done",
-      "s6_t16_A": "done",
-      "s6_t26_A": "done"
-     },
-     "tip_age_h": 7.9,
-     "claim": null
-    },
-    "14": {
-     "done": true,
-     "bundles": {
-      "s6_t06_B": "done",
-      "s6_t16_B": "done",
-      "s6_t26_B": "done"
-     },
-     "tip_age_h": 7.2,
-     "claim": null
-    },
-    "15": {
-     "done": true,
-     "bundles": {
-      "s6_t07_A": "done",
-      "s6_t17_A": "done",
-      "s6_t27_A": "done"
-     },
-     "tip_age_h": 7.4,
-     "claim": null
-    },
-    "16": {
-     "done": true,
-     "bundles": {
-      "s6_t07_B": "done",
-      "s6_t17_B": "done",
-      "s6_t27_B": "done"
-     },
-     "tip_age_h": 7.8,
-     "claim": null
-    },
-    "17": {
-     "done": true,
-     "bundles": {
-      "s6_t08_A": "done",
-      "s6_t18_A": "done",
-      "s6_t28_A": "done"
-     },
-     "tip_age_h": 7.7,
-     "claim": null
-    },
-    "18": {
-     "done": true,
-     "bundles": {
-      "s6_t08_B": "done",
-      "s6_t18_B": "done",
-      "s6_t28_B": "done"
-     },
-     "tip_age_h": 7.4,
-     "claim": null
-    },
-    "19": {
-     "done": true,
-     "bundles": {
-      "s6_t09_A": "done",
-      "s6_t19_A": "done",
-      "s6_t29_A": "done"
-     },
-     "tip_age_h": 7.3,
-     "claim": null
-    },
-    "20": {
-     "done": true,
-     "bundles": {
-      "s6_t09_B": "done",
-      "s6_t19_B": "done",
-      "s6_t29_B": "done"
-     },
-     "tip_age_h": 7.8,
-     "claim": null
-    }
-   }
-  },
-  "60": {
-   "phase": "solve",
-   "why": "단계 9 표는 있음, 트리 풀이 없음",
-   "step": 9,
-   "coord_tip_age_h": 1.0,
-   "stall_streak": 0
-  },
-  "100": {
-   "phase": "solve",
-   "why": "단계 2 표는 있음, 트리 풀이 없음",
-   "step": 2,
-   "coord_tip_age_h": 38.7,
-   "stall_streak": 0
-  }
- },
+ "stacks": {},
  "alerts": [
   {
-   "code": "coord_failed",
-   "severity": "error",
-   "key": "100|2|coord_solve",
-   "msg": "coord_failed (실패 4번째, 180분 뒤 다시): RuntimeError: ft_solve.sh 실패 rc=1 (로그 /home/user/t2lab/logs/coord_ft100.log)",
-   "since": "2026-12-04T00:57:59Z",
-   "last": "2026-12-04T04:10:48Z",
-   "count": 4,
-   "ctx": {
-    "retry_in_min": 180
-   },
-   "log_file": "coord_ft100.log",
+   "code": "bot_restarted",
+   "severity": "warn",
+   "key": "bot",
+   "msg": "봇이 비정상 종료 후 다시 시작됨(이전 실행이 끝났다는 기록 없음) — 로그 확인",
+   "since": "2026-12-04T04:59:01Z",
+   "last": "2026-12-04T04:59:01Z",
+   "count": 1,
+   "ctx": {},
+   "log_file": "main.log",
    "log_tail": [
-    "",
-    "=== 2026-12-04T00:53:09Z ionice -c 3 nice -n 19 sh /home/user/t2lab/coord100/tools/gto_fulltree/ft_coord_setup.sh",
-    "   Compiling solver v0.1.0 (/home/user/calc/vendor/gtopen/crates/solver)",
-    "    Finished `release` profile [optimized] target(s) in 11.28s",
-    "FT_COORD_SETUP_OK",
-    "",
-    "=== 2026-12-04T00:53:21Z ionice -c 3 nice -n 19 sh /home/user/t2lab/coord100/tools/gto_fulltree/ft_solve.sh 2",
-    "tables: /home/user/t2lab/coord100/data/ft100/step2/tables/manifest.json",
-    "s2 solve to 50 2026-12-04T00:53:21Z",
-    "",
-    "=== 2026-12-04T01:29:41Z ionice -c 3 nice -n 19 sh /home/user/t2lab/coord100/tools/gto_fulltree/ft_solve.sh 2",
-    "tables: /home/user/t2lab/coord100/data/ft100/step2/tables/manifest.json",
-    "s2 solve to 50 2026-12-04T01:29:41Z",
-    "",
-    "=== 2026-12-04T02:06:26Z ionice -c 3 nice -n 19 sh /home/user/t2lab/coord100/tools/gto_fulltree/ft_solve.sh 2",
-    "tables: /home/user/t2lab/coord100/data/ft100/step2/tables/manifest.json",
-    "s2 solve to 50 2026-12-04T02:06:26Z",
-    "",
-    "=== 2026-12-04T03:40:40Z ionice -c 3 nice -n 19 sh /home/user/t2lab/coord100/tools/gto_fulltree/ft_solve.sh 2",
-    "tables: /home/user/t2lab/coord100/data/ft100/step2/tables/manifest.json",
-    "s2 solve to 50 2026-12-04T03:40:40Z"
+    "    raise JobFail('cancelled', '원격 명령으로 취소')",
+    "JobFail: 원격 명령으로 취소",
+    "12-01 02:02:38 취소됨(원격 명령): ('30', 2, 'board_7')",
+    "12-01 02:02:39 취소됨(원격 명령): ('30', 2, 'board_8')",
+    "12-01 02:03:09 원격 명령 c17 stack → OK 스택 40 설정 {'enabled': True, 'boards': False}",
+    "12-01 02:03:13 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-01 02:33:59 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-01 03:04:54 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-01 03:35:39 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-01 04:06:00 감시: 60bb boards:7 → GitHub Actions 시작 claude/gha_ft_60_s7_11301905",
+    "12-01 04:06:38 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-01 04:37:26 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-01 05:08:10 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-01 05:39:04 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-01 06:09:58 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-01 06:40:51 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-01 07:11:53 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-01 07:42:34 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-01 08:13:21 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-01 08:44:00 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-01 09:14:51 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-01 09:45:37 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-01 10:16:25 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-01 10:46:36 감시 60 읽기 실패: ls-remote 실패: fatal: unable to access 'https://github.com/jiyul-git/t2.git/': Could not resolve host: github.com",
+    "12-01 10:46:47 깃허브 읽기 실패(1번째, 다음에 다시): ls-remote 실패: fatal: unable to access 'https://github.com/jiyul-git/t2.git/': Could not resolve host: github.com",
+    "12-01 10:47:53 control.json 읽기 실패: ls-remote 실패: fatal: unable to access 'https://github.com/jiyul-git/t2.git/': Could not resolve host: github.com",
+    "12-01 10:47:53 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-01 11:18:38 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-01 11:49:20 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-01 12:19:44 감시: 60bb boards:7 → GitHub Actions 시작 claude/gha_ft_60_s7_12010319",
+    "12-01 12:20:14 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-01 12:50:57 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-01 13:21:19 감시: 60bb boards:7 → GitHub Actions 시작 claude/gha_ft_60_s7_12010421",
+    "12-01 13:21:48 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-01 13:49:01 lab autopilot 시작 (live) 코어 6, 보드 2×워커 3, nice 19, 코드 4e39956370",
+    "12-01 13:49:04 감시 60 읽기 실패: 'Hub' object has no attribute 'heads'",
+    "12-01 13:57:55 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-01 14:32:56 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-01 15:09:00 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-01 15:39:11 감시 60 읽기 실패: ls-remote 실패: fatal: unable to access 'https://github.com/jiyul-git/t2.git/': Could not resolve host: github.com",
+    "12-01 15:39:22 깃허브 읽기 실패(1번째, 다음에 다시): ls-remote 실패: fatal: unable to access 'https://github.com/jiyul-git/t2.git/': Could not resolve host: github.com",
+    "12-01 15:39:46 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-01 16:24:24 가져오기 실패 claude/ft60_board_18: fatal: unable to access 'https://github.com/jiyul-git/t2.git/': gnutls_handshake() failed: The TLS connection was non-properly terminated.",
+    "12-01 16:25:07 감시 60 읽기 실패: <urlopen error [Errno -3] Temporary failure in name resolution>",
+    "12-01 16:25:27 깃허브 읽기 실패(2번째, 다음에 다시): ls-remote 실패: fatal: unable to access 'https://github.com/jiyul-git/t2.git/': Could not resolve host: github.com",
+    "12-01 16:27:29 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-01 16:58:06 감시 60 읽기 실패: ls-remote 실패: fatal: unable to access 'https://github.com/jiyul-git/t2.git/': Could not resolve host: github.com",
+    "12-01 17:09:26 가져오기 실패 claude/ft30_board_10: fatal: unable to access 'https://github.com/jiyul-git/t2.git/': Could not resolve host: github.com",
+    "12-01 17:12:58 가져오기 실패 claude/ft30_board_11: error: RPC failed; HTTP 408 curl 22 The requested URL returned error: 408",
+    "fatal: error reading section header 'acknowledgments'",
+    "12-01 17:15:56 가져오기 실패 claude/ft30_board_12: fatal: unable to access 'https://github.com/jiyul-git/t2.git/': Could not resolve host: github.com",
+    "12-01 17:19:47 가져오기 실패 claude/ft30_board_13: error: RPC failed; HTTP 408 curl 22 The requested URL returned error: 408",
+    "fatal: error reading section header 'acknowledgments'",
+    "12-01 17:22:40 가져오기 실패 claude/ft30_board_14: fatal: unable to access 'https://github.com/jiyul-git/t2.git/': Could not resolve host: github.com",
+    "12-01 17:26:39 가져오기 실패 claude/ft30_board_15: fatal: unable to access 'https://github.com/jiyul-git/t2.git/': Could not resolve host: github.com",
+    "12-01 17:29:59 가져오기 실패 claude/ft30_board_17: fatal: unable to access 'https://github.com/jiyul-git/t2.git/': Could not resolve host: github.com",
+    "12-01 17:32:39 가져오기 실패 claude/ft30_board_18: error: RPC failed; HTTP 408 curl 22 The requested URL returned error: 408",
+    "fatal: error reading section header 'acknowledgments'",
+    "12-01 17:38:33 가져오기 실패 claude/ft30_board_8: error: RPC failed; HTTP 408 curl 22 The requested URL returned error: 408",
+    "fatal: error reading section header 'acknowledgments'",
+    "12-01 17:50:21 가져오기 실패 claude/ft60_board_18: fatal: unable to access 'https://github.com/jiyul-git/t2.git/': Could not resolve host: github.com",
+    "12-01 17:50:50 control.json 읽기 실패: ls-remote 실패: fatal: unable to access 'https://github.com/jiyul-git/t2.git/': Could not resolve host: github.com",
+    "12-01 17:50:50 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-01 18:21:10 감시 60 읽기 실패: s-remote 실패: fatal: unable to access 'https://github.com/jiyul-git/t2.git/': GnuTLS recv error (-110): The TLS connection was non-properly terminated.",
+    "12-01 18:21:23 깃허브 읽기 실패(1번째, 다음에 다시): ls-remote 실패: fatal: unable to access 'https://github.com/jiyul-git/t2.git/': Could not resolve host: github.com",
+    "12-01 18:22:21 control.json 읽기 실패: ls-remote 실패: fatal: unable to access 'https://github.com/jiyul-git/t2.git/': Could not resolve host: github.com",
+    "12-01 18:22:21 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-01 18:52:41 감시 60 읽기 실패: ls-remote 실패: fatal: unable to access 'https://github.com/jiyul-git/t2.git/': Could not resolve host: github.com",
+    "12-01 18:56:08 가져오기 실패 claude/ft_claims: fatal: unable to access 'https://github.com/jiyul-git/t2.git/': Could not resolve host: github.com",
+    "12-01 18:58:47 원격 명령 c18 stack → OK 스택 60 설정 {'enabled': False, 'coord_actions': True}",
+    "12-01 18:58:51 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-01 19:29:14 감시: 60bb step:7 → GitHub Actions 시작 claude/gha_step_60_s8_12011029",
+    "12-01 19:30:20 원격 명령 c19 stack → OK 스택 60 설정 {'enabled': False, 'coord_actions': False}",
+    "12-01 19:30:24 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-01 20:03:22 새 봇 코드 a130e80e78 자체 점검 통과 — 진행 중인 묶음이 끝나는 대로 교체",
+    "12-01 20:03:25 원격 명령 c20 stack → OK 스택 60 설정 {'enabled': True, 'coord_actions': True, 'boards': True}",
+    "12-01 20:03:25 원격 명령 c21 stack → OK 스택 60 설정 {'enabled': True, 'coord_actions': False, 'boards': True}",
+    "12-01 20:03:32 봇을 다시 시작합니다(새 코드 a130e80e78)",
+    "12-01 20:03:35 새 코드로 교체 — 바로 다시 시작",
+    "12-01 20:03:35 lab autopilot 시작 (live) 코어 6, 보드 2×워커 3, nice 19, 코드 a130e80e78",
+    "12-01 20:05:38 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-01 20:36:33 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-01 21:07:27 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-01 21:38:17 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-01 22:09:09 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-01 22:39:58 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-01 23:10:43 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-01 23:41:22 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-02 00:11:58 시작: 스택 30 단계 2 coord_collect (묶음 전부 끝 → collect)",
+    "12-02 00:17:02 끝: ('30', 2, 'coord_collect')",
+    "12-02 00:17:03 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-02 00:47:40 시작: 스택 30 단계 2 coord_next_tables (단계 2 판정 continue → 단계 3 표 만들기)",
+    "12-02 00:52:45 끝: ('30', 2, 'coord_next_tables')",
+    "12-02 00:52:46 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-02 01:29:35 시작: 스택 60 단계 8 board_1 (새로)",
+    "12-02 01:29:36 claim 실패(남이 잡음): ('60', 8, 'board_2')",
+    "12-02 01:29:39 시작: 스택 60 단계 8 board_3 (새로)",
+    "12-02 01:30:37 ft60 보드 1: 시작/재개 — 남은 묶음 ['s8_t00_A']",
+    "12-02 01:31:05 ft60 보드 3: 시작/재개 — 남은 묶음 ['s8_t01_A']",
+    "12-02 10:14:27 새 봇 코드 37bc95a5eb 자체 점검 통과 — 진행 중인 묶음이 끝나는 대로 교체",
+    "12-02 12:01:49 끝: ('60', 8, 'board_3')",
+    "12-02 12:33:49 끝: ('60', 8, 'board_1')",
+    "12-02 12:33:53 봇을 다시 시작합니다(새 코드 37bc95a5eb)",
+    "12-02 12:33:56 새 코드로 교체 — 바로 다시 시작",
+    "12-02 12:33:56 lab autopilot 시작 (live) 코어 6, 보드 2×워커 3, nice 19, 코드 37bc95a5eb",
+    "12-02 12:42:01 시작: 스택 60 단계 8 board_2 (새로)",
+    "12-02 12:42:04 시작: 스택 60 단계 8 board_4 (새로)",
+    "12-02 12:42:47 값 표 빠른 계산 패치 적용·빌드 완료",
+    "12-02 12:42:47 ft60 보드 2: 시작/재개 — 남은 묶음 ['s8_t00_B']",
+    "12-02 12:43:07 ft60 보드 4: 시작/재개 — 남은 묶음 ['s8_t01_B']",
+    "12-02 14:13:17 새 봇 코드 8763b06cd4 자체 점검 통과 — 진행 중인 묶음이 끝나는 대로 교체",
+    "12-02 21:29:45 끝: ('60', 8, 'board_4')",
+    "12-02 21:51:42 끝: ('60', 8, 'board_2')",
+    "12-02 21:51:44 봇을 다시 시작합니다(새 코드 8763b06cd4)",
+    "12-02 21:51:48 새 코드로 교체 — 바로 다시 시작",
+    "12-02 21:51:49 lab autopilot 시작 (live) 코어 6, 보드 2×워커 3, nice 19, 코드 8763b06cd4",
+    "12-02 22:00:53 시작: 스택 60 단계 8 board_5 (새로)",
+    "12-02 22:00:56 시작: 스택 60 단계 8 board_6 (새로)",
+    "12-02 22:01:30 ft60 보드 5: 시작/재개 — 남은 묶음 ['s8_t02_A']",
+    "12-02 22:01:59 ft60 보드 6: 시작/재개 — 남은 묶음 ['s8_t02_B']",
+    "12-03 06:25:16 끝: ('60', 8, 'board_5')",
+    "12-03 06:25:49 시작: 스택 60 단계 8 board_7 (새로)",
+    "12-03 06:26:23 ft60 보드 7: 시작/재개 — 남은 묶음 ['s8_t03_A']",
+    "12-03 06:46:30 끝: ('60', 8, 'board_6')",
+    "12-03 06:47:09 시작: 스택 60 단계 8 board_8 (새로)",
+    "12-03 06:47:41 ft60 보드 8: 시작/재개 — 남은 묶음 ['s8_t03_B']",
+    "12-03 14:22:16 끝: ('60', 8, 'board_7')",
+    "12-03 14:23:42 시작: 스택 60 단계 8 board_9 (새로)",
+    "12-03 14:24:49 ft60 보드 9: 시작/재개 — 남은 묶음 ['s8_t04_A']",
+    "12-03 16:27:18 끝: ('60', 8, 'board_8')",
+    "12-03 16:28:24 시작: 스택 60 단계 8 board_10 (새로)",
+    "12-03 16:28:59 ft60 보드 10: 시작/재개 — 남은 묶음 ['s8_t04_B']",
+    "12-04 03:53:26 끝: ('60', 8, 'board_9')",
+    "12-04 03:53:31 시작: 스택 60 단계 8 board_9 (이어서(내 것))",
+    "12-04 03:58:42 끝: ('60', 8, 'board_9')",
+    "12-04 06:40:12 끝: ('60', 8, 'board_10')",
+    "12-04 06:40:16 시작: 스택 60 단계 8 board_10 (이어서(내 것))",
+    "12-04 06:45:20 끝: ('60', 8, 'board_10')",
+    "12-04 06:46:18 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-04 07:17:34 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-04 07:48:44 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-04 08:19:38 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-04 08:50:31 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-04 09:21:40 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-04 09:52:46 원격 명령 c22 stack → OK 스택 100 설정 {'coord_actions': True, 'supervise': False, 'enabled': True, 'boards': True}",
+    "12-04 09:52:51 시작: 스택 100 단계 2 coord_solve (단계 2 표는 있음, 트리 풀이 없음)",
+    "12-04 09:53:09 계산기(풀이·덤프·내보내기) 빌드/갱신 — 시간이 걸림",
+    "12-04 09:53:23 일 실패 ('100', 2, 'coord_solve')",
+    "Traceback (most recent call last):",
+    "  File \"/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py\", line 755, in run",
+    "    self.result = self.fn(self)",
+    "  File \"/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py\", line 1297, in job_coord",
+    "    self.do_solve(S, k, sc, W, g, L, paths)",
+    "  File \"/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py\", line 1385, in do_solve",
+    "    raise RuntimeError('ft_solve.sh 실패 rc=%s (로그 %s)' % (rc, L))",
+    "RuntimeError: ft_solve.sh 실패 rc=1 (로그 /home/user/t2lab/logs/coord_ft100.log)",
+    "12-04 09:57:59 실패(1번째) ('100', 2, 'coord_solve'): error RuntimeError: ft_solve.sh 실패 rc=1 (로그 /home/user/t2lab/logs/coord_ft100.log) — 5분 뒤 다시",
+    "12-04 09:58:05 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-04 10:29:40 시작: 스택 100 단계 2 coord_solve (단계 2 표는 있음, 트리 풀이 없음)",
+    "12-04 10:29:43 일 실패 ('100', 2, 'coord_solve')",
+    "Traceback (most recent call last):",
+    "  File \"/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py\", line 755, in run",
+    "    self.result = self.fn(self)",
+    "  File \"/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py\", line 1297, in job_coord",
+    "    self.do_solve(S, k, sc, W, g, L, paths)",
+    "  File \"/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py\", line 1385, in do_solve",
+    "    raise RuntimeError('ft_solve.sh 실패 rc=%s (로그 %s)' % (rc, L))",
+    "RuntimeError: ft_solve.sh 실패 rc=1 (로그 /home/user/t2lab/logs/coord_ft100.log)",
+    "12-04 10:34:47 실패(2번째) ('100', 2, 'coord_solve'): error RuntimeError: ft_solve.sh 실패 rc=1 (로그 /home/user/t2lab/logs/coord_ft100.log) — 15분 뒤 다시",
+    "12-04 10:34:53 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-04 11:06:25 시작: 스택 100 단계 2 coord_solve (단계 2 표는 있음, 트리 풀이 없음)",
+    "12-04 11:06:28 일 실패 ('100', 2, 'coord_solve')",
+    "Traceback (most recent call last):",
+    "  File \"/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py\", line 755, in run",
+    "    self.result = self.fn(self)",
+    "  File \"/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py\", line 1297, in job_coord",
+    "    self.do_solve(S, k, sc, W, g, L, paths)",
+    "  File \"/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py\", line 1385, in do_solve",
+    "    raise RuntimeError('ft_solve.sh 실패 rc=%s (로그 %s)' % (rc, L))",
+    "RuntimeError: ft_solve.sh 실패 rc=1 (로그 /home/user/t2lab/logs/coord_ft100.log)",
+    "12-04 11:06:28 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-04 11:36:39 실패(3번째) ('100', 2, 'coord_solve'): error RuntimeError: ft_solve.sh 실패 rc=1 (로그 /home/user/t2lab/logs/coord_ft100.log) — 60분 뒤 다시",
+    "12-04 11:38:03 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-04 12:09:15 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-04 12:40:35 원격 명령 c23 stack → OK 스택 60 설정 {'enabled': True, 'coord_actions': True, 'boards': True}",
+    "12-04 12:40:40 시작: 스택 100 단계 2 coord_solve (단계 2 표는 있음, 트리 풀이 없음)",
+    "12-04 12:40:43 일 실패 ('100', 2, 'coord_solve')",
+    "Traceback (most recent call last):",
+    "  File \"/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py\", line 755, in run",
+    "    self.result = self.fn(self)",
+    "  File \"/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py\", line 1297, in job_coord",
+    "    self.do_solve(S, k, sc, W, g, L, paths)",
+    "  File \"/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py\", line 1385, in do_solve",
+    "    raise RuntimeError('ft_solve.sh 실패 rc=%s (로그 %s)' % (rc, L))",
+    "RuntimeError: ft_solve.sh 실패 rc=1 (로그 /home/user/t2lab/logs/coord_ft100.log)",
+    "12-04 12:40:44 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-04 13:10:48 실패(4번째) ('100', 2, 'coord_solve'): error RuntimeError: ft_solve.sh 실패 rc=1 (로그 /home/user/t2lab/logs/coord_ft100.log) — 180분 뒤 다시",
+    "12-04 13:12:03 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-04 13:43:18 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-04 13:59:01 lab autopilot 시작 (live) 코어 6, 보드 2×워커 3, nice 19, 코드 8763b06cd4"
    ]
   }
  ],
- "recent_errors": [
-  {
-   "t": "2026-12-04T00:57:59Z",
-   "key": "100|2|coord_solve",
-   "result": "error",
-   "err": "RuntimeError: ft_solve.sh 실패 rc=1 (로그 /home/user/t2lab/logs/coord_ft100.log)",
-   "fails": 1,
-   "retry_in_min": 5
-  },
-  {
-   "t": "2026-12-04T01:34:47Z",
-   "key": "100|2|coord_solve",
-   "result": "error",
-   "err": "RuntimeError: ft_solve.sh 실패 rc=1 (로그 /home/user/t2lab/logs/coord_ft100.log)",
-   "fails": 2,
-   "retry_in_min": 15
-  },
-  {
-   "t": "2026-12-04T02:36:39Z",
-   "key": "100|2|coord_solve",
-   "result": "error",
-   "err": "RuntimeError: ft_solve.sh 실패 rc=1 (로그 /home/user/t2lab/logs/coord_ft100.log)",
-   "fails": 3,
-   "retry_in_min": 60
-  },
-  {
-   "t": "2026-12-04T04:10:48Z",
-   "key": "100|2|coord_solve",
-   "result": "error",
-   "err": "RuntimeError: ft_solve.sh 실패 rc=1 (로그 /home/user/t2lab/logs/coord_ft100.log)",
-   "fails": 4,
-   "retry_in_min": 180
-  }
- ],
+ "recent_errors": [],
  "control": {
   "applied": {
    "c9": {
