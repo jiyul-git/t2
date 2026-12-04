@@ -3,7 +3,8 @@
  "chunks_done": [
   0,
   4,
-  8
+  8,
+  12
  ],
  "boards_done": [
   "7c5c4c",
@@ -16,6 +17,10 @@
   "AhQh3h",
   "AhQh6h",
   "Jc5c4c",
+  "KsQs3s",
+  "KsTs4s",
+  "QcJcTc",
+  "QsJs6s",
   "Th9h3h",
   "Th9h4h"
  ]
