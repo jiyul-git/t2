@@ -71,16 +71,23 @@ button, input, select, textarea { font-family: inherit; }
 img, .portrait img, #app, .lounge-canvas, .lounge-fallback, .featured-thumb,
 .card-illustration img, .avatarChoices img, .avatarPreview img { image-rendering: pixelated; }
 
+/* 방 안쪽: 푸른 창살 빛을 죽이고 등불의 따뜻한 호박빛을 올린다.
+   테이블·좌석·캐릭터가 같은 등잔 아래 있는 장면으로 묶는다. */
 #app {
   background:
-    linear-gradient(#14100c66, #14100ccc 55%, #14100cf2),
+    radial-gradient(ellipse 64% 22% at 50% 6%, #ffbe6b33, #ffbe6b00 72%),
+    radial-gradient(ellipse 34% 20% at 6% 22%, #ffa64d26, transparent 72%),
+    radial-gradient(ellipse 34% 20% at 94% 22%, #ffa64d26, transparent 72%),
+    linear-gradient(#2e1d1236, #21150c5c 42%, #170f0999 74%, #110a06e8),
     url("assets/hanok.png") center top / cover;
 }
 
 /* ---------- 상단 바: 옻칠 목재 + 단청 띠 ---------- */
 #topbar {
   position: relative;
-  background: linear-gradient(#2b2018, #1b130d 60%, #17110c);
+  background:
+    repeating-linear-gradient(90deg, #00000012 0 13px, #ffffff05 13px 19px),
+    linear-gradient(#2b2018, #1b130d 60%, #17110c);
   border-bottom: 1px solid var(--px-ink);          /* 원본과 같은 1px — 높이 불변 */
   box-shadow: inset 0 1px 0 #c9a24a55, inset 0 -3px 0 var(--px-wood), inset 0 -4px 0 var(--px-gold-2);
 }
@@ -102,60 +109,102 @@ img, .portrait img, #app, .lounge-canvas, .lounge-fallback, .featured-thumb,
 }
 .topactions button.pressed { transform: translateY(1px); box-shadow: inset 0 2px 0 #00000066; }
 
-/* ---------- 펠트: 비취 천 + 놋쇠 테 + 나무 레일 ---------- */
+/* ---------- 테이블: 옻칠 마호가니 레일 + 비취 펠트 ----------
+   레일(#feltrail)을 #felt 앞에 깔고 펠트가 가운데를 덮는다. 둘 다 절대 위치라
+   펠트 크기·좌석 좌표는 그대로다. */
+#tablewrap::before {   /* 테이블 위 등잔 빛 */
+  content: ""; position: absolute; left: 50%; top: 47%;
+  width: 124%; height: 104%; transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse 50% 50% at 50% 50%,
+    #ffb4571f 0 42%, #ffb45712 58%, transparent 76%);
+  pointer-events: none;
+}
+/* 레일: 원목 판자 결. #felt 앞에 깔아 펠트가 가운데를 덮는다.
+   inset 값은 theme.css 의 #felt(44px 50px 82px)와 짜을 맞춘 것 — #felt 여백을
+   바꿀 때는 여기와 #feltstuds 도 같이 고친다. */
+#feltrail {
+  position: absolute; inset: 44px 50px 82px; margin: -16px;   /* #felt(theme) 바깥 16px */
+  border-radius: 46% / 35%;
+  background-color: #8a5a34;
+  background-image:
+    repeating-conic-gradient(from 2deg at 50% 50%,
+      #00000026 0 0.5deg, transparent 0.5deg 16deg),
+    repeating-linear-gradient(88deg, #00000017 0 2px, #ffffff16 2px 4px, transparent 4px 9px),
+    linear-gradient(#ffffff33, #ffffff05 26%, #00000014);
+  box-shadow:
+    0 0 0 2px var(--px-ink),        /* 바깥 먹 테두리 */
+    0 0 0 3px #c9924f3d,            /* 레일 바깥 놋쇠 빛 */
+    inset 0 3px 0 #d7995e8c,        /* 레일 위쪽 하이라이트 */
+    inset 0 -5px 0 #1c100799,       /* 아래쪽 그늘 */
+    0 22px 0 #0b0d0c66;             /* 테이블 두께 */
+}
 #felt {
   border-radius: 46% / 35%;
   border: 3px solid var(--px-ink);
   background-color: var(--px-jade);
+  /* 짜임 천: 가로·세로 실 + 대각 결 + 위쪽 등불 반사 */
   background-image:
-    repeating-linear-gradient(45deg, #0b0d0c1a 0 2px, transparent 2px 4px),
-    repeating-linear-gradient(-45deg, #ffffff12 0 2px, transparent 2px 4px),
-    radial-gradient(ellipse at 45% 30%, #3f8574 0, var(--px-jade) 46%, var(--px-jade-3) 100%);
+    repeating-linear-gradient(0deg, #0b0d0c26 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, #0b0d0c1f 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(45deg, #ffffff0d 0 2px, transparent 2px 5px),
+    radial-gradient(ellipse at 46% 24%, #4c9480 0, #367764 34%, var(--px-jade-2) 70%, var(--px-jade-3) 100%);
   box-shadow:
-    0 0 0 4px var(--px-wood-2),
-    0 0 0 7px var(--px-wood),
-    0 0 0 10px var(--px-ink),
-    0 22px 0 #0b0d0c,
-    inset 0 0 0 3px #0e2a25,
-    inset 0 0 40px #00000066;
+    /* 레일 안쪽 그늘과 펠트 깊이 */
+    inset 0 0 0 2px #0a231e,
+    inset 0 0 0 4px #e8c46a1a,
+    inset 0 9px 22px #00000066,
+    inset 0 -16px 34px #00000055;
 }
+/* 펠트 위 놋쇠 실선 한 줄 */
 #felt::after {
-  inset: 10px; border-radius: inherit;
-  border: 2px solid #c9a24a44;
+  content: ""; position: absolute;
+  inset: 13px; border-radius: inherit;
+  border: 2px solid #e8c46a2e;
+  box-shadow: inset 0 0 0 3px #0000001a, inset 0 0 14px #0000003d;
+  pointer-events: none;
 }
-#felt::before {
-  inset: 18px; border-radius: inherit;
-  border: 2px solid #f7eed614;
+/* 레일 위 놋쇠 못: 펠트 바로 바깥 테를 도는 점선 (장식 전용, 좌표 영향 없음) */
+#feltstuds {
+  position: absolute; inset: 44px 50px 82px;
+  border-radius: 46% / 35%;
+  outline: 3px dotted #e8c46a80;
+  outline-offset: 7px;
+  pointer-events: none;
 }
-#felt { border-radius: 46% / 35%; }   /* 테두리를 바꿔도 타원 비율은 그대로 */
 
 /* ---------- 카드 ---------- */
 .card {
   border-radius: 3px;
   border: 2px solid var(--px-ink);
-  background: linear-gradient(#fffdf4, #f4e8c8 70%, #e6d6b0);
+  background: linear-gradient(#fffdf6 0, #f7ecd3 58%, #e7d5ab 100%);
   color: var(--px-ink-2);
-  box-shadow: inset 0 0 0 1px #ffffff, 2px 2px 0 #00000055;
+  box-shadow: inset 0 0 0 1px #ffffff, inset 0 -3px 0 #d9c298,
+              2px 3px 0 #00000066;
   font-family: "Galmuri11", monospace;
   font-weight: 700;
 }
 .card.red { color: var(--px-red-2); }
 .card.win5 { box-shadow: 0 0 0 2px var(--px-gold), 0 4px 0 #00000066; }
 .card.slot {
-  background: #ffffff08; border: 2px dashed #8a6a3c88; box-shadow: none;
+  background: #ffffff05;
+  border: 2px dashed #e8c46a26;
+  box-shadow: inset 0 0 8px #0000001f;
 }
 .card.back {
   border: 2px solid var(--px-ink);
   background-color: var(--px-jade-2);
   background-image:
-    repeating-linear-gradient(0deg, transparent 0 6px, #c9a24a55 6px 7px),
-    repeating-linear-gradient(90deg, transparent 0 6px, #c9a24a55 6px 7px);
-  box-shadow: inset 0 0 0 2px var(--px-gold-3), 2px 2px 0 #00000066;
+    repeating-linear-gradient(0deg, transparent 0 5px, #c9a24a55 5px 6px),
+    repeating-linear-gradient(90deg, transparent 0 5px, #c9a24a55 5px 6px);
+  /* 한지 테두리가 도는 카드 뒷면 — 레일 위에 놓인 카드로 보이게 */
+  box-shadow: inset 0 0 0 2px #e8d7b0ee, inset 0 0 0 3px #2b1a10cc,
+              2px 3px 0 #00000077;
 }
 .card.back::after {
-  width: 34%; background: var(--px-gold); border: 2px solid var(--px-ink);
+  width: 30%; background: var(--px-gold); border: 2px solid var(--px-ink);
   box-shadow: 0 0 0 1px var(--px-red-2);
 }
+.card.back.mini::after { width: 40%; }
 html[data-deck="jade"] .card.back {
   background-color: var(--px-jade-2);
   background-image:
@@ -186,11 +235,12 @@ html[data-deck="ivory"] .card.back::after { background: var(--px-jade-2); border
 
 /* ---------- 팟 ---------- */
 #pot {
-  background: var(--px-ink-2);
+  background: linear-gradient(#241811, #17110c);
   border: 2px solid var(--px-gold-2);
   border-radius: 2px;
   color: var(--px-hanji);
-  box-shadow: inset 0 0 0 1px var(--px-gold-3), 0 3px 0 #00000088;
+  box-shadow: inset 0 1px 0 #f0d0894d, inset 0 -2px 0 #00000088,
+              0 3px 0 #00000099, 0 5px 8px #00000055;
   padding: 3px 11px;
 }
 #potsub { color: var(--px-gold-2); }
@@ -209,38 +259,79 @@ html[data-deck="ivory"] .card.back::after { background: var(--px-jade-2); border
   border-radius: 4px; border: 2px solid transparent;
   background: transparent;
   box-shadow: none;
+  /* 16비트 접지: 캐릭터 실루엣을 따라 아래로 딱 떨어지는 그림자 + 등잔 받는 윗면 빛 */
+  filter: drop-shadow(0 2px 0 rgba(16, 10, 6, 0.62))
+          drop-shadow(0 5px 0 rgba(12, 7, 4, 0.32))
+          drop-shadow(-1px -1px 0 rgba(255, 200, 122, 0.22));
 }
 .pod .avatar.botavatar .bot-svg { width: 100%; height: 100%; }
+/* 등 뒤 등불: 캐릭터를 감싸는 따뜻한 빛 — 액자 없이 배경과 분리한다 */
+.pod::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  left: 50%; top: -9px; width: 84px; height: 78px; margin-left: -42px;
+  background:
+    radial-gradient(ellipse 60% 26% at 50% 78%, #ffb4572e 0 26%, #ffb45700 70%),
+    radial-gradient(ellipse 46% 44% at 50% 46%, #ffcb7a38 0 30%,
+      #ffb4571f 60%, transparent 80%);
+}
+/* 캐릭터가 테이블에 닿는 자리의 타원 그림자 (이름패 양옆으로 비져나온다) */
+.pod::after {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  left: 50%; top: 46px; width: 60px; height: 10px; margin-left: -30px;
+  border-radius: 50% 50% 46% 46% / 62% 62% 38% 38%;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%,
+    #0b0d0ca8 0 44%, #0b0d0c66 62%, #0b0d0c00 78%);
+}
+.pod.empty::before, .pod.empty::after { display: none; }
 /* 빈자리만 옅은 점선으로 남긴다. */
-.pod.empty .avatar { background: #1b130d55; border: 2px dashed #8a6a3c99; box-shadow: none; }
+.pod.empty .avatar { background: #0b0d0c2e; border: 2px dashed #e8c46a33; box-shadow: none; }
+.pod.empty .meta {
+  background: linear-gradient(#2a1c1280, #1b130d99);
+  border-color: #8a6a3c99;
+  box-shadow: inset 0 1px 0 #e8c46a14;
+  opacity: .62;
+}
+.pod.empty .pos { color: #c9b18a; }
+.pod.empty .stack { color: #c9b18a; }
 /* 차례·승자는 네모 상자 대신 캐릭터 실루엣을 따라 금빛으로 빛난다. */
 .pod.acting .avatar {
   border-color: transparent; box-shadow: none;
-  filter: drop-shadow(0 0 2px #e8c46a) drop-shadow(0 0 6px #e8c46aaa);
+  filter: drop-shadow(0 2px 0 rgba(16, 10, 6, 0.55))
+          drop-shadow(0 0 2px #e8c46a) drop-shadow(0 0 7px #e8c46aaa);
 }
 .pod.won .avatar {
   border-color: transparent; box-shadow: none;
-  filter: drop-shadow(0 0 2px #fff6d8) drop-shadow(0 0 6px var(--px-gold)) drop-shadow(0 0 13px #e8c46a99);
+  filter: drop-shadow(0 2px 0 rgba(16, 10, 6, 0.55))
+          drop-shadow(0 0 2px #fff6d8) drop-shadow(0 0 7px var(--px-gold))
+          drop-shadow(0 0 14px #e8c46a99);
 }
 
 .pod .seatno {
-  background: var(--px-ink-2); color: var(--px-gold-2);
-  border: 1px solid var(--px-gold-3); border-radius: 1px;
-  font-size: 8px; letter-spacing: 0;
+  background: #17110cf0; color: #d8b87c;
+  border: 1px solid #8a6a3c; border-radius: 1px;
+  box-shadow: inset 0 1px 0 #e8c46a26, 0 1px 0 #00000088;
+  font-size: 8px; letter-spacing: 0; opacity: .95;
 }
 .pod .meta {
-  background: var(--px-hanji);
-  border: 2px solid var(--px-ink);
+  /* 한지 쪽지 이름패 — 목재 레일에 얹힌 느낌으로 흰 스티커를 걷어낸다.
+     테두리는 1px 로 두고 바깥 1px 은 box-shadow 링으로 그려 상자 높이를
+     원본과 같게 유지한다(좌석 아래 좌표 불변). */
+  background: linear-gradient(#eddcb4, #e2cda1 58%, #d3ba8a);
+  border: 1px solid #2b1a10;
   border-radius: 2px;
-  box-shadow: inset 0 0 0 1px var(--px-hanji-2), 0 2px 0 #00000099;
-  color: var(--px-ink-2);
+  box-shadow: 0 0 0 1px #2b1a10, inset 0 1px 0 #fff8de99, inset 0 -2px 0 #ab8c5f,
+              0 2px 0 #0b0d0c99, 0 4px 6px #00000044;
+  color: #2a1a0f;
 }
-.pod .pos { color: var(--px-red-2); font-size: 9px; letter-spacing: 0; }
-.pod .stack { color: var(--px-ink-2); font-size: 12px; }
+.pod .pos { color: #9a3529; font-size: 9px; letter-spacing: 0; }
+.pod .stack { color: #241407; font-size: 12px; }
 .pod.acting .meta {
-  background: #fbeec0;
-  border-color: var(--px-ink);
-  box-shadow: 0 0 0 2px var(--px-gold), 0 2px 0 #00000099;
+  background: linear-gradient(#fbecbc, #efd9a6 62%, #dfc389);
+  border-color: #2b1a10;
+  box-shadow: 0 0 0 2px var(--px-gold), 0 2px 0 #0b0d0c99, 0 4px 6px #00000044;
+}
+.pod.won .meta {
+  box-shadow: 0 0 0 2px var(--px-gold), 0 2px 0 #0b0d0c99, 0 4px 6px #00000044;
 }
 .pod .tag {
   background: var(--px-red-2); color: var(--px-hanji);
@@ -252,11 +343,23 @@ html[data-deck="ivory"] .card.back::after { background: var(--px-jade-2); border
   border: 2px solid var(--px-ink); border-radius: 2px;
   box-shadow: 0 2px 0 #00000088;
 }
+/* 메모 연필: 검은 상자를 없애고 놋쇠 픽셀 연필만 남긴다 */
 .pod .memo {
-  background: var(--px-ink-2); border: 2px solid var(--px-gold-3);
-  border-radius: 3px; color: var(--px-gold);
+  background-color: transparent;
+  background-image: url("assets/pixel/pencil.png");
+  background-repeat: no-repeat; background-position: 1px center;
+  background-size: 13px 13px;
+  border: 2px solid transparent; box-shadow: none;
+  color: transparent; text-shadow: none;
+  opacity: .78;
+  image-rendering: pixelated;
 }
-.pod .memo.has { background: var(--px-gold); color: var(--px-ink-2); border-color: var(--px-ink); }
+.pod .memo:hover { opacity: 1; filter: brightness(1.18); }
+.pod .memo.has {
+  background-color: transparent; border-color: transparent; box-shadow: none;
+  color: transparent; text-shadow: none; opacity: 1;
+  filter: brightness(1.22) drop-shadow(0 0 5px #e8c46aaa);
+}
 .pod .dealer {
   background: var(--px-hanji); color: var(--px-ink-2);
   border: 2px solid var(--px-ink); border-radius: 3px;
@@ -297,6 +400,7 @@ html[data-deck="ivory"] .card.back::after { background: var(--px-jade-2); border
 .chips .disc {
   width: 10px; height: 10px; border-radius: 1px;
   background: var(--px-hanji); border: 2px solid var(--px-red-2);
+  box-shadow: 0 1px 0 #00000099;
   vertical-align: -1px;
 }
 .pile .chip {
@@ -313,14 +417,25 @@ html[data-deck="ivory"] .card.back::after { background: var(--px-jade-2); border
 .chips .amt { color: var(--px-hanji); text-shadow: 1px 1px 0 #000000cc, 2px 2px 0 #00000088; }
 
 /* ---------- 내 자리 ---------- */
-#hero { background: linear-gradient(transparent, #14100cf0 55%); }
+#hero { background: linear-gradient(transparent, #1a1009e8 58%); }
+#heroavatar {
+  filter: drop-shadow(0 2px 0 rgba(16, 10, 6, 0.62))
+          drop-shadow(0 6px 0 rgba(12, 7, 4, 0.28))
+          drop-shadow(0 0 12px #ffb4572e);
+}
 #heroinfo .pos { color: var(--px-gold); font-size: 10px; letter-spacing: 0; }
-#heroinfo .stack { color: var(--px-hanji); font-size: 15px; text-shadow: 1px 1px 0 #00000099; }
-#herocards .hero-slot .card { border-radius: 3px; }
+#heroinfo .stack { color: var(--px-hanji); font-size: 16px; text-shadow: 1px 1px 0 #00000099; }
+#herocards .hero-slot .card {
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px #ffffff, inset 0 -3px 0 #d9c298,
+              2px 4px 0 #00000088;
+}
 
 /* ---------- 액션 바: 목재 독 + 픽셀 버튼 ---------- */
 #actionbar {
-  background: linear-gradient(#2b2018, #1b130d 40%, #14100c);
+  background:
+    repeating-linear-gradient(90deg, #00000012 0 15px, #ffffff05 15px 21px),
+    linear-gradient(#2b2018, #1b130d 40%, #14100c);
   border-top: 1px solid var(--px-ink);              /* 원본과 같은 1px — 독 안쪽 좌표 불변 */
   box-shadow: inset 0 2px 0 var(--px-ink), inset 0 5px 0 var(--px-wood-2),
               inset 0 6px 0 var(--px-gold-2), inset 0 7px 0 #c9a24a33;
