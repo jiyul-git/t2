@@ -1,14 +1,3 @@
-11-30 15:12:14 감시 60 읽기 실패: 'Hub' object has no attribute 'heads'
-11-30 15:12:14 감시 100 읽기 실패: 'Hub' object has no attribute 'heads'
-11-30 15:19:56 시작: 스택 30 단계 2 board_5 (이어서(내 것))
-11-30 15:19:58 ft30 보드 5: 시작/재개 — 남은 묶음 ['s2_t22_A']
-11-30 15:20:00 시작: 스택 30 단계 2 board_6 (이어서(내 것))
-11-30 15:20:02 ft30 보드 6: 시작/재개 — 남은 묶음 ['s2_t22_B']
-11-30 15:25:05 원격 명령 c13 stack → OK 스택 100 설정 {'coord_actions': False, 'supervise': False}
-11-30 18:52:24 끝: ('30', 2, 'board_5')
-11-30 18:52:27 끝: ('30', 2, 'board_6')
-11-30 18:52:54 시작: 스택 30 단계 2 board_7 (이어서(내 것))
-11-30 18:52:57 ft30 보드 7: 시작/재개 — 남은 묶음 ['s2_t03_A', 's2_t13_A', 's2_t23_A']
 11-30 18:52:57 시작: 스택 30 단계 2 board_8 (이어서(내 것))
 11-30 18:53:00 ft30 보드 8: 시작/재개 — 남은 묶음 ['s2_t03_B', 's2_t13_B', 's2_t23_B']
 11-30 22:07:43 감시: 60bb boards:7 → GitHub Actions 시작 claude/gha_ft_60_s7_11301307
@@ -198,3 +187,14 @@ RuntimeError: ft_solve.sh 실패 rc=1 (로그 /home/user/t2lab/logs/coord_ft100.
 12-04 10:34:47 실패(2번째) ('100', 2, 'coord_solve'): error RuntimeError: ft_solve.sh 실패 rc=1 (로그 /home/user/t2lab/logs/coord_ft100.log) — 15분 뒤 다시
 12-04 10:34:53 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인
 12-04 11:06:25 시작: 스택 100 단계 2 coord_solve (단계 2 표는 있음, 트리 풀이 없음)
+12-04 11:06:28 일 실패 ('100', 2, 'coord_solve')
+Traceback (most recent call last):
+  File "/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py", line 755, in run
+    self.result = self.fn(self)
+  File "/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py", line 1297, in job_coord
+    self.do_solve(S, k, sc, W, g, L, paths)
+  File "/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py", line 1385, in do_solve
+    raise RuntimeError('ft_solve.sh 실패 rc=%s (로그 %s)' % (rc, L))
+RuntimeError: ft_solve.sh 실패 rc=1 (로그 /home/user/t2lab/logs/coord_ft100.log)
+12-04 11:06:28 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인
+12-04 11:36:39 실패(3번째) ('100', 2, 'coord_solve'): error RuntimeError: ft_solve.sh 실패 rc=1 (로그 /home/user/t2lab/logs/coord_ft100.log) — 60분 뒤 다시
