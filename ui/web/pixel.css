@@ -195,22 +195,33 @@ html[data-deck="ivory"] .card.back::after { background: var(--px-jade-2); border
 }
 #potsub { color: var(--px-gold-2); }
 
-/* ---------- 좌석: 한지 이름패 + 먹 테두리 ---------- */
+/* ---------- 좌석: 한지 이름패 + 액자 없는 캐릭터 ----------
+   초상화는 나무 액자 안에 끼우지 않고 히어로(#heroavatar)처럼 테이블 위에
+   그대로 세운다. 테두리는 지우지 않고 투명 2px로 남긴다 — border-box 라서
+   테두리를 없애면 안쪽 초상화가 4px 커지고 카드·이름패 기준이 밀린다. */
 .pod .avatar {
   border-radius: 4px;
-  border: 2px solid var(--px-ink);
-  background: var(--px-wood);
-  box-shadow: inset 0 0 0 1px var(--px-gold-3), 0 3px 0 #000000aa;
+  border: 2px solid transparent;
+  background: transparent;
+  box-shadow: none;
 }
 .pod .avatar.botavatar {
-  border-radius: 4px; border: 2px solid var(--px-ink);
-  background: var(--px-wood);
-  box-shadow: inset 0 0 0 1px var(--px-gold-3), 0 3px 0 #000000aa;
+  border-radius: 4px; border: 2px solid transparent;
+  background: transparent;
+  box-shadow: none;
 }
 .pod .avatar.botavatar .bot-svg { width: 100%; height: 100%; }
-.pod.empty .avatar { background: #1b130d88; border: 2px dashed #8a6a3c; box-shadow: none; }
-.pod.acting .avatar { border-color: var(--px-gold); box-shadow: 0 0 0 2px var(--px-gold), 0 3px 0 #000000aa; }
-.pod.won .avatar { border-color: var(--px-gold); box-shadow: 0 0 0 2px var(--px-hanji), 0 0 14px #e8c46a77, 0 3px 0 #000000aa; }
+/* 빈자리만 옅은 점선으로 남긴다. */
+.pod.empty .avatar { background: #1b130d55; border: 2px dashed #8a6a3c99; box-shadow: none; }
+/* 차례·승자는 네모 상자 대신 캐릭터 실루엣을 따라 금빛으로 빛난다. */
+.pod.acting .avatar {
+  border-color: transparent; box-shadow: none;
+  filter: drop-shadow(0 0 2px #e8c46a) drop-shadow(0 0 6px #e8c46aaa);
+}
+.pod.won .avatar {
+  border-color: transparent; box-shadow: none;
+  filter: drop-shadow(0 0 2px #fff6d8) drop-shadow(0 0 6px var(--px-gold)) drop-shadow(0 0 13px #e8c46a99);
+}
 
 .pod .seatno {
   background: var(--px-ink-2); color: var(--px-gold-2);
