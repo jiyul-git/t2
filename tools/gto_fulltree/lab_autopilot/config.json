@@ -58,7 +58,7 @@
    },
    "prepare_env": {
     "FT_MIN_REACH": "1e-3",
-    "FT_SESSIONS": "20",
+    "FT_SESSIONS": "999",
     "FT_MATRIX_ALL": "1"
    },
    "judge": {},
@@ -87,7 +87,10 @@
    "coord_actions": false,
    "coord_branch": "claude/ft40_coord",
    "cfg_file": "cfg_p40_o25.json",
-   "judge": {}
+   "judge": {},
+   "prepare_env": {
+    "FT_SESSIONS": "999"
+   }
   },
   "60": {
    "enabled": true,
