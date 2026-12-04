@@ -81,8 +81,8 @@ img, .portrait img, #app, .lounge-canvas, .lounge-fallback, .featured-thumb,
 #topbar {
   position: relative;
   background: linear-gradient(#2b2018, #1b130d 60%, #17110c);
-  border-bottom: 3px solid var(--px-ink);
-  box-shadow: inset 0 1px 0 #c9a24a55, inset 0 -3px 0 var(--px-wood);
+  border-bottom: 1px solid var(--px-ink);          /* 원본과 같은 1px — 높이 불변 */
+  box-shadow: inset 0 1px 0 #c9a24a55, inset 0 -3px 0 var(--px-wood), inset 0 -4px 0 var(--px-gold-2);
 }
 #topbar::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 3px;
@@ -191,7 +191,7 @@ html[data-deck="ivory"] .card.back::after { background: var(--px-jade-2); border
   border-radius: 2px;
   color: var(--px-hanji);
   box-shadow: inset 0 0 0 1px var(--px-gold-3), 0 3px 0 #00000088;
-  padding: 4px 14px;
+  padding: 3px 11px;
 }
 #potsub { color: var(--px-gold-2); }
 
@@ -203,7 +203,6 @@ html[data-deck="ivory"] .card.back::after { background: var(--px-jade-2); border
   box-shadow: inset 0 0 0 1px var(--px-gold-3), 0 3px 0 #000000aa;
 }
 .pod .avatar.botavatar {
-  width: 54px; height: 56px;
   border-radius: 4px; border: 2px solid var(--px-ink);
   background: var(--px-wood);
   box-shadow: inset 0 0 0 1px var(--px-gold-3), 0 3px 0 #000000aa;
@@ -304,15 +303,16 @@ html[data-deck="ivory"] .card.back::after { background: var(--px-jade-2); border
 
 /* ---------- 내 자리 ---------- */
 #hero { background: linear-gradient(transparent, #14100cf0 55%); }
-#heroinfo .pos { color: var(--px-gold); }
-#heroinfo .stack { color: var(--px-hanji); text-shadow: 1px 1px 0 #00000099; }
+#heroinfo .pos { color: var(--px-gold); font-size: 10px; letter-spacing: 0; }
+#heroinfo .stack { color: var(--px-hanji); font-size: 15px; text-shadow: 1px 1px 0 #00000099; }
 #herocards .hero-slot .card { border-radius: 3px; }
 
 /* ---------- 액션 바: 목재 독 + 픽셀 버튼 ---------- */
 #actionbar {
   background: linear-gradient(#2b2018, #1b130d 40%, #14100c);
-  border-top: 3px solid var(--px-ink);
-  box-shadow: inset 0 2px 0 #8c5c39, inset 0 3px 0 #c9a24a55;
+  border-top: 1px solid var(--px-ink);              /* 원본과 같은 1px — 독 안쪽 좌표 불변 */
+  box-shadow: inset 0 2px 0 var(--px-ink), inset 0 5px 0 var(--px-wood-2),
+              inset 0 6px 0 var(--px-gold-2), inset 0 7px 0 #c9a24a33;
 }
 #actionbar button {
   border-radius: 2px;
@@ -450,7 +450,7 @@ button .sub { color: #d8c7a2; }
   #seats .pod .stack { font-size: calc(9px / var(--seat-scale, 1)); }
   /* 이름표를 한 줄로 붙이는 낮은 화면에서는 'UTG+2 30,000' 이 넘친다.
      좌석 좌표는 그대로 두고 이름표만 좌우로 조금 넓혀 가운데를 유지한다. */
-  .pod .meta { width: 86px; margin-left: -7px; padding: 1px 3px; }
+  .pod .meta { width: 80px; margin-left: -4px; padding: 1px 3px; }
 }
 #actionbar button .sub { color: #f3e6c8; }
 #bRaise .sub { color: #6b4d1c; }
