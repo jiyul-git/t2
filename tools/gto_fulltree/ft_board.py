@@ -75,10 +75,11 @@ def bundles():
     rows = {}
     base = os.path.join(REPO, 'data/ft' + STACK)
     for f in sorted(os.listdir(base)):
-        p = os.path.join(base, f, 'bundles.tsv')
-        if f.startswith('step') and os.path.exists(p):
-            for r in csv.DictReader(open(p), delimiter='\t'):
-                rows[r['bundle']] = r
+        for name in ('bundles.tsv', 'bundles3.tsv'):     # bundles3.tsv = 3인 끝점 묶음(ft_3way.py)
+            p = os.path.join(base, f, name)
+            if f.startswith('step') and os.path.exists(p):
+                for r in csv.DictReader(open(p), delimiter='\t'):
+                    rows[r['bundle']] = r
     return rows
 
 
@@ -113,7 +114,67 @@ def retry(tf, fd, b, matrix):
                             stdout=open(os.path.join(fd, 'logs', b + '.retry.log'), 'w'), stderr=subprocess.STDOUT)
 
 
+def run_bundle3(b, r):
+    """3인 끝점 묶음: 패널 A 72플랍을 t2_3way 로 한 장씩(스레드 SPOT_PANEL_WORKERS 개), 턴·리버 8×8, 목표 0.3% pot.
+    CHUNK 보드마다 values.json.gz 를 갱신해 푸시(이어 풀기 안전). 결과 판단(0.6% 초과 플랍)은 ft_3way.mix 가 한다."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import ft_3way as W3
+    k = int(r['step'])
+    tf, pf = os.path.join(REPO, r['term_file']), os.path.join(REPO, r['panel_file'])
+    if sha(tf) != r['term_sha256'] or sha(pf) != r['panel_sha256']:
+        raise SystemExit('%s: input sha256 differs from bundles3.tsv — stop (do not solve stale inputs)' % b)
+    res = os.path.join(REPO, 'data/ft%s/results/step%d/%s' % (STACK, k, b))
+    os.makedirs(res, exist_ok=True)
+    if os.path.exists(os.path.join(res, 'done.json')):
+        print('%s: already done' % b, flush=True)
+        return
+    boards = [f['board'] for f in json.load(open(pf))['panel']]
+    if os.environ.get('FT_TEST_BOARDS'):
+        boards = boards[:int(os.environ['FT_TEST_BOARDS'])]
+    vf = os.path.join(res, 'values.json.gz')
+    vals = json.load(gzip.open(vf, 'rt')) if os.path.exists(vf) else {}
+    wd = os.path.join(WORK, b)
+    os.makedirs(wd, exist_ok=True)
+    bin3 = os.path.join(BIN, 't2_3way')
+    env = dict(os.environ, RAYON_NUM_THREADS=WORKERS)
+    t0 = time.time()
+    remaining = [x for x in boards if x not in vals]
+    for j in range(0, len(remaining), CHUNK):
+        for x in remaining[j:j + CHUNK]:
+            tu, rv = W3.runouts(x)
+            out = os.path.join(wd, x + '.json')
+            s0 = time.time()
+            with open(os.path.join(wd, x + '.log'), 'w') as lg:
+                rc = subprocess.run([bin3, 'solve', tf, x, str(W3.ITERS), out, '--turns', tu, '--rivers', rv,
+                                     '--every', '25', '--target', str(W3.TARGET)], env=env, stdout=lg, stderr=subprocess.STDOUT).returncode
+            if rc != 0:
+                raise SystemExit('%s %s: t2_3way rc=%d (log %s)' % (b, x, rc, os.path.join(wd, x + '.log')))
+            d = json.load(open(out))
+            fin = d['final']
+            vals[x] = {'players': {d['positions'][p['player']]: p['class_gross'] for p in fin['players']},
+                       'pct_pot': fin['exploitability_pct_pot'], 'conservation_error': fin.get('conservation_error'),
+                       'iterations': (d.get('trace') or [{}])[-1].get('iteration'), 'runouts': tu + ' ' + rv,
+                       'sec': round(time.time() - s0, 1)}
+            os.remove(out)
+        with gzip.open(vf + '.tmp', 'wt') as g:
+            json.dump(vals, g)
+        os.replace(vf + '.tmp', vf)
+        push('ft%s %s: %d/%d boards' % (STACK, b, len(vals), len(boards)))
+        print(json.dumps({'bundle': b, 'boards_done': len(vals), 'min': round((time.time() - t0) / 60, 1)}), flush=True)
+    done = {'bundle': b, 'step': k, 'kind': '3way', 'term_sha256': r['term_sha256'], 'panel_sha256': r['panel_sha256'], 'matrix': False,
+            'boards': len(boards), 'flop_failures_after_retry': [],     # 3인 묶음은 2인 판정(C2)에 넣지 않는다. 0.6% 초과는 아래 키로 ft_3way.mix 가 본다
+            'boards_over_accept': sorted(x for x, v in vals.items() if v['pct_pot'] > W3.ACCEPT),
+            'max_pct_pot': max(v['pct_pot'] for v in vals.values()), 'mean_pct_pot': sum(v['pct_pot'] for v in vals.values()) / len(vals),
+            'values_sha256': sha(vf), 'matrix_sums_sha256': None,
+            'session': os.environ.get('FT_SESSION', 'unknown'), 'branch': branch(), 'wall_min_this_run': round((time.time() - t0) / 60, 1)}
+    json.dump(done, open(os.path.join(res, 'done.json'), 'w'), indent=1)
+    push('ft%s %s: done (%d boards, max %.3f%% pot)' % (STACK, b, len(boards), done['max_pct_pot']))
+    print(json.dumps({'bundle': b, 'done': True}), flush=True)
+
+
 def run_bundle(b, r):
+    if r['term'].startswith('w'):
+        return run_bundle3(b, r)
     import a4c_run as C
     k = int(r['step'])
     tf, pf = os.path.join(REPO, r['term_file']), os.path.join(REPO, r['panel_file'])

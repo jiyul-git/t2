@@ -21,7 +21,10 @@
 2. 끝점 준비: `FT_PANEL_SET=bal FT_SESSIONS=<세션수> FT_BOARD_HOURS=data/ft<S>/step<k-1>_board_hours.json python3 tools/gto_fulltree/ft60.py prepare k <ck.gtop> <dump.jsonl>` → bundles.tsv·assign.tsv. 패널은 반드시 균형 패널(bal).
 3. 보드 계산(묶음 80개 안팎): 아래 2장. 사람 세션 대신 GitHub Actions 를 먼저 쓴다(3장).
 4. 모으기: `FT_PANEL_SET=bal python3 tools/gto_fulltree/ft60.py collect k` (used_gross.jsonl.gz 가 없으면 FT_WORK/step<k>_export.jsonl 을 gzip 해서 data/ft<S>/step<k>/ 에 둔다).
-5. 다음 표: `python3 tools/gto_fulltree/ft60.py next_tables k` (패널을 바꾼 직후처럼 알려진 오류를 뺄 때만 FT_REPLACE=1). 세 명 팟 표 10개는 그대로 이어진다(아래 4장 주의).
+5. 다음 표: `python3 tools/gto_fulltree/ft60.py next_tables k` (패널을 바꾼 직후처럼 알려진 오류를 뺄 때만 FT_REPLACE=1).
+6. **3인 끝점 10개(12-01 사용자 결정, 60bb 8단계·30/40/100bb 다음 단계부터)**: prepare 가 `ft_3way.py` 로 `terms3/w*.json`·`bundles3.tsv` 를 만들고 assign.tsv 끝에 묶음 10개(`s<k>_w<NN>_A`)를 붙인다. 갈래는 `data/ft<S>/threeway_lines.json` 에 고정(처음 prepare 때 트리 덤프 상위 10개).
+   보드 실행은 같은 ft_board.py/ft_worker.sh(묶음 이름의 `_w` 를 보고 t2_3way, 패널 A 72플랍, 턴·리버 8×8, 0.3% pot). collect 는 3인 묶음까지 와야 complete(판정 C2 등에는 안 들어감, report.json 의 `threeway`).
+   next_tables 가 2인과 같은 규칙으로 섞는다(0.5, 방향이 두 번 뒤집히면 0.25, 0.6% pot 넘는 플랍이 있으면 이전 표 유지) → `collect/threeway_mix.json`, `data/ft<S>/history3.json`.
 
 ## 2. 보드 세션(클라우드 세션을 쓸 때) — 토큰 최소화 규칙
 - 모델: Haiku. 지시문: `tools/gto_fulltree/WORKER_PROMPT.md` 의 <N>, <묶음들> 만 바꿔 그대로 쓴다.
