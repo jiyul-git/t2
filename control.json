@@ -1,5 +1,5 @@
 {
- "seq": 12,
+ "seq": 13,
  "commands": [
   {
    "id": "c1",
@@ -155,6 +155,15 @@
    "boards": true,
    "coord_actions": true,
    "note": "사용자 12-04: 60bb 9단계 풀이·보드 연구실 봇에서 우선 진행"
+  },
+  {
+   "id": "c24",
+   "cmd": "stack",
+   "stack": "100",
+   "enabled": false,
+   "boards": false,
+   "coord_actions": false,
+   "note": "사용자 12-04 22시: 100bb 연구실 대기열에서 뺌(4차 트리 풀이 실패·60bb 9단계 트리 풀이 지연 의심). 다시 넣을 때 enabled·boards·coord_actions 켬"
   }
  ]
 }
