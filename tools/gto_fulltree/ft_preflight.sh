@@ -6,7 +6,8 @@
 # 3) --long(1시간 넘는 계산)인데 여기가 클라우드 세션 컨테이너면 거부 — 쉬면 재시작돼 계산이 죽는다(11-27 실제 두 번). GitHub Actions 나 연구실 봇으로.
 ST=$1; K=$2; U=$3; LONG=$4; R=$(git rev-parse --show-toplevel); cd "$R"
 fail() { echo "PREFLIGHT_FAIL $*"; exit 1; }
-if [ "$LONG" = --long ] && { [ -d /root/.ccr ] || [ -n "${CLAUDE_CODE_REMOTE:-}" ]; }; then
+# 12-02 사용자: 다른 계정의 클라우드 세션으로 보드를 보탠다 → 그 세션은 FT_ALLOW_CLOUD=1 로 띄운다(4판마다 저장돼 끊겨도 이어서 함)
+if [ "$LONG" = --long ] && [ "${FT_ALLOW_CLOUD:-}" != 1 ] && { [ -d /root/.ccr ] || [ -n "${CLAUDE_CODE_REMOTE:-}" ]; }; then
   fail "클라우드 세션 컨테이너에서 긴 계산 금지 — GitHub Actions(ft-step.yml/ft-board.yml) 또는 연구실 봇으로"
 fi
 # claim 파일이 없으면 통과(예전엔 && 줄이 거짓이 되며 || fail 로 잘못 거부했음)
