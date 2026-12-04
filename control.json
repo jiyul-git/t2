@@ -1,5 +1,5 @@
 {
- "seq": 10,
+ "seq": 11,
  "commands": [
   {
    "id": "c1",
@@ -137,6 +137,15 @@
    "stack": "60",
    "coord_actions": false,
    "note": "새 코드 적용 확인 전에는 조정 일 끔(옛 코드는 옛 브랜치 ft60_coord 를 봄). 새 릴리스 확인 뒤 다시 켬"
+  },
+  {
+   "id": "c22",
+   "cmd": "stack",
+   "stack": "100",
+   "enabled": true,
+   "boards": true,
+   "coord_actions": true,
+   "note": "사용자 12-04: 연구실 봇 대기열에 100bb 추가 — 60bb 보드 88/90로 연구실이 놀고 있어 100bb 2단계 트리 풀이부터 맡김(감시 supervise 는 그대로 끔)"
   }
  ]
 }
