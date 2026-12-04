@@ -1,5 +1,5 @@
 {
- "seq": 11,
+ "seq": 12,
  "commands": [
   {
    "id": "c1",
@@ -146,6 +146,15 @@
    "boards": true,
    "coord_actions": true,
    "note": "사용자 12-04: 연구실 봇 대기열에 100bb 추가 — 60bb 보드 88/90로 연구실이 놀고 있어 100bb 2단계 트리 풀이부터 맡김(감시 supervise 는 그대로 끔)"
+  },
+  {
+   "id": "c23",
+   "cmd": "stack",
+   "stack": "60",
+   "enabled": true,
+   "boards": true,
+   "coord_actions": true,
+   "note": "사용자 12-04: 60bb 9단계 풀이·보드 연구실 봇에서 우선 진행"
   }
  ]
 }
