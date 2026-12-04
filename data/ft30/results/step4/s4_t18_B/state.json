@@ -4,7 +4,8 @@
   0,
   4,
   8,
-  12
+  12,
+  16
  ],
  "boards_done": [
   "9h8h3h",
@@ -13,14 +14,18 @@
   "Ac6c4c",
   "AcQc5c",
   "Ad6d4d",
+  "AdAsJh",
   "AdJd5d",
   "Ah9h2h",
+  "AhTcTh",
   "As9s2s",
   "Jh5h3h",
   "KdJdTd",
+  "Kh6h4h",
   "KhTh8h",
   "Qd9d8d",
   "QhTh6h",
+  "QsTs6s",
   "Ts8s6s",
   "Ts8s7s"
  ]
