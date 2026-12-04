@@ -650,6 +650,35 @@ button .sub { display: block; font-size: 11px; font-weight: 500; color: var(--di
   overflow: visible;
 }
 
+/* ---------- 좌석 착석 캐릭터 (2026-12-05) ----------
+   좌석에는 얼굴 초상화 대신, 테이블 그 자리의 각도에 맞춰 실제로 앉아 있는
+   16비트 캐릭터를 세운다(그림: assets/pixel/seat/, 각도→캐릭터: visuals.js
+   seatCharKey). 좌석·이름패·카드의 좌표는 그대로 두고, 캐릭터 그림만
+   .avatar(54×56) 상자에서 위아래로 삐져나오게 absolute 로 얹는다.
+   - 아래끝은 이름패(z-index 2) 뒤로 27px 들어가 숨는다 → 하반신·의자가
+     테이블(이름패) 앞에 가려진 "앉은" 모습이 된다.
+   - 그림이 칩·카드와 섞이지 않게 .avatar 는 .backs 뒤(z 0), 이름패는 위(z 2). */
+.pod .avatar.botavatar { z-index: 0; }
+.pod .meta { z-index: 2; }
+.pod .avatar.botavatar .seatchar {
+  position: absolute; left: 50%; bottom: -27px;
+  width: 72px; height: 78px; margin-left: -36px;
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+.pod .avatar.botavatar .seatchar img {
+  width: 100%; height: 100%; display: block;
+}
+#heroavatar { position: relative; }
+#heroavatar .seatchar {
+  position: absolute; left: 50%; bottom: -33px;
+  width: 84px; height: 96px; margin-left: -42px;
+  pointer-events: none;
+}
+#heroavatar .seatchar img {
+  width: 100%; height: 100%; display: block;
+}
+
 .pod .seatno {
   white-space: nowrap;
   min-width: 42px;

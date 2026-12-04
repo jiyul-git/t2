@@ -612,21 +612,18 @@ function renderTop(v) {
 /*
  * t2 봇 아바타
  *
- * pid 0~399를 정확히:
- *   얼굴 10 × 팔레트 5 × 소품 8 = 400
- * 로 일대일 대응한다.
- *
- * 이미지 파일이 아니라 inline SVG라 네트워크 요청도 없다.
+ * 예전에는 pid 로 얼굴 초상화(SVG/portrait)를 골랐다. 지금은 테이블 좌석에
+ * 실제로 앉아 있는 16비트 캐릭터(ui/web/assets/pixel/seat/)를 쓴다 — 어떤
+ * 캐릭터인지는 pid 가 아니라 그 자리의 각도가 정한다(visuals.js seatCharKey).
+ * 로비의 얼굴 초상화(프로필 캐릭터 고르기)는 그대로 남아 있다.
  */
-// Approved portrait layer restored from integration/ui-v49-money-jump-20260920.
-function botAvatarHTML(id) {
-  return PokerVisuals.avatarHTML(id);
+function seatAvatarHTML(slot, heroSeat, n) {
+  return PokerVisuals.seatAvatarHTML(PokerVisuals.seatCharKey(slot, heroSeat, n));
 }
 
 function renderSeats(v) {
   noteBB(v);
   const n = v.n_slots || 8;
-  const portraits = PokerVisuals.tablePortraits(portraitSeats(v));
   const box = $('#seats');
   // 카드가 가운데 덱에서 날아오게 하려면 '가운데 → 이 자리' 를 픽셀로 알아야
   // 한다. 좌석은 %로 배치되는데 CSS transform 의 %는 자기 박스 기준이라
@@ -691,10 +688,11 @@ function renderSeats(v) {
       : `<button type="button" class="memo${memoGet(d.pid) ? ' has' : ''}" ` +
         `data-pid="${d.pid}" data-label="${slot}번(${d.pos || ''})">✎</button>`;
     const botNo = botName(d.pid);
+    const charKey = PokerVisuals.seatCharKey(slot, v.hero_seat, n);
 
-    html += `<div class="${cls}" data-slot="${slot}" style="${style}">` + memo +
+    html += `<div class="${cls}" data-slot="${slot}" data-char="${charKey}" style="${style}">` + memo +
             backs +
-            `<div class="avatar botavatar">${botAvatarHTML(portraits.get(slot))}</div>` +
+            `<div class="avatar botavatar">${seatAvatarHTML(slot, v.hero_seat, n)}</div>` +
             `<div class="seatno"><span class="nm">${esc(botNo)}</span></div>` +
             (award ? `<div class="winlabel">${esc(award)}</div>` : '') +
             (d.allin ? `<div class="tag">ALL-IN</div>` : '') +
@@ -702,15 +700,15 @@ function renderSeats(v) {
             `<div class="meta"><span class="pos">${d.pos || ''}</span>` +
             `<span class="stack">${amt(d.stack)}</span></div></div>`;
   }
-  // Keep decoded portraits and gaze state across action-clock/seat redraws.
+  // Keep the decoded seat sprite across action-clock/seat redraws (같은 자리·같은 캐릭터일 때만).
   const keptAvatars = new Map(Array.from(box.querySelectorAll('.pod[data-slot] .botavatar'),
     el => [el.closest('.pod').dataset.slot, el]));
   box.innerHTML = html;
   box.querySelectorAll('.pod[data-slot] .botavatar').forEach(el => {
     const previous = keptAvatars.get(el.closest('.pod').dataset.slot);
-    const portrait = el.querySelector('.portrait');
-    const oldPortrait = previous && previous.querySelector('.portrait');
-    if (portrait && oldPortrait && portrait.dataset.portrait === oldPortrait.dataset.portrait) {
+    const sprite = el.querySelector('.seatchar');
+    const oldSprite = previous && previous.querySelector('.seatchar');
+    if (sprite && oldSprite && sprite.dataset.char === oldSprite.dataset.char) {
       el.replaceWith(previous);
     }
   });
@@ -1008,15 +1006,6 @@ function renderHeroSlot(side, code, seat) {
   slot.dataset.win = win ? '1' : '0';
 }
 
-/* 관전 판에는 내 자리가 seats 에 없다. 초상화 배정에서 빠지면 봇이 내 얼굴을
- * 가져가고 나는 기본 얼굴이 된다 → 다음 판에 얼굴이 바뀐다. 배정에만 넣는다. */
-function portraitSeats(v) {
-  const seats = v.seats || [];
-  const sp = v.spectating;
-  if (!sp || sp.seat == null || seats.some((x) => x.seat === sp.seat)) return seats;
-  return seats.concat([{ seat: sp.seat, pid: sp.pid, hero: true }]);
-}
-
 function renderHero(v) {
   noteBB(v);
   const me = (v.seats || []).find((x) => x.hero);
@@ -1024,12 +1013,9 @@ function renderHero(v) {
 
   box.hidden = false;
   const portrait = $('#heroavatar');
-  const portraitId = PokerVisuals.tablePortraits(portraitSeats(v)).get(
-    me ? me.seat : v.hero_seat
-  ) ?? 0;
-  if (portrait && portrait.dataset.portraitId !== String(portraitId)) {
-    portrait.innerHTML = PokerVisuals.avatarHTML(portraitId);
-    portrait.dataset.portraitId = String(portraitId);
+  if (portrait && portrait.dataset.portraitId !== 'hero-back') {
+    portrait.innerHTML = PokerVisuals.heroAvatarHTML();
+    portrait.dataset.portraitId = 'hero-back';
   }
   PokerVisuals.scheduleGaze();
   box.classList.toggle('folded', !!me && !me.in_hand);

@@ -245,6 +245,19 @@ html[data-deck="ivory"] .card.back::after { background: var(--px-jade-2); border
 }
 #potsub { color: var(--px-gold-2); }
 
+/* ---------- 좌석 착석 캐릭터: 픽셀 겉모습 ----------
+   자리·크기(.avatar 상자)는 style.css 가 정한다. 여기서는 16비트 겉모습만:
+   픽셀 격자 그대로 늘리기, 등잔 빛을 받는 윗면과 테이블(이름패)에 닿는
+   그림자, 먼 자리는 작고 가까운 자리는 큰 원근만 얹는다. */
+.pod .avatar.botavatar .seatchar img {
+  image-rendering: pixelated;
+}
+/* 자리별 원근: 먼(위) 자리는 조금 작고 가까운(아래) 자리는 조금 크다. */
+.pod[data-char="tiger"] .seatchar, .pod[data-char="crane"] .seatchar { transform: scale(.88); }
+.pod[data-char="warrior"] .seatchar, .pod[data-char="merchant"] .seatchar { transform: scale(.94); }
+.pod[data-char="magpie"] .seatchar, .pod[data-char="fox"] .seatchar { transform: scale(1); }
+.pod[data-char="bear"] .seatchar, .pod[data-char="otter"] .seatchar { transform: scale(1.08); }
+
 /* ---------- 좌석: 한지 이름패 + 액자 없는 캐릭터 ----------
    초상화는 나무 액자 안에 끼우지 않고 히어로(#heroavatar)처럼 테이블 위에
    그대로 세운다. 테두리는 지우지 않고 투명 2px로 남긴다 — border-box 라서
@@ -268,16 +281,16 @@ html[data-deck="ivory"] .card.back::after { background: var(--px-jade-2); border
 /* 등 뒤 등불: 캐릭터를 감싸는 따뜻한 빛 — 액자 없이 배경과 분리한다 */
 .pod::before {
   content: ""; position: absolute; z-index: -1; pointer-events: none;
-  left: 50%; top: -9px; width: 84px; height: 78px; margin-left: -42px;
+  left: 50%; top: 0; width: 86px; height: 82px; margin-left: -43px;
   background:
     radial-gradient(ellipse 60% 26% at 50% 78%, #ffb4572e 0 26%, #ffb45700 70%),
     radial-gradient(ellipse 46% 44% at 50% 46%, #ffcb7a38 0 30%,
       #ffb4571f 60%, transparent 80%);
 }
-/* 캐릭터가 테이블에 닿는 자리의 타원 그림자 (이름패 양옆으로 비져나온다) */
+/* 캐릭터가 테이블(이름패)에 닿는 자리의 타원 그림자 (이름패 양옆으로 비져나온다) */
 .pod::after {
   content: ""; position: absolute; z-index: -1; pointer-events: none;
-  left: 50%; top: 46px; width: 60px; height: 10px; margin-left: -30px;
+  left: 50%; top: 68px; width: 86px; height: 12px; margin-left: -43px;
   border-radius: 50% 50% 46% 46% / 62% 62% 38% 38%;
   background: radial-gradient(ellipse 50% 50% at 50% 50%,
     #0b0d0ca8 0 44%, #0b0d0c66 62%, #0b0d0c00 78%);
@@ -418,11 +431,13 @@ html[data-deck="ivory"] .card.back::after { background: var(--px-jade-2); border
 
 /* ---------- 내 자리 ---------- */
 #hero { background: linear-gradient(transparent, #1a1009e8 58%); }
+/* 내 자리(맨 아래) 캐릭터: 자리·크기는 style.css, 여기서는 등잔 빛·접지 그림자만. */
 #heroavatar {
   filter: drop-shadow(0 2px 0 rgba(16, 10, 6, 0.62))
           drop-shadow(0 6px 0 rgba(12, 7, 4, 0.28))
           drop-shadow(0 0 12px #ffb4572e);
 }
+#heroavatar .seatchar img { image-rendering: pixelated; }
 #heroinfo .pos { color: var(--px-gold); font-size: 10px; letter-spacing: 0; }
 #heroinfo .stack { color: var(--px-hanji); font-size: 16px; text-shadow: 1px 1px 0 #00000099; }
 #herocards .hero-slot .card {

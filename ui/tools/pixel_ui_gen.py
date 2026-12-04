@@ -8,6 +8,7 @@
   python3 ui/tools/pixel_ui_gen.py --category portrait --target 01 --dry-run
   python3 ui/tools/pixel_ui_gen.py --category portrait --target 01
   python3 ui/tools/pixel_ui_gen.py --category bg_lounge            # 원본을 픽셀화만
+  python3 ui/tools/pixel_ui_gen.py --category seat_char --target seat_tiger   # 좌석 캐릭터 한 명
   python3 ui/tools/pixel_ui_gen.py --all --force
   python3 ui/tools/pixel_ui_gen.py --verify                        # 결과 해시 재확인
 
@@ -149,21 +150,55 @@ def key_background(im, tolerance=26):
     return out
 
 
-def normalize(src_path, dest_path, category, native_width, fmt=None, quantize=None, out_size=None):
-    """원본 구도를 유지한 채 픽셀 격자·팔레트만 고정한다. 결과 크기 = 원본 크기."""
+def fit_contain(im, box, anchor='bottom'):
+    """알파 실루엣을 잘라 box(native px) 안에 비율 유지해 넣는다(늘리지 않는다).
+
+    생성 결과는 캐릭터가 프레임을 얼마나 채우는지 매번 다르다. 그래서 실루엣
+    경계로 잘라낸 뒤 box 안에 맞춰 넣어, 9종이 같은 키 기준으로 서게 한다.
+    """
+    w, h = box
+    bbox = im.getchannel('A').getbbox()
+    if bbox:
+        im = im.crop(bbox)
+    sw, sh = im.size
+    if not sw or not sh:
+        return Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    scale = min(w / sw, h / sh)
+    nw = max(1, min(w, round(sw * scale)))
+    nh = max(1, min(h, round(sh * scale)))
+    content = im.resize((nw, nh), Image.Resampling.BOX)
+    canvas = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    x = (w - nw) // 2
+    y = h - nh if anchor == 'bottom' else (h - nh) // 2
+    canvas.paste(content, (x, max(0, y)), content)
+    return canvas
+
+
+def normalize(src_path, dest_path, category, native_width, fmt=None, quantize=None, out_size=None,
+              native_box=None):
+    """원본 구도를 유지한 채 픽셀 격자·팔레트만 고정한다. 결과 크기 = out_size(없으면 원본)."""
     im = Image.open(src_path)
     im.load()
     size = tuple(out_size) if out_size else im.size
     fmt = (fmt or category.get('format') or os.path.splitext(dest_path)[1].lstrip('.')).lower()
     native_width = int(native_width or category['native_width'])
-    native_w = max(8, min(size[0], native_width))
-    native_h = max(8, round(size[1] * native_w / size[0]))
     if category.get('alpha_key'):
         im = key_background(im, int(category['alpha_key'].get('tolerance', 26))
                             if isinstance(category['alpha_key'], dict) else 26)
     has_alpha = im.mode in ('RGBA', 'LA') or (im.mode == 'P' and 'transparency' in im.info)
-    rgb = im.convert('RGB')
-    alpha = im.convert('RGBA').getchannel('A') if has_alpha else None
+
+    if native_box:
+        # 실루엣을 잘라 고정 크기 native 격자에 앉힌다(비율 유지, 아래 맞춤).
+        anchor = (category.get('fit') or {}).get('anchor', 'bottom')
+        im = fit_contain(im.convert('RGBA'), native_box, anchor)
+        rgb = im.convert('RGB')
+        alpha = im.getchannel('A')
+        native_w, native_h = native_box
+    else:
+        native_w = max(8, min(size[0], native_width))
+        native_h = max(8, round(size[1] * native_w / size[0]))
+        rgb = im.convert('RGB')
+        alpha = im.convert('RGBA').getchannel('A') if has_alpha else None
 
     small = rgb.resize((native_w, native_h), RESAMPLE_IN[category.get('resample', 'BOX')])
     if (quantize if quantize is not None else category.get('quantize', True)):
@@ -230,8 +265,14 @@ def print_dry_run(cfg, category, asset, native_width):
     print('dest     : %s' % asset['dest'])
     print('mode     : %s' % category.get('mode', 'edit'))
     print('prompt   : %s' % prompt_for(cfg, category, asset))
-    print('native   : %d px wide (BOX) → quantize %d색 (dither=%s) → NEAREST → 원본 크기 유지'
-          % (native_width, len(cfg['colors']), cfg.get('dither', 'none')))
+    if asset.get('native_box'):
+        print('native   : %dx%d 칸에 실루엣을 비율 유지해 %s 맞춤 → quantize %d색 → NEAREST'
+              % (asset['native_box'][0], asset['native_box'][1],
+                 (category.get('fit') or {}).get('anchor', 'bottom'),
+                 len(cfg['colors'])))
+    else:
+        print('native   : %d px wide (BOX) → quantize %d색 (dither=%s) → NEAREST → 원본 크기 유지'
+              % (native_width, len(cfg['colors']), cfg.get('dither', 'none')))
     print('format   : %s' % category.get('format', 'png'))
     print()
 
@@ -322,6 +363,7 @@ def main(argv=None):
 
         mode = 'normalize' if args.no_generate else category.get('mode', 'edit')
         print('[%s] %s (%s)' % (asset['category'], asset['target'], mode))
+        native_box = tuple(asset['native_box']) if asset.get('native_box') else None
         base = src
         if mode in ('edit', 'new') and not args.no_generate:
             if mode == 'edit' and not (src and os.path.exists(src)):
@@ -332,7 +374,7 @@ def main(argv=None):
         if not base or not os.path.exists(base):
             raise SystemExit('밑그림이 없습니다: %s' % base)
 
-        info = normalize(base, dest, category, native_width, out_size=out_size)
+        info = normalize(base, dest, category, native_width, out_size=out_size, native_box=native_box)
         rec = {
             'category': asset['category'],
             'mode': mode,

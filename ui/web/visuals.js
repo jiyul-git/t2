@@ -70,6 +70,44 @@
     return '<span class="portrait" data-portrait="'+index+'" aria-hidden="true" style="aspect-ratio:'+w+'/'+h+'">'+
       '<img draggable="false" alt="" src="assets/portraits/'+String(index+1).padStart(2,'0')+'.png" style="width:100%;left:0;top:0">'+eyes+'</span>';
   }
+  /* ---------------- 좌석 착석 캐릭터 ----------------
+   * 9인 테이블 둘레에 실제로 앉은 16비트 캐릭터. 캐릭터는 pid 가 아니라
+   * '테이블에서 그 자리가 어느 각도인가'로 정해진다 — 자리마다 몸이 돌아간
+   * 그림이 따로 있어서, 그 자리에 앉은 사람은 그 각도로 앉아 있게 된다.
+   * 히어로(내 자리, 맨 아래)는 테이블을 바라보는 뒷모습(의자 등·하반신 포함).
+   * 순서: 1=아래 오른쪽, 2=오른쪽, 3=위 오른쪽, 4=맨 위 오른쪽,
+   *       5=맨 위 왼쪽, 6=위 왼쪽, 7=왼쪽, 8=아래 왼쪽 (시계 방향). */
+  const SEAT_CHAR_BY_BUCKET = {
+    1: 'bear',      // 아래 오른쪽 — 반쯤 등진 자세
+    2: 'magpie',    // 오른쪽 — 옆모습(테이블 쪽으로)
+    3: 'warrior',   // 위 오른쪽 — 반정면
+    4: 'tiger',     // 맨 위 오른쪽 — 정면
+    5: 'crane',     // 맨 위 왼쪽 — 정면
+    6: 'merchant',  // 위 왼쪽 — 반정면
+    7: 'fox',       // 왼쪽 — 옆모습
+    8: 'otter'      // 아래 왼쪽 — 반쯤 등진 자세
+  };
+  function seatCharKey(slot, heroSlot, n) {
+    const total = Number(n) || 9;
+    if (heroSlot == null) return SEAT_CHAR_BY_BUCKET[1];
+    const off = ((Number(slot) - Number(heroSlot)) % total + total) % total;
+    if (!off) return 'hero';
+    // n=9 이면 자리 각도가 40° 간격이라 순서대로 1..8 이 된다. 그 밖의 인원에서는
+    // 9인 기준 각도(off*360/n)를 가장 가까운 8방위로 반올림한다.
+    let b = Math.round(off * 9 / total);
+    if (b < 1) b = 1;
+    if (b > 8) b = 8;
+    return SEAT_CHAR_BY_BUCKET[b];
+  }
+  function seatAvatarHTML(key) {
+    const k = key || 'otter';
+    return '<span class="seatchar" data-char="' + k + '" aria-hidden="true">' +
+      '<img draggable="false" alt="" src="assets/pixel/seat/seat_' + k + '.png">' +
+      '</span>';
+  }
+  function heroAvatarHTML() {
+    return seatAvatarHTML('hero');
+  }
   function updateGaze() {
     const felt = document.getElementById('felt');
     if (!felt) return;
@@ -89,7 +127,8 @@
     queued = true;
     requestAnimationFrame(() => { queued = false; updateGaze(); });
   }
-  const api = {avatarHTML, portraitIndex, gazeOffset, scheduleGaze, tablePortraits, createTableAllocator};
+  const api = {avatarHTML, portraitIndex, gazeOffset, scheduleGaze, tablePortraits, createTableAllocator,
+               seatCharKey, seatAvatarHTML, heroAvatarHTML};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.PokerVisuals = api;
   if (typeof document !== 'undefined') {
