@@ -332,6 +332,7 @@ def main(argv=None):
             'mode': mode,
             'prompt': prompt_for(cfg, category, asset),
             'source': os.path.relpath(base, ROOT) if base.startswith(ROOT) else base,
+            'origin': asset.get('source'),
             'native_width': info['native'][0],
             'palette_size': len(cfg['colors']),
             'dither': cfg.get('dither', 'none'),
