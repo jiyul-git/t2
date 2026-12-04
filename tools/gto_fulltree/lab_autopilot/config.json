@@ -87,7 +87,10 @@
    "coord_actions": false,
    "coord_branch": "claude/ft40_coord",
    "cfg_file": "cfg_p40_o25.json",
-   "judge": {}
+   "judge": {},
+   "prepare_env": {
+    "FT_SESSIONS": "999"
+   }
   },
   "60": {
    "enabled": true,
@@ -101,7 +104,10 @@
    "coord_phases": [
     "solve",
     "prepare"
-   ]
+   ],
+   "prepare_env": {
+    "FT_SESSIONS": "999"
+   }
   },
   "100": {
    "enabled": true,
@@ -110,7 +116,10 @@
    "coord_actions": false,
    "coord_branch": "claude/ft100_coord",
    "cfg_file": "cfg_p100_o25.json",
-   "judge": {}
+   "judge": {},
+   "prepare_env": {
+    "FT_SESSIONS": "999"
+   }
   }
  },
  "judge": {
