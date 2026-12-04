@@ -24,10 +24,11 @@ BIN = os.path.join(CALC, 'vendor/gtopen/target/release/examples')
 CFG = os.environ.get('FT_CFG', os.path.join(CALC, 'data/gto_spot/plan_a/cfg_p%s_o25.json' % STACK))
 D = os.path.join(REPO, 'data/ft' + STACK)
 MATRIX_ALL = os.environ.get('FT_MATRIX_ALL', '1') == '1'   # 모든 헤즈업 끝점이 손패×손패 행렬(matrix_sums)을 갖는다(0·1단계 재현은 FT_MATRIX_ALL=0)
-N_TERMS = 40                      # 사용자 결정 10-31: 헤즈업 끝점 40개
+N_TERMS = int(os.environ.get('FT_N_TERMS', '40'))   # 사용자 결정 10-31: 헤즈업 끝점 40개 (ft100: FT_MIN_REACH 로 도달 >= 값인 끝점 전부)
+MIN_REACH = float(os.environ['FT_MIN_REACH']) if os.environ.get('FT_MIN_REACH') else None
 PANEL_SET = os.environ.get('FT_PANEL_SET', 'prec')   # 'bal': 숫자·숫자쌍 개수를 맞춘 균형 패널(docs/GTO_PANEL_BALANCE_20261115.md). 5단계부터 bal
 PANELS = {'A': os.path.join(D, 'panels/panel_%s_A72.json' % PANEL_SET), 'B': os.path.join(D, 'panels/panel_%s_B72.json' % PANEL_SET)}
-REPLACE = os.environ.get('FT_REPLACE', '0') == '1'   # next_tables: 1 이면 고른 2명 끝점을 섞지 않고 새 값으로 바꾼다(a=1)
+REPLACE = os.environ.get('FT_REPLACE', '0') == '1'   # next_tables: 1 이면 고른 2명 끝점을 섞지 않고 새 값으로 바꾼다(a=1). 패널 치우침처럼 알려진 오류를 뺄 때
 POS = ['UTG', 'UTG+1', 'UTG+2', 'LJ', 'HJ', 'CO', 'BTN', 'SB', 'BB']
 RANKS = '23456789TJQKA'
 
@@ -148,7 +149,7 @@ def prepare(k, ck, dump, n=N_TERMS, sd=None):
     os.makedirs(os.path.join(sd, 'terms'), exist_ok=True)
     hu = hu_terminals(dump)
     tot = sum(w for w, _ in hu)
-    pick = hu[:n]
+    pick = hu[:n] if MIN_REACH is None else [x for x in hu if x[0] >= MIN_REACH]
     man = os.path.join(sd, 'tables/manifest.json')
     info = export(ck, [l for _, l in pick], os.path.join(WORK, 'step%d_export.jsonl' % k), man if os.path.exists(man) else None, static_matrix=True)
     import numpy as np
@@ -170,10 +171,21 @@ def prepare(k, ck, dump, n=N_TERMS, sd=None):
         for r in rows:
             f.write('\t'.join(str(r[c]) for c in cols) + '\n')
     # 묶음 → 보드 세션 배분(가장 긴 것부터 가장 덜 찬 세션에): 예상 시간 = 행렬 끝점 1.9h(실측 9.4절), 그 밖 0.8h(추정, 0단계 결과로 고침)
-    n_sess = int(os.environ.get('FT_SESSIONS', '5'))
+    n_sess = int(os.environ.get('FT_SESSIONS', '999'))
     load = [0.0] * n_sess
     assign = []
-    def est_h(r):   # 실측: 3벳 행렬 1.9h / 단일 레이즈 행렬 2.6h(보드 4장 529~569초 ×18) / 단일 레이즈 비행렬 1.4h(279~303초 ×18)
+    meas = {}
+    mf = os.environ.get('FT_BOARD_HOURS')   # 이전 단계 실측(노드 번호 → 시간, wall_min_this_run 중앙값); 없는 노드는 중앙값
+    if mf and os.path.exists(mf):
+        meas = json.load(open(mf))
+    med = sorted(meas.values())[len(meas) // 2] if meas else None
+    def est_h(r):
+        if os.environ.get('FT_H_ALL'):   # 스택 전체에 쓰는 실측 상수(예: ft100 약 2.0h)
+            return float(os.environ['FT_H_ALL'])
+        if meas:
+            return float(meas.get(str(r['node']), med))
+        return est_h0(r)
+    def est_h0(r):   # 실측: 3벳 행렬 1.9h / 단일 레이즈 행렬 2.6h(보드 4장 529~569초 ×18) / 단일 레이즈 비행렬 1.4h(279~303초 ×18)
         return 1.9 if (r['matrix'] and n_raises(r['line']) >= 2) else 2.6 if r['matrix'] else 1.4
     for r in sorted(rows, key=lambda r: (-est_h(r), -r['reach'], r['bundle'])):
         i = min(range(n_sess), key=lambda x: (load[x], x))
@@ -188,6 +200,13 @@ def prepare(k, ck, dump, n=N_TERMS, sd=None):
             'ck_sha256': sha(ck), 'dump_sha256': sha(dump)}
     json.dump(summ, open(os.path.join(sd, 'prepare.json'), 'w'), indent=1)
     print(json.dumps(summ))
+    # 3인 끝점 10개(사용자 결정 12-01): 매 단계 그 단계 범위로 다시 푼다. 갈래는 처음 고른 것으로 고정(threeway_lines.json).
+    if os.environ.get('FT_3WAY', '1') == '1':
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import ft_3way
+        if not ft_3way.lines_path():
+            ft_3way.lines_from_export(k, ck, dump)
+        ft_3way.prepare(k, dump)
 
 
 def timing(out, n_terms, n_boards):
@@ -349,12 +368,19 @@ def collect(k):
     used = {e['node']: e for e in (json.loads(l) for l in gzip.open(os.path.join(sd, 'used_gross.jsonl.gz'), 'rt'))}
     terms = sorted({int(r['term']) for r in rows})
     missing = [r['bundle'] for r in rows if r['bundle'] not in got]
+    b3f = os.path.join(sd, 'bundles3.tsv')          # 3인 끝점 묶음(ft_3way.py): 다 와야 단계가 끝난 것. 판정(C2 등)에는 넣지 않는다
+    rows3 = list(__import__('csv').DictReader(open(b3f), delimiter='\t')) if os.path.exists(b3f) else []
+    missing += [r['bundle'] for r in rows3 if r['bundle'] not in got]
     rep = {'step': k, 'bundles_done': len(got), 'bundles_missing': missing, 'terminals': {}}
+    if rows3:
+        rep['threeway'] = {r['bundle']: {k_: got[r['bundle']].get(k_) for k_ in ('max_pct_pot', 'boards_over_accept')} if r['bundle'] in got else None
+                           for r in rows3}
     for r in rows:
         if r['bundle'] in got:
             g = got[r['bundle']]
             assert g['term_sha256'] == r['term_sha256'] and g['panel_sha256'] == r['panel_sha256'], ('stale result', r['bundle'])
-    failed = [(b, g['flop_failures_after_retry']) for b, g in got.items() if g['flop_failures_after_retry']]
+    names2 = {r['bundle'] for r in rows}
+    failed = [(b, g['flop_failures_after_retry']) for b, g in got.items() if b in names2 and g['flop_failures_after_retry']]
     rep['flop_failures_after_retry'] = failed
     tables_raw = {'A': {}, 'B': {}, 'AB': {}}
     ok1 = ok2v = True
@@ -573,6 +599,12 @@ def next_tables(k):
             man['tables'].append({'file': 'node%d.json' % node, 'line': tab['line'], 'alpha': a if old is not None else 1.0})
         json.dump(tab, open(os.path.join(nd, 'node%d.json' % node), 'w'))
         done_nodes.add(node)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import ft_3way
+    rep3 = ft_3way.mix(k, os.path.join(WORK, 'collect_s%d' % k), nd, cur, man)     # 3인 끝점: 같은 섞기 규칙(사용자 결정 12-01)
+    if rep3:
+        json.dump(rep3, open(os.path.join(sd, 'collect/threeway_mix.json'), 'w'), indent=1)
+        done_nodes |= {v['node'] for v in rep3.values()}
     for node, tab in cur.items():
         if node not in done_nodes:
             json.dump(tab, open(os.path.join(nd, 'node%d.json' % node), 'w'))
