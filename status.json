@@ -1,10 +1,10 @@
 {
  "schema": "lab_status_v1",
- "status": "ok",
- "time": "2026-12-04T00:52:51Z",
+ "status": "warn",
+ "time": "2026-12-04T00:58:02Z",
  "host": "DESKTOP-FUUG7O5",
  "owner": "t2-lab",
- "uptime_h": 36.0,
+ "uptime_h": 36.1,
  "mode": "live",
  "code_release": "8763b06cd4",
  "code_sha": "8763b06cd",
@@ -14,7 +14,7 @@
  },
  "cpu": {
   "budget": 6,
-  "in_use": 3,
+  "in_use": 0,
   "load": [
    0.5185546875,
    0.57763671875,
@@ -22,22 +22,12 @@
   ]
  },
  "mem_avail_gb": null,
- "disk_free_gb": 71.9,
+ "disk_free_gb": 71.4,
  "paused": {
   "all": false,
   "stacks": []
  },
- "jobs": [
-  {
-   "stack": "100",
-   "step": 2,
-   "unit": "coord_solve",
-   "started": "2026-12-04T00:52:51Z",
-   "progress": "",
-   "cpu_idle_min": 0,
-   "file_idle_min": 0
-  }
- ],
+ "jobs": [],
  "stacks": {
   "30": {
    "phase": "boards",
@@ -1804,8 +1794,42 @@
    "stall_streak": 0
   }
  },
- "alerts": [],
- "recent_errors": [],
+ "alerts": [
+  {
+   "code": "coord_failed",
+   "severity": "warn",
+   "key": "100|2|coord_solve",
+   "msg": "coord_failed (실패 1번째, 5분 뒤 다시): RuntimeError: ft_solve.sh 실패 rc=1 (로그 /home/user/t2lab/logs/coord_ft100.log)",
+   "since": "2026-12-04T00:57:59Z",
+   "last": "2026-12-04T00:57:59Z",
+   "count": 1,
+   "ctx": {
+    "retry_in_min": 5
+   },
+   "log_file": "coord_ft100.log",
+   "log_tail": [
+    "",
+    "=== 2026-12-04T00:53:09Z ionice -c 3 nice -n 19 sh /home/user/t2lab/coord100/tools/gto_fulltree/ft_coord_setup.sh",
+    "   Compiling solver v0.1.0 (/home/user/calc/vendor/gtopen/crates/solver)",
+    "    Finished `release` profile [optimized] target(s) in 11.28s",
+    "FT_COORD_SETUP_OK",
+    "",
+    "=== 2026-12-04T00:53:21Z ionice -c 3 nice -n 19 sh /home/user/t2lab/coord100/tools/gto_fulltree/ft_solve.sh 2",
+    "tables: /home/user/t2lab/coord100/data/ft100/step2/tables/manifest.json",
+    "s2 solve to 50 2026-12-04T00:53:21Z"
+   ]
+  }
+ ],
+ "recent_errors": [
+  {
+   "t": "2026-12-04T00:57:59Z",
+   "key": "100|2|coord_solve",
+   "result": "error",
+   "err": "RuntimeError: ft_solve.sh 실패 rc=1 (로그 /home/user/t2lab/logs/coord_ft100.log)",
+   "fails": 1,
+   "retry_in_min": 5
+  }
+ ],
  "control": {
   "applied": {
    "c8": {
@@ -1993,5 +2017,7 @@
    "3way_7c6c4c"
   ]
  },
- "blocked": {}
+ "blocked": {
+  "100|2|coord_solve": "2026-12-04T01:02:59Z"
+ }
 }
