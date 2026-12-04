@@ -15,8 +15,8 @@
   "dou_max_simple": null,
   "rep_pass": 80,
   "rep_pass_strict": 80,
-  "dM_vs_prev_median": null,
-  "dM_vs_prev_max": null,
+  "dM_vs_prev_median": 0.4014159578587825,
+  "dM_vs_prev_max": 1.5005196231592541,
   "Dm_over_U_median": 1.0888507013469078,
   "Dm_over_U_max": 4.129918760529633,
   "sum_check_max": 5.8248584512199386e-05,
@@ -111,8 +111,8 @@
    "rule": "D/U 중앙값·D≤U 자리 수·dM_vs_prev_step 단계별 기록. 숫자 문턱은 문서에 없음(NC-2) → 판정에 쓰지 않음",
    "value": {
     "dou_median": 0.37534789825367143,
-    "dM_vs_prev_median": null,
-    "dM_vs_prev_max": null
+    "dM_vs_prev_median": 0.4014159578587825,
+    "dM_vs_prev_max": 1.5005196231592541
    },
    "ok": null,
    "source": "[U 11-12] NC-2",
@@ -261,7 +261,7 @@
    "pass_D_le_U": 65,
    "seats": 80,
    "dou_median": 0.37534789825367143,
-   "dM_vs_prev_median": null
+   "dM_vs_prev_median": 0.4014159578587825
   }
  ],
  "status": "continue"
