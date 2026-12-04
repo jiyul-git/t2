@@ -1,0 +1,70 @@
+{
+ "rule": "retry exploitability <=0.6% pot accepted (accepted_above_target), else terminal stays static (ft_judge = lab autopilot rule)",
+ "boards": {
+  "s3_t00_B/Qc4d4h": {
+   "first_pct_pot": 1.5164833960367274,
+   "retry_pct_pot": 0.588223472618804,
+   "accepted": true
+  },
+  "s3_t10_A/AdJs9h": {
+   "first_pct_pot": 0.4949628415973627,
+   "retry_pct_pot": 0.8512338883344467,
+   "accepted": false
+  },
+  "s3_t10_B/AcJd9s": {
+   "first_pct_pot": 0.4967450088968929,
+   "retry_pct_pot": 0.8516242587074667,
+   "accepted": false
+  },
+  "s3_t27_A/Js6h4s": {
+   "first_pct_pot": 0.6787297170481794,
+   "retry_pct_pot": 2.0152052237867273,
+   "accepted": false
+  },
+  "s3_t34_A/Qc4d2s": {
+   "first_pct_pot": 1.1598845818415704,
+   "retry_pct_pot": 0.7487889528038113,
+   "accepted": false
+  },
+  "s3_t34_A/Js6h4s": {
+   "first_pct_pot": 0.7681045316344915,
+   "retry_pct_pot": 1.2425290383063599,
+   "accepted": false
+  },
+  "s3_t34_A/Kc4h2h": {
+   "first_pct_pot": 0.44663096534664093,
+   "retry_pct_pot": 0.4924727378550437,
+   "accepted": true
+  },
+  "s3_t34_B/9h7s4d": {
+   "first_pct_pot": 1.4923790351934558,
+   "retry_pct_pot": 0.6183204148319024,
+   "accepted": false
+  },
+  "s3_t34_B/Qc4h3s": {
+   "first_pct_pot": 0.7010799708168339,
+   "retry_pct_pot": 0.3223568140625106,
+   "accepted": true
+  },
+  "s3_t34_B/8d4s2s": {
+   "first_pct_pot": 0.7084083331097877,
+   "retry_pct_pot": 0.8922349800248749,
+   "accepted": false
+  },
+  "s3_t36_A/Qc4d2s": {
+   "first_pct_pot": 0.7062087614173558,
+   "retry_pct_pot": 0.3465454553357437,
+   "accepted": true
+  },
+  "s3_t36_A/Kc4h2h": {
+   "first_pct_pot": 0.44239678380705016,
+   "retry_pct_pot": 0.7286021931139887,
+   "accepted": false
+  },
+  "s3_t36_B/Ad4s3s": {
+   "first_pct_pot": 0.3290556713568016,
+   "retry_pct_pot": 0.383447288432462,
+   "accepted": true
+  }
+ }
+}
