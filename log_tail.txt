@@ -1,6 +1,3 @@
-12-01 10:46:47 깃허브 읽기 실패(1번째, 다음에 다시): ls-remote 실패: fatal: unable to access 'https://github.com/jiyul-git/t2.git/': Could not resolve host: github.com
-12-01 10:47:53 control.json 읽기 실패: ls-remote 실패: fatal: unable to access 'https://github.com/jiyul-git/t2.git/': Could not resolve host: github.com
-12-01 10:47:53 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인
 12-01 11:18:38 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인
 12-01 11:49:20 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인
 12-01 12:19:44 감시: 60bb boards:7 → GitHub Actions 시작 claude/gha_ft_60_s7_12010319
@@ -198,3 +195,6 @@ RuntimeError: ft_solve.sh 실패 rc=1 (로그 /home/user/t2lab/logs/coord_ft100.
 12-05 03:06:34 업데이트 실패(826c715991) — 이전 버전 유지: Command '['/usr/bin/python3', '/home/user/t2lab/releases/826c715991/tools/gto_fulltree/lab_autopilot/autopilot.py', 'selfcheck']' timed out after 900 seconds
 12-05 03:06:41 시작: 스택 60 단계 9 board_1 (이어서(내 것))
 12-05 03:06:44 시작: 스택 60 단계 9 board_2 (이어서(내 것))
+12-05 03:06:52 ft60 보드 1: 시작/재개 — 남은 묶음 ['s9_t00_A']
+12-05 03:06:53 ft60 보드 2: 시작/재개 — 남은 묶음 ['s9_t00_B']
+12-05 03:28:14 업데이트 실패(7f7596d1b6) — 이전 버전 유지: Command '['/usr/bin/python3', '/home/user/t2lab/releases/7f7596d1b6/tools/gto_fulltree/lab_autopilot/autopilot.py', 'selfcheck']' timed out after 900 seconds
