@@ -181,9 +181,9 @@ function clearSeatClock(seat) {
   if (SEAT_CLOCKS[k]) { clearInterval(SEAT_CLOCKS[k]); delete SEAT_CLOCKS[k]; }
   delete SEAT_PAINT[k];
   const pod = document.querySelector(`.pod[data-slot="${seat}"]`);
-  const c = pod && pod.querySelector('.seatno > .actclock');
+  const c = pod && pod.querySelector('.meta > .actclock');
   if (c) c.remove();
-  const tag = pod && pod.querySelector('.seatno');
+  const tag = pod && pod.querySelector('.meta');
   if (tag) tag.classList.remove('ac-on');
 }
 
@@ -197,7 +197,7 @@ function seatClock(seat, startMs, baseMs, bankMs) {
   clearSeatClock(seat);
   const paint = () => {
     const pod = document.querySelector(`.pod[data-slot="${seat}"]`);
-    boxClockPaint(pod && pod.querySelector('.seatno'), startMs, baseMs, bankMs, serverNow());
+    boxClockPaint(pod && pod.querySelector('.meta'), startMs, baseMs, bankMs, serverNow());
   };
   paint();
   SEAT_PAINT[String(seat)] = paint;
@@ -522,7 +522,9 @@ function slotPos(slot, heroSlot, n, rfx, rfy) {
   const sn = Math.sin(th);
   // 위쪽이 여유로워서 맨 위 두 자리를 뺀 나머지를 조금씩 위로 올린다(아래로 갈수록 조금 더, 최대 약 3.8%).
   const lift = 2.2 * Math.max(0, sn + 0.94);
-  return { x: 50 + 42 * rfx * Math.cos(th), y: 44 + (sn < 0 ? 42 : 39) * rfy * sn - lift * rfy };
+  // 2026-12-05 테이블 확장: 펠트를 화면 가로에 가깝게 넓히고, 좌석을 레일 위로
+  // 당겨 8명 캐릭터의 팔·몸이 원목 레일에 걸치게 한다(가로 38%, 세로 37/36%).
+  return { x: 50 + 38 * rfx * Math.cos(th), y: 45 + (sn < 0 ? 37 : 36) * rfy * sn - lift * rfy };
 }
 
 /* 좌석 자리. 내 바로 양옆 아래 두 자리(시계방향 첫·마지막)는 테이블 바깥쪽으로 조금 뺀다

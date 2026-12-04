@@ -120,10 +120,10 @@ img, .portrait img, #app, .lounge-canvas, .lounge-fallback, .featured-thumb,
   pointer-events: none;
 }
 /* 레일: 원목 판자 결. #felt 앞에 깔아 펠트가 가운데를 덮는다.
-   inset 값은 theme.css 의 #felt(44px 50px 82px)와 짜을 맞춘 것 — #felt 여백을
+   inset 값은 theme.css 의 #felt(36px 22px 112px)와 짜을 맞춘 것 — #felt 여백을
    바꿀 때는 여기와 #feltstuds 도 같이 고친다. */
 #feltrail {
-  position: absolute; inset: 44px 50px 82px; margin: -16px;   /* #felt(theme) 바깥 16px */
+  position: absolute; inset: 36px 22px 112px; margin: -16px;   /* #felt(theme) 바깥 16px */
   border-radius: 46% / 35%;
   background-color: #8a5a34;
   background-image:
@@ -165,7 +165,7 @@ img, .portrait img, #app, .lounge-canvas, .lounge-fallback, .featured-thumb,
 }
 /* 레일 위 놋쇠 못: 펠트 바로 바깥 테를 도는 점선 (장식 전용, 좌표 영향 없음) */
 #feltstuds {
-  position: absolute; inset: 44px 50px 82px;
+  position: absolute; inset: 36px 22px 112px;
   border-radius: 46% / 35%;
   outline: 3px dotted #e8c46a80;
   outline-offset: 7px;
@@ -253,10 +253,10 @@ html[data-deck="ivory"] .card.back::after { background: var(--px-jade-2); border
   image-rendering: pixelated;
 }
 /* 자리별 원근: 먼(위) 자리는 조금 작고 가까운(아래) 자리는 조금 크다. */
-.pod[data-char="tiger"] .seatchar, .pod[data-char="crane"] .seatchar { transform: scale(.88); }
-.pod[data-char="warrior"] .seatchar, .pod[data-char="merchant"] .seatchar { transform: scale(.94); }
+.pod[data-char="tiger"] .seatchar, .pod[data-char="crane"] .seatchar { transform: scale(.93); }
+.pod[data-char="warrior"] .seatchar, .pod[data-char="merchant"] .seatchar { transform: scale(.97); }
 .pod[data-char="magpie"] .seatchar, .pod[data-char="fox"] .seatchar { transform: scale(1); }
-.pod[data-char="bear"] .seatchar, .pod[data-char="otter"] .seatchar { transform: scale(1.08); }
+.pod[data-char="bear"] .seatchar, .pod[data-char="otter"] .seatchar { transform: scale(1.04); }
 
 /* ---------- 좌석: 한지 이름패 + 액자 없는 캐릭터 ----------
    초상화는 나무 액자 안에 끼우지 않고 히어로(#heroavatar)처럼 테이블 위에
@@ -599,3 +599,27 @@ button .sub { color: #d8c7a2; }
 /* 아주 작은 글자는 9px 격자 폰트가 더 또렷하다. */
 .pod .seatno, .pod .pos, .pod .tag, .actclock .acnum, .seatno > .actclock .acnum,
 .chips .amt, #potsub { font-family: "Galmuri9", "Galmuri11", monospace; }
+
+/* ---------- 좌석 이름표 ----------
+   캐릭터 가슴에 홀카드, 그 바로 아래 이름표(포지션·스택). 봇 일련번호는 화면에서
+   걷어낸다 — 메모(✎) 창에 '플레이어 #pid' 로 남아 있고, 자리마다 붙은 긴 번호는
+   레퍼런스 시안의 이름 자리를 어지럽혔다(지율님 시안: 이름 + 금액만).
+   .seatno 는 액션 시계 자리로만 남는다: 평소엔 투명, 차례일 때만 이름표 위에
+   남은 초가 뜬다. */
+.pod .seatno { top: 58px; min-width: 40px; padding: 0 2px;
+  background: none; border-color: transparent; box-shadow: none; }
+.pod .seatno .nm { display: none; }
+.pod .seatno.ac-on { background: #182a25f2; border: 1px solid var(--px-gold-2); }
+.pod .meta { margin-top: 3px; }
+.pod .backs { top: 26px; }
+.pod .backs.reveal { top: 18px; }
+
+/* 낮은 화면(≤700px): 세로 여유가 없어 홀카드를 올리고, 이름표가 한 줄이 되므로
+   봇 일련번호는 숨긴다(액션 시계는 이름표 위에 그대로 남는다). */
+@media (max-height: 700px) {
+  .pod .meta { margin-top: 3px; }
+  .pod .backs { top: 20px; }
+  .pod .backs.reveal { top: 16px; }
+  .pod .seatno { top: 48px; background: none; border-color: transparent; box-shadow: none; }
+  .pod .seatno .nm { display: none; }
+}

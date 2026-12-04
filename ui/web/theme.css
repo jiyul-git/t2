@@ -3,7 +3,7 @@
 #app { max-width:520px; margin:auto; height:100dvh; background:linear-gradient(#111b1729,#151b1766),url("assets/hanok.png") center/cover; }
 #topbar { background:#152320ed; border-bottom-color:#cfa66a40; }
 #tablewrap { margin:22px 0 0; }
-#felt { inset:44px 50px 82px; border-radius:46% / 35%; border:2px solid #ccb17a;
+#felt { inset:36px 22px 112px; border-radius:46% / 35%; border:2px solid #ccb17a;
   background:radial-gradient(ellipse at 45% 30%,#347a70 0,#245e59 45%,#174642 100%);
   box-shadow:0 0 0 6px #3e3026,0 0 0 9px #a17d4f,0 0 0 12px #33281f,inset 0 0 28px #082c2d80,0 20px 32px #0008; }
 #felt::after { inset:10px; border-radius:inherit; border:1px solid #d9d0ac40; }
@@ -37,10 +37,10 @@
 .portrait img { position:absolute; height:auto; max-width:none; pointer-events:none; }
 .portrait-pupil { position:absolute; display:block; background:#282c2a; border-radius:45%;
   transform:translate(calc(-50% + var(--gaze-x,0px)),calc(-50% + var(--gaze-y,0px))); }
-.pod .seatno { position:static; transform:none; display:inline-block; margin-top:1px; padding:0 4px; background:#182a25ee; color:#cbd2bf; font-size:8px; }
+.pod .seatno { position:absolute; left:50%; top:58px; transform:translateX(-50%); display:inline-block; margin-top:0; padding:0 4px; background:#182a25ee; color:#cbd2bf; font-size:8px; }
 .pod .meta { margin-top:2px; }
-.pod .backs { top:-24px; }
-.pod .backs.reveal { top:-29px; }
+.pod .backs { top:28px; }
+.pod .backs.reveal { top:20px; }
 .pod .memo { z-index:7; }
 .pod .tag { right:0; }
 .pod.folded { opacity:.48; }

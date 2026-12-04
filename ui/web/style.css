@@ -148,7 +148,7 @@ input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-ca
 .pod .backs {
   position: absolute;
   left: 50%;
-  top: -22px;
+  top: 28px;              /* 가슴 높이 — 캐릭터가 카드를 손에 든 모습(레퍼런스) */
   transform: translateX(-50%);
 
   /*
@@ -157,12 +157,12 @@ input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-ca
    * 첫 카드 좌표는 한 픽셀도 바뀌지 않는다.
    */
   display: grid;
-  grid-template-columns: 22px 22px;
-  grid-template-rows: 31px;
-  width: 46px;
-  height: 31px;
+  grid-template-columns: 18px 18px;
+  grid-template-rows: 25px;
+  width: 38px;
+  height: 25px;
   gap: 2px;
-  z-index: 0;
+  z-index: 3;
 }
 
 /* 쇼다운 공개 — 뒷면이 앞면으로 돌아간다.
@@ -173,8 +173,8 @@ input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-ca
   display: flex;
   width: 55px;
   height: 37px;
-  z-index: 2;
-  top: -26px;
+  z-index: 3;
+  top: 20px;
   gap: 3px;
 }
 .pod.folded .backs.reveal { display: flex; }     /* 공개는 접힌 자리에도 보여야 한다 */
@@ -218,7 +218,7 @@ input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-ca
   white-space: nowrap;
 }
 .pod .memo {
-  position: absolute; left: -6px; top: 20px;
+  position: absolute; left: -8px; top: 2px;
   width: 26px; height: 26px; min-height: 26px; padding: 0; flex: none;
   border-radius: 50%; font-size: 13px; font-weight: 700; line-height: 1;
   background: rgba(10,22,18,.9); border: 1px solid var(--line); color: var(--dim);
@@ -399,7 +399,7 @@ input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-ca
   background: rgba(255,255,255,.05); box-shadow: none;
   border: 1px dashed rgba(255,255,255,.13);
 }
-.card.mini { --card-w: 22px; --card-h: 31px; border-radius: 3px; }
+.card.mini { --card-w: 18px; --card-h: 25px; border-radius: 3px; }
 .card.deal { animation: deal .32s ease-out backwards; }
 @keyframes deal {
   from { transform: translateY(-26px) rotateY(90deg); opacity: 0; }
@@ -661,8 +661,8 @@ button .sub { display: block; font-size: 11px; font-weight: 500; color: var(--di
 .pod .avatar.botavatar { z-index: 0; }
 .pod .meta { z-index: 2; }
 .pod .avatar.botavatar .seatchar {
-  position: absolute; left: 50%; bottom: -27px;
-  width: 72px; height: 78px; margin-left: -36px;
+  position: absolute; left: 50%; bottom: -21px;
+  width: 88px; height: 104px; margin-left: -44px;
   transform-origin: 50% 100%;
   pointer-events: none;
 }
@@ -672,7 +672,7 @@ button .sub { display: block; font-size: 11px; font-weight: 500; color: var(--di
 #heroavatar { position: relative; }
 #heroavatar .seatchar {
   position: absolute; left: 50%; bottom: -33px;
-  width: 84px; height: 96px; margin-left: -42px;
+  width: 96px; height: 112px; margin-left: -48px;
   pointer-events: none;
 }
 #heroavatar .seatchar img {
@@ -777,8 +777,8 @@ button .sub { display: block; font-size: 11px; font-weight: 500; color: var(--di
 #turnclock.ring.bank { background: conic-gradient(rgba(224,118,60,.45) var(--p, 100%), transparent 0); }
 
 /* 봇 시계는 이름표(T-########)를 감싼다. 남은 시간 글자는 이름표 자리에. HERO 시계는 내 정보 아래 숫자로. */
-#seats .pod .seatno { position: relative; left: 0; top: 0; overflow: visible; }
-.seatno > .actclock .acnum { left: 50%; bottom: auto; top: 50%; transform: translate(-50%, -50%);
+#seats .pod .seatno { position: absolute; left: 50%; top: 58px; transform: translateX(-50%); overflow: visible; }
+.meta > .actclock .acnum { left: 50%; bottom: -15px; transform: translateX(-50%);
   padding: 0 4px; border-radius: 4px; background: #182a25; font-size: 8px; line-height: 1.5; letter-spacing: 0; }
 /* 남은 시간 글자(TIME BANK / 마지막 10초)는 이름표 글자 자리에 대신 나온다 — 이름·포지션과 겹치지 않는다. */
 .seatno.ac-on > .nm { visibility: hidden; }

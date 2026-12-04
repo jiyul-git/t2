@@ -10,7 +10,7 @@
   python3 ui/tools/pixel_ui_gen.py --category bg_lounge            # 원본을 픽셀화만
   python3 ui/tools/pixel_ui_gen.py --category seat_char --target seat_tiger   # 좌석 캐릭터 한 명
   python3 ui/tools/pixel_ui_gen.py --all --force
-  python3 ui/tools/pixel_ui_gen.py --verify                        # 결과 해시 재확인
+  python3 ui/tools/pixel_ui_gen.py --verify                        # 해시 + 규격(크기·격자·투명) 대조
 
 파이프라인
   1) 생성 모드(edit/new): pixel_style.json 의 카테고리 프롬프트로 `images` 실행.
@@ -21,7 +21,7 @@
   3) 원본 파일 경로(dest)에 덮어쓰고 manifest 에 프롬프트·파라미터·해시를 남긴다.
 
 불변 규칙
-  - dest 의 픽셀 크기는 항상 원본과 같다. CSS·JS 가 쓰는 좌표·비율을 건드리지 않는다.
+  - dest 의 픽셀 크기는 항상 원본과 같다(새 에셋은 사양의 out_size). CSS·JS 가 쓰는 좌표·비율을 건드리지 않는다.
   - 왼쪽 위 픽셀 격자는 항상 같다: native_width 는 카테고리/에셋 단위로 고정.
   - 생성 자체는 모델에 따라 조금씩 달라질 수 있다. 그래서 '정규화'를 고정해
     결과의 격자·팔레트가 매번 같게 만들고, manifest 해시로 확인한다.
@@ -226,6 +226,34 @@ def normalize(src_path, dest_path, category, native_width, fmt=None, quantize=No
     }
 
 
+def spec_report(cfg, asset, path):
+    """파일이 사양(크기·격자·투명)에 맞는지 확인한다. --verify 가 해시와 함께 본다."""
+    from PIL import Image
+    problems = []
+    with Image.open(path) as im:
+        size = im.size
+        mode = im.mode
+        alpha = im.getchannel('A') if mode in ('RGBA', 'LA') else None
+        bbox = alpha.getbbox() if alpha is not None else None
+    want = tuple(asset.get('out_size') or ())
+    if want and size != want:
+        problems.append('크기 %dx%d (사양 %dx%d)' % (size[0], size[1], want[0], want[1]))
+    box = asset.get('native_box')
+    if box:
+        ratio = size[0] / size[1]
+        want_ratio = box[0] / box[1]
+        if abs(ratio - want_ratio) > 0.02:
+            problems.append('비율 %.3f (격자 %.3f)' % (ratio, want_ratio))
+    if asset['category'] == 'seat_char':
+        if alpha is None:
+            problems.append('알파 없음')
+        elif not bbox:
+            problems.append('빈 그림')
+        elif bbox[2] - bbox[0] < want[0] * 0.5:
+            problems.append('실루엣 폭 %dpx (너무 좁음)' % (bbox[2] - bbox[0]))
+    return problems
+
+
 def sha256(path):
     h = hashlib.sha256()
     with open(path, 'rb') as f:
@@ -306,6 +334,7 @@ def main(argv=None):
 
     man = load_manifest()
     if args.verify:
+        by_dest = {a['dest']: a for a in cfg['assets']}
         bad = 0
         for dest, rec in sorted(man['assets'].items()):
             path = os.path.join(ROOT, dest)
@@ -313,9 +342,11 @@ def main(argv=None):
                 print('MISSING %s' % dest); bad += 1; continue
             got = sha256(path)
             ok = got == rec.get('sha256')
-            print('%s %s' % ('OK  ' if ok else 'DIFF', dest))
-            bad += 0 if ok else 1
-        print('%d개 확인, %d개 불일치' % (len(man['assets']), bad))
+            notes = spec_report(cfg, by_dest[dest], path) if dest in by_dest else []
+            print('%s %s%s' % ('OK  ' if ok and not notes else 'DIFF', dest,
+                               ('  ' + '; '.join(notes)) if notes else ''))
+            bad += 0 if ok and not notes else 1
+        print('%d개 확인, %d개 불일치 (해시·규격)' % (len(man['assets']), bad))
         return 1 if bad else 0
 
     if not args.category:
