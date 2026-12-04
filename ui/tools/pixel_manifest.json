@@ -18,15 +18,15 @@
   "ui/web/assets/pixel/badge_spade.png": {
    "category": "card_badge",
    "dither": "none",
-   "mode": "new",
+   "mode": "normalize",
    "native_width": 32,
    "origin": null,
    "palette_size": 53,
    "prompt": "16-bit SNES-era Korean RPG pixel art, crisp limited palette, chunky square pixels, bold dark ink outlines, flat cel shading with two or three tone steps, warm hanji ivory and jade green with dancheong red and gold accents, no gradients, no blur, no anti-aliasing, no text. A small spade card-suit emblem carved from dancheong-painted wood with a gold rim. Centered on a fully transparent background, single object only, no frame. No text, no watermark, no signature, no border.",
-   "sha256": "48f19ae416bc2f1a00d25fc523a9c9747f3a3edf8ffeb954fe79425770835f95",
+   "sha256": "7cd7afe230b7e1ba35812a4ef77890ed97bf4ae9b6c0d9488c9b654935e8c918",
    "size": [
-    1254,
-    1254
+    64,
+    64
    ],
    "source": ".pixel_tmp/card_badge_badge_spade.png"
   },

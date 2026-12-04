@@ -314,6 +314,12 @@ def main(argv=None):
                 except Exception:
                     pass
 
+        if not asset.get('source'):
+            # 새로 만드는 에셋은 사양에 적힌 출력 크기를 쓴다(지킬 원본이 없으므로).
+            osz = asset.get('out_size') or category.get('out_size')
+            if osz:
+                out_size = tuple(osz)
+
         mode = 'normalize' if args.no_generate else category.get('mode', 'edit')
         print('[%s] %s (%s)' % (asset['category'], asset['target'], mode))
         base = src
