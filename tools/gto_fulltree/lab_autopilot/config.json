@@ -87,10 +87,7 @@
    "coord_actions": false,
    "coord_branch": "claude/ft40_coord",
    "cfg_file": "cfg_p40_o25.json",
-   "judge": {},
-   "prepare_env": {
-    "FT_SESSIONS": "999"
-   }
+   "judge": {}
   },
   "60": {
    "enabled": true,
