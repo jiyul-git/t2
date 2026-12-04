@@ -1,13 +1,3 @@
-11-30 12:37:33 감시: 100bb step:1 → GitHub Actions 시작 claude/gha_step_100_s2_11300337
-11-30 13:41:54 감시: 100bb step:1 → GitHub Actions 시작 claude/gha_step_100_s2_11300441
-11-30 14:45:51 끝: ('30', 2, 'board_5')
-11-30 14:46:18 감시: 100bb step:1 → GitHub Actions 시작 claude/gha_step_100_s2_11300546
-11-30 14:56:44 끝: ('30', 2, 'board_6')
-11-30 14:56:47 봇을 다시 시작합니다(새 코드 3fdedae1f0)
-11-30 14:56:53 lab autopilot 시작 (live) 코어 6, 보드 2×워커 3, nice 19, 코드 3fdedae1f0
-11-30 14:56:56 감시 60 읽기 실패: 'Hub' object has no attribute 'heads'
-11-30 14:56:56 감시 100 읽기 실패: 'Hub' object has no attribute 'heads'
-11-30 15:12:03 새 봇 코드 4e39956370 자체 점검 통과 — 진행 중인 묶음이 끝나는 대로 교체
 11-30 15:12:07 봇을 다시 시작합니다(새 코드 4e39956370)
 11-30 15:12:11 lab autopilot 시작 (live) 코어 6, 보드 2×워커 3, nice 19, 코드 4e39956370
 11-30 15:12:14 감시 60 읽기 실패: 'Hub' object has no attribute 'heads'
@@ -198,3 +188,13 @@ RuntimeError: ft_solve.sh 실패 rc=1 (로그 /home/user/t2lab/logs/coord_ft100.
 12-04 09:57:59 실패(1번째) ('100', 2, 'coord_solve'): error RuntimeError: ft_solve.sh 실패 rc=1 (로그 /home/user/t2lab/logs/coord_ft100.log) — 5분 뒤 다시
 12-04 09:58:05 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인
 12-04 10:29:40 시작: 스택 100 단계 2 coord_solve (단계 2 표는 있음, 트리 풀이 없음)
+12-04 10:29:43 일 실패 ('100', 2, 'coord_solve')
+Traceback (most recent call last):
+  File "/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py", line 755, in run
+    self.result = self.fn(self)
+  File "/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py", line 1297, in job_coord
+    self.do_solve(S, k, sc, W, g, L, paths)
+  File "/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py", line 1385, in do_solve
+    raise RuntimeError('ft_solve.sh 실패 rc=%s (로그 %s)' % (rc, L))
+RuntimeError: ft_solve.sh 실패 rc=1 (로그 /home/user/t2lab/logs/coord_ft100.log)
+12-04 10:34:47 실패(2번째) ('100', 2, 'coord_solve'): error RuntimeError: ft_solve.sh 실패 rc=1 (로그 /home/user/t2lab/logs/coord_ft100.log) — 15분 뒤 다시
