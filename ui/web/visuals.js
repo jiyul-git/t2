@@ -92,12 +92,16 @@
     if (heroSlot == null) return SEAT_CHAR_BY_BUCKET[1];
     const off = ((Number(slot) - Number(heroSlot)) % total + total) % total;
     if (!off) return 'hero';
-    // n=9 이면 자리 각도가 40° 간격이라 순서대로 1..8 이 된다. 그 밖의 인원에서는
-    // 9인 기준 각도(off*360/n)를 가장 가까운 8방위로 반올림한다.
-    let b = Math.round(off * 9 / total);
-    if (b < 1) b = 1;
-    if (b > 8) b = 8;
-    return SEAT_CHAR_BY_BUCKET[b];
+    // 자리 각도(화면 기준: 0=오른쪽, 90=아래). app.js slotPos 와 같은 식이라
+    // 인원이 9가 아니어도(6·8인) 그 자리가 실제로 놓이는 방향과 맞는 몸을 고른다.
+    const deg = 90 - off * 360 / total;
+    let best = 1, bestD = Infinity;
+    for (let b = 1; b <= 8; b++) {
+      const target = 50 - (b - 1) * 40;             // 9인 테이블의 8방위 각도
+      const d = Math.abs(((deg - target) % 360 + 540) % 360 - 180);
+      if (d < bestD) { bestD = d; best = b; }
+    }
+    return SEAT_CHAR_BY_BUCKET[best];
   }
   function seatAvatarHTML(key) {
     const k = key || 'otter';
