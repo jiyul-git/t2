@@ -1,10 +1,10 @@
 {
  "schema": "lab_status_v1",
- "status": "warn",
- "time": "2026-12-04T07:40:55Z",
+ "status": "error",
+ "time": "2026-12-04T07:46:07Z",
  "host": "DESKTOP-FUUG7O5",
  "owner": "t2-lab",
- "uptime_h": 2.7,
+ "uptime_h": 2.8,
  "mode": "live",
  "code_release": "8763b06cd4",
  "code_sha": "8763b06cd",
@@ -14,7 +14,7 @@
  },
  "cpu": {
   "budget": 6,
-  "in_use": 6,
+  "in_use": 3,
   "load": [
    0.5185546875,
    0.57763671875,
@@ -22,7 +22,7 @@
   ]
  },
  "mem_avail_gb": null,
- "disk_free_gb": 71.4,
+ "disk_free_gb": 70.2,
  "paused": {
   "all": false,
   "stacks": []
@@ -35,16 +35,7 @@
    "started": "2026-12-04T07:40:52Z",
    "progress": "",
    "cpu_idle_min": 0,
-   "file_idle_min": 0
-  },
-  {
-   "stack": "100",
-   "step": 2,
-   "unit": "coord_solve",
-   "started": "2026-12-04T07:40:55Z",
-   "progress": "",
-   "cpu_idle_min": 0,
-   "file_idle_min": 0
+   "file_idle_min": 4
   }
  ],
  "stacks": {
@@ -1093,6 +1084,46 @@
  },
  "alerts": [
   {
+   "code": "coord_failed",
+   "severity": "error",
+   "key": "100|2|coord_solve",
+   "msg": "coord_failed (실패 5번째, 720분 뒤 다시): RuntimeError: ft_solve.sh 실패 rc=1 (로그 /home/user/t2lab/logs/coord_ft100.log)",
+   "since": "2026-12-04T07:46:03Z",
+   "last": "2026-12-04T07:46:03Z",
+   "count": 1,
+   "ctx": {
+    "retry_in_min": 720
+   },
+   "log_file": "coord_ft100.log",
+   "log_tail": [
+    "",
+    "=== 2026-12-04T00:53:09Z ionice -c 3 nice -n 19 sh /home/user/t2lab/coord100/tools/gto_fulltree/ft_coord_setup.sh",
+    "   Compiling solver v0.1.0 (/home/user/calc/vendor/gtopen/crates/solver)",
+    "    Finished `release` profile [optimized] target(s) in 11.28s",
+    "FT_COORD_SETUP_OK",
+    "",
+    "=== 2026-12-04T00:53:21Z ionice -c 3 nice -n 19 sh /home/user/t2lab/coord100/tools/gto_fulltree/ft_solve.sh 2",
+    "tables: /home/user/t2lab/coord100/data/ft100/step2/tables/manifest.json",
+    "s2 solve to 50 2026-12-04T00:53:21Z",
+    "",
+    "=== 2026-12-04T01:29:41Z ionice -c 3 nice -n 19 sh /home/user/t2lab/coord100/tools/gto_fulltree/ft_solve.sh 2",
+    "tables: /home/user/t2lab/coord100/data/ft100/step2/tables/manifest.json",
+    "s2 solve to 50 2026-12-04T01:29:41Z",
+    "",
+    "=== 2026-12-04T02:06:26Z ionice -c 3 nice -n 19 sh /home/user/t2lab/coord100/tools/gto_fulltree/ft_solve.sh 2",
+    "tables: /home/user/t2lab/coord100/data/ft100/step2/tables/manifest.json",
+    "s2 solve to 50 2026-12-04T02:06:26Z",
+    "",
+    "=== 2026-12-04T03:40:40Z ionice -c 3 nice -n 19 sh /home/user/t2lab/coord100/tools/gto_fulltree/ft_solve.sh 2",
+    "tables: /home/user/t2lab/coord100/data/ft100/step2/tables/manifest.json",
+    "s2 solve to 50 2026-12-04T03:40:40Z",
+    "",
+    "=== 2026-12-04T07:40:56Z ionice -c 3 nice -n 19 sh /home/user/t2lab/coord100/tools/gto_fulltree/ft_solve.sh 2",
+    "tables: /home/user/t2lab/coord100/data/ft100/step2/tables/manifest.json",
+    "s2 solve to 50 2026-12-04T07:40:56Z"
+   ]
+  },
+  {
    "code": "bot_restarted",
    "severity": "warn",
    "key": "bot",
@@ -1103,16 +1134,6 @@
    "ctx": {},
    "log_file": "main.log",
    "log_tail": [
-    "12-01 03:04:54 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
-    "12-01 03:35:39 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
-    "12-01 04:06:00 감시: 60bb boards:7 → GitHub Actions 시작 claude/gha_ft_60_s7_11301905",
-    "12-01 04:06:38 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
-    "12-01 04:37:26 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
-    "12-01 05:08:10 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
-    "12-01 05:39:04 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
-    "12-01 06:09:58 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
-    "12-01 06:40:51 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
-    "12-01 07:11:53 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
     "12-01 07:42:34 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
     "12-01 08:13:21 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
     "12-01 08:44:00 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
@@ -1302,11 +1323,30 @@
     "12-04 15:38:27 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
     "12-04 16:09:37 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
     "12-04 16:40:52 시작: 스택 60 단계 9 coord_solve (단계 9 표는 있음, 트리 풀이 없음)",
-    "12-04 16:40:55 시작: 스택 100 단계 2 coord_solve (단계 2 표는 있음, 트리 풀이 없음)"
+    "12-04 16:40:55 시작: 스택 100 단계 2 coord_solve (단계 2 표는 있음, 트리 풀이 없음)",
+    "12-04 16:40:58 일 실패 ('100', 2, 'coord_solve')",
+    "Traceback (most recent call last):",
+    "  File \"/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py\", line 755, in run",
+    "    self.result = self.fn(self)",
+    "  File \"/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py\", line 1297, in job_coord",
+    "    self.do_solve(S, k, sc, W, g, L, paths)",
+    "  File \"/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py\", line 1385, in do_solve",
+    "    raise RuntimeError('ft_solve.sh 실패 rc=%s (로그 %s)' % (rc, L))",
+    "RuntimeError: ft_solve.sh 실패 rc=1 (로그 /home/user/t2lab/logs/coord_ft100.log)",
+    "12-04 16:46:03 실패(5번째) ('100', 2, 'coord_solve'): error RuntimeError: ft_solve.sh 실패 rc=1 (로그 /home/user/t2lab/logs/coord_ft100.log) — 720분 뒤 다시"
    ]
   }
  ],
- "recent_errors": [],
+ "recent_errors": [
+  {
+   "t": "2026-12-04T07:46:03Z",
+   "key": "100|2|coord_solve",
+   "result": "error",
+   "err": "RuntimeError: ft_solve.sh 실패 rc=1 (로그 /home/user/t2lab/logs/coord_ft100.log)",
+   "fails": 5,
+   "retry_in_min": 720
+  }
+ ],
  "control": {
   "applied": {
    "c9": {
@@ -1494,5 +1534,7 @@
    "3way_7c6c4c"
   ]
  },
- "blocked": {}
+ "blocked": {
+  "100|2|coord_solve": "2026-12-04T19:46:03Z"
+ }
 }
