@@ -1,11 +1,3 @@
-11-29 04:21:19 감시 100 읽기 실패: 'Hub' object has no attribute 'heads'
-11-29 04:31:09 새 봇 코드 919ad4d373 자체 점검 통과 — 진행 중인 묶음이 끝나는 대로 교체
-11-29 04:31:13 봇을 다시 시작합니다(새 코드 919ad4d373)
-11-29 04:31:16 lab autopilot 시작 (live) 코어 6, 보드 2×워커 3, nice 19, 코드 919ad4d373
-11-29 04:31:19 감시 60 읽기 실패: 'Hub' object has no attribute 'heads'
-11-29 04:31:19 감시 100 읽기 실패: 'Hub' object has no attribute 'heads'
-11-29 04:36:13 특별 작업 시작: {'id': '3way_AcKhJd', 'kind': '3way_full', 'board': 'AcKhJd', 'iters': 300}
-11-29 05:33:02 감시: 60bb step:6 → GitHub Actions 시작 claude/gha_step_60_s7_11282032
 11-29 15:31:48 끝: ('special', 0, '3way_AcKhJd')
 11-29 15:32:08 특별 작업 시작: {'id': '3way_7c6c4c', 'kind': '3way_full', 'board': '7c6c4c', 'iters': 300}
 11-30 01:59:20 감시: 100bb step:1 → GitHub Actions 시작 claude/gha_step_100_s2_11291659
@@ -198,3 +190,11 @@ fatal: error reading section header 'acknowledgments'
 12-04 06:40:12 끝: ('60', 8, 'board_10')
 12-04 06:40:16 시작: 스택 60 단계 8 board_10 (이어서(내 것))
 12-04 06:45:20 끝: ('60', 8, 'board_10')
+12-04 06:46:18 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인
+12-04 07:17:34 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인
+12-04 07:48:44 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인
+12-04 08:19:38 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인
+12-04 08:50:31 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인
+12-04 09:21:40 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인
+12-04 09:52:46 원격 명령 c22 stack → OK 스택 100 설정 {'coord_actions': True, 'supervise': False, 'enabled': True, 'boards': True}
+12-04 09:52:51 시작: 스택 100 단계 2 coord_solve (단계 2 표는 있음, 트리 풀이 없음)
