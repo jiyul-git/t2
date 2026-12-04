@@ -174,3 +174,60 @@ FT 버블에서는 hand-for-hand로 모든 테이블이 한 핸드씩 끝날 때
 
 ### UI 71 — 히어로 15초 액션 제한
 히어로의 액션창이 실제로 열린 순간 서버가 15초 deadline을 만든다. 카드 딜/앞선 봇 액션 재생 시간은 포함하지 않는다. 같은 decision token을 새로고침하거나 다시 렌더해도 deadline은 연장되지 않는다. 남은 시간은 액션바 위에 표시하고 15초가 끝나면 자동 폴드한다. 늦게 도착한 콜/레이즈도 서버가 deadline을 다시 확인해 폴드로 바꾼다. 해당 decision에서 fold가 노출되지 않는 무료 체크 상황만 check를 안전 fallback으로 쓴다. 테스트에서는 `T2_HERO_ACTION_SECONDS`로 시간을 줄일 수 있고 기본값은 15초다.
+
+## 한국풍 16비트 픽셀 UI (2026-12-05, `feat/pixel-korean-ui`)
+
+화면 위치·크기·메시지 창·액션바 배치를 **하나도 바꾸지 않고** 색·테두리·글꼴·에셋만
+한국풍 16비트 픽셀로 갈아 끼운 스킨이다. 기존 `style.css`·`theme.css`·`lobby.css`
+뒤에 두 장을 더 읽는다.
+
+| 파일 | 역할 |
+| --- | --- |
+| `ui/web/pixel.css` | 게임 테이블 스킨 (펠트·좌석 이름패·카드·칩·액션바·메시지 창·순위 창) |
+| `ui/web/pixel-lobby.css` | 로비·라운지 스킨 (상단 바·대회 카드·시트·하단 메뉴) |
+| `ui/web/assets/fonts/` | Galmuri11 / Galmuri11 Bold / Galmuri9 (SIL OFL 1.1), 라이선스 동봉 |
+| `ui/web/assets/pixel/badge_spade.png` | 로비 로고 스페이드 문장 |
+
+- 두 CSS 는 **표현만** 바꾼다. `position`·`inset`·`width/height`·`display`·`flex`·
+  `gap`·애니메이션 길이·z-index 는 원본 값을 건드리지 않는다(예외: 낮은 화면에서
+  이름표 글자가 넘치지 않도록 `.pod .meta` 폭만 보정).
+- 라운지 3D 장면은 그대로 두고, 배경 레이어와 캐릭터 아틀라스만 픽셀로 구웠다.
+  좌표·프레임 계산이 원본과 같아야 하므로 이 에셋들은 **재생성하지 않고 정규화만**
+  한다(`mode: normalize`).
+
+### 픽셀 에셋 생성 도구
+
+같은 결과를 다시 뽑을 수 있도록 생성 프롬프트와 후처리를 한 사양에 묶었다.
+
+```sh
+# 목록
+python3 ui/tools/pixel_ui_gen.py --list
+
+# 프롬프트·파이프라인만 확인 (images 호출 없음)
+python3 ui/tools/pixel_ui_gen.py --category portrait --target 01 --dry-run
+
+# 초상화 한 장 다시 만들기 (기존 이미지를 밑그림으로 쓰는 edit 모드)
+python3 ui/tools/pixel_ui_gen.py --category portrait --target 01 --force
+
+# 라운지 배경처럼 구도가 고정된 에셋: 생성 없이 픽셀화만
+python3 ui/tools/pixel_ui_gen.py --category bg_lounge --force
+
+# 전체 재생성 / 결과 해시 확인
+python3 ui/tools/pixel_ui_gen.py --category all --force
+python3 ui/tools/pixel_ui_gen.py --verify
+```
+
+- 사양: `ui/tools/pixel_style.json`
+  - 53색 고정 팔레트(옻칠 목재·한지·비취/청자·단청·놋쇠 금·먹).
+  - 카테고리별 프롬프트 접두/접미(`portrait`, `bg_airport`, `bg_lounge`, `bg_table`,
+    `card_badge`, `mockup`)와 픽셀 격자 크기(`native_width`), 출력 포맷.
+  - 에셋마다 `source`/`dest`/`subject`/`native_width`.
+- 파이프라인: `images` 생성(또는 기존 이미지 사용) → BOX 다운스케일 →
+  고정 팔레트 `quantize(dither=none)` → **원본과 같은 크기로 NEAREST 업스케일** →
+  알파 0/255 정리 → PNG/WebP(lossless) 저장.
+- `dest` 크기는 항상 원본과 같다. CSS·JS 가 쓰는 좌표·비율을 건드리지 않기 위해서다.
+- 생성 모델은 실행마다 조금 다를 수 있지만, 정규화(격자·팔레트)가 고정이라 결과의
+  픽셀 격자와 색은 같다. 각 결과의 프롬프트·파라미터·SHA-256 은
+  `ui/tools/pixel_manifest.json` 에 남고 `--verify` 로 대조한다.
+- 초상화는 생성 결과가 흰 배경으로 돌아오므로 `alpha_key` 로 **테두리와 이어진
+  배경만** 투명하게 판다(눈동자 흰자는 외곽선 안에 갇혀 있어 남는다).

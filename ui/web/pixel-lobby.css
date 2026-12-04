@@ -1,0 +1,266 @@
+/* ============================================================================
+   T2 로비·라운지 한국풍 16비트 픽셀 스킨 (표현 전용)
+   ----------------------------------------------------------------------------
+   lobby.css 의 배치·크기·시트 동작은 그대로 두고 색·테두리·글꼴만 바꾼다.
+   라운지 장면(canvas)은 3D 레이어를 그대로 쓰고, 배경·캐릭터 그림만 픽셀로
+   구워 두었으므로 좌표가 어긋나지 않는다.
+   ========================================================================== */
+@font-face {
+  font-family: "Galmuri11";
+  src: url("assets/fonts/Galmuri11.woff2") format("woff2");
+  font-weight: 400 600; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Galmuri11";
+  src: url("assets/fonts/Galmuri11-Bold.woff2") format("woff2");
+  font-weight: 700 1000; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Galmuri9";
+  src: url("assets/fonts/Galmuri9.woff2") format("woff2");
+  font-weight: 400 1000; font-style: normal; font-display: swap;
+}
+
+:root {
+  --px-ink: #0b0d0c;
+  --px-ink-2: #17110c;
+  --px-wood: #4a2f1e;
+  --px-wood-2: #6b442a;
+  --px-gold: #e8c46a;
+  --px-gold-2: #c9a24a;
+  --px-gold-3: #9a7228;
+  --px-hanji: #f4e8c8;
+  --px-hanji-2: #d8c7a2;
+  --px-jade: #2e6e5e;
+  --px-jade-2: #1f5347;
+  --px-red: #b23a2e;
+  --px-red-2: #8f2a22;
+  --px-teal: #2f7f86;
+
+  /* lobby.css 가 쓰는 변수도 같은 팔레트로 */
+  --bg: #0b1512;
+  --panel: #1b130d;
+  --panel2: #241811;
+  --line: #8a6a3c;
+  --felt: #1f5347;
+  --gold: #e8c46a;
+  --text: #f7eed6;
+  --muted: #cbbd9d;
+  --danger: #d4694f;
+  --paper: #f7eed6;
+  --paper-ink: #17110c;
+  --lounge-floor: #14100c;
+  --lounge-glow: #c9a24a;
+  --lounge-window: #2f7f86;
+}
+
+html, body {
+  font-family: "Galmuri11", "Noto Sans KR", system-ui, sans-serif;
+  background: #0b0d0c;
+  color: var(--text);
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+button, input, select { font-family: inherit; }
+img, canvas, .card-illustration img, .featured-thumb, .avatarChoices img,
+.avatarPreview img, .deckSample { image-rendering: pixelated; }
+
+body {
+  background:
+    linear-gradient(#0b1512cc, #0b0d0cf2),
+    url("assets/hanok.png") center top / cover fixed;
+}
+
+/* 페이지 바탕: 청자빛 어둠 + 단청 격자 실 */
+#lobby {
+  background:
+    repeating-linear-gradient(45deg, #ffffff05 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(-45deg, #00000014 0 1px, transparent 1px 7px),
+    linear-gradient(180deg, #0e2a25e6 0, #0b1c18f2 46%, #0b0d0c 100%);
+}
+html[data-airport-theme="day"] #lobby {
+  background:
+    repeating-linear-gradient(45deg, #ffffff06 0 1px, transparent 1px 7px),
+    linear-gradient(180deg, #1f5347e6 0, #143a33f2 50%, #0b0d0c 100%);
+}
+
+/* ---------- 상단 바 ---------- */
+.top {
+  background: linear-gradient(#2b2018, #17110c);
+  border-bottom: 3px solid var(--px-ink);
+  box-shadow: inset 0 -3px 0 var(--px-wood-2), inset 0 -4px 0 var(--px-gold-2);
+}
+.brand {
+  color: var(--px-gold); font-weight: 900; letter-spacing: 0;
+  text-shadow: 2px 2px 0 #00000099;
+}
+.brand span {
+  display: inline-block; width: 1em; height: 1em; color: transparent;
+  background: url("assets/pixel/badge_spade.png") center / contain no-repeat;
+  vertical-align: -0.1em; margin-right: .12em;
+}
+.strap { color: var(--px-gold-2); letter-spacing: .18em; }
+.walletBadge {
+  background: var(--px-wood); border: 2px solid var(--px-gold-2); border-radius: 2px;
+  color: var(--px-gold); box-shadow: inset 0 2px 0 #a9714a55, 0 2px 0 #0b0d0c;
+}
+.walletBadge b { color: var(--px-hanji); }
+.header-profile { color: var(--px-gold); text-shadow: 1px 1px 0 #00000099; }
+
+/* ---------- 라운지 장면 ---------- */
+.airport-scene { background: #0b0d0c; }
+.airport-scene::after {
+  background: linear-gradient(180deg, transparent 0%, #14100c99 60%, #14100c 100%);
+}
+.airport-scene-copy h1 {
+  color: var(--px-gold);
+  text-shadow: 2px 2px 0 #0b0d0c, 0 0 12px #00000088;
+  letter-spacing: 0;
+}
+.airport-scene-copy p { color: #e8dcc0; }
+
+/* ---------- 추천 대회 ---------- */
+.featured {
+  border: 3px solid var(--px-ink); border-radius: 3px;
+  background: linear-gradient(#241811, #17110c);
+  box-shadow: inset 0 0 0 2px var(--px-wood-2), inset 0 0 0 3px var(--px-gold-3),
+              0 4px 0 #00000066;
+}
+.featured-top { color: var(--px-gold); letter-spacing: 0; }
+.featured-meta { color: #9ad0bd; }
+.featured-detail {
+  background: var(--px-hanji); color: var(--px-ink-2);
+  border-radius: 2px; border: 2px solid var(--px-ink);
+  box-shadow: inset 0 0 0 1px var(--px-hanji-2);
+}
+.featured-detail h2 { color: var(--px-ink-2); letter-spacing: 0; }
+.featured-detail p { color: #6b5a3c; }
+.featured-stat { border-left: 2px solid #d8c7a2; }
+.featured-stat span { color: #7a683f; }
+.featured-stat strong { color: var(--px-ink-2); }
+.featured-status {
+  background: var(--px-jade); color: var(--px-hanji); border: 2px solid var(--px-ink);
+  border-radius: 2px;
+}
+.featured-button {
+  background: linear-gradient(#f6e3a8 0 58%, var(--px-gold) 58%);
+  border: 2px solid var(--px-ink); border-radius: 2px;
+  color: var(--px-ink-2);
+  box-shadow: inset 0 -2px 0 var(--px-gold-2), 0 3px 0 #0b0d0c;
+  animation: none;
+}
+
+/* ---------- 예정된 대회 ---------- */
+.section h2 { color: var(--px-gold); letter-spacing: 0; }
+.tabs button {
+  border: 2px solid var(--px-ink); border-radius: 2px;
+  background: var(--px-wood); color: var(--px-hanji);
+  box-shadow: inset 0 2px 0 #a9714a55;
+}
+.tabs button.active {
+  background: linear-gradient(#f6e3a8 0 58%, var(--px-gold) 58%);
+  border-color: var(--px-ink); color: var(--px-ink-2);
+}
+.card {
+  background: var(--px-hanji);
+  border: 2px solid var(--px-ink); border-radius: 2px;
+  box-shadow: inset 0 0 0 1px var(--px-hanji-2), 0 3px 0 #00000088;
+  color: var(--px-ink-2);
+}
+.card::after { display: none; }
+.card h3 { color: var(--px-ink-2); letter-spacing: 0; }
+.card .desc { color: #6b5a3c; }
+.card .tag { background: var(--px-jade); color: var(--px-hanji); border-radius: 1px; }
+.card .fact b { color: var(--px-ink-2); }
+.card .fact span { color: #7a683f; }
+.card .startTime { color: var(--px-red-2); }
+.card-illustration { border-right: 2px solid var(--px-ink); }
+
+.current {
+  background: linear-gradient(#241811, #17110c); border: 2px solid var(--px-gold-3);
+  border-radius: 2px; box-shadow: inset 0 0 0 1px #c9a24a44;
+}
+.current h3 { color: var(--px-hanji); }
+.current .kicker { color: var(--px-gold); }
+.current button {
+  border-radius: 2px; border: 2px solid var(--px-ink);
+  background: linear-gradient(#f6e3a8 0 58%, var(--px-gold) 58%);
+  color: var(--px-ink-2); box-shadow: 0 3px 0 #0b0d0c;
+}
+
+/* ---------- 시트(참가·지갑·프로필) ---------- */
+.sheetWrap { background: #0b0d0ccc; }
+.sheet {
+  background: linear-gradient(#241811, #17110c);
+  border: 3px solid var(--px-ink); border-radius: 3px;
+  box-shadow: inset 0 0 0 2px var(--px-wood-2), inset 0 0 0 3px var(--px-gold-3),
+              0 0 0 3px #0b0d0c, 0 18px 0 #00000066;
+  color: var(--px-hanji);
+}
+.sheet::before { background: var(--px-gold-3); border-radius: 0; }
+.sheet h2 { color: var(--px-gold); }
+.close {
+  border: 2px solid var(--px-ink); border-radius: 2px;
+  background: var(--px-wood); color: var(--px-hanji);
+}
+.joinTitle p, .rulesNote, .deleteWarn { color: #d8c7a2; }
+.joinFacts span {
+  border: 2px solid #4a3a28; border-radius: 2px; background: #1b130d; color: #e8dcc0;
+}
+.inputLabel { color: #d8c7a2; }
+.inputLabel input, .settingsGrid select {
+  border: 2px solid #4a3a28; border-radius: 2px; background: #0f0b08; color: var(--px-hanji);
+}
+.join {
+  border: 2px solid var(--px-ink); border-radius: 2px;
+  background: linear-gradient(#f6e3a8 0 58%, var(--px-gold) 58%);
+  color: var(--px-ink-2); box-shadow: inset 0 -2px 0 var(--px-gold-2), 0 3px 0 #0b0d0c;
+}
+.secondaryAction {
+  border: 2px solid #4a3a28; border-radius: 2px; background: var(--px-wood); color: var(--px-hanji);
+}
+.dangerAction { border: 2px solid var(--px-ink); border-radius: 2px; background: #3a1512; color: #f0a189; }
+.quick button { border: 2px solid #4a3a28; border-radius: 2px; background: #1b130d; color: var(--px-hanji); }
+.quick button.active { border-color: var(--px-gold); color: var(--px-gold); }
+.joinHint { color: #f0a189; }
+.cost { color: var(--px-gold); }
+.walletRow { border-bottom: 2px solid #4a3a28; color: var(--px-hanji); }
+.walletRow small { color: #b9a37c; }
+.profileLabel { color: #d8c7a2; }
+.avatarPreview { border: 3px solid var(--px-ink); border-radius: 3px; background: var(--px-wood); box-shadow: inset 0 0 0 2px var(--px-gold-2); }
+.avatarChoices button { border: 2px solid #4a3a28; border-radius: 2px; background: #1b130d; }
+.avatarChoices button.active { border-color: var(--px-gold); box-shadow: 0 0 0 2px var(--px-gold-3); }
+.deckChoices button { border: 2px solid #4a3a28; border-radius: 2px; background: #1b130d; color: #d8c7a2; }
+.deckChoices button.active { border-color: var(--px-gold); color: var(--px-hanji); }
+.deckSample { border-radius: 1px; border: 2px solid var(--px-ink); box-shadow: 2px 2px 0 #00000088; }
+.deckSample::after { border-width: 2px; }
+.accountBlock { border-top: 2px solid #4a3a28; }
+.accountEmail { color: var(--px-hanji); }
+
+/* ---------- 하단 메뉴 ---------- */
+.bottom {
+  background: linear-gradient(#241811, #17110c);
+  border-top: 3px solid var(--px-ink);
+  box-shadow: inset 0 3px 0 var(--px-wood-2), inset 0 4px 0 var(--px-gold-2);
+}
+.bottom button { color: #b9a37c; }
+.bottom button span { color: inherit; text-shadow: 1px 1px 0 #00000099; }
+.bottom button.active { color: var(--px-gold); background: #2b2018cc; }
+
+.toast {
+  background: var(--px-ink-2); border: 2px solid var(--px-gold-3); border-radius: 2px;
+  color: var(--px-hanji); box-shadow: 3px 3px 0 #00000099;
+}
+.emptyState { border: 2px dashed #4a3a28; border-radius: 2px; color: #b9a37c; }
+
+/* 좁은 화면에서 카드 제목·수치가 두 줄로 넘치지 않게 살짝 조인다. */
+@media (max-width: 360px) {
+  .featured-head h2 { letter-spacing: 0; }
+  .walletBadge b { letter-spacing: 0; }
+}
+
+/* 작은 캡션은 Galmuri9 */
+.strap, .featured-stat span, .card .fact span, .card .desc, .joinFacts span,
+.walletRow small, .deckChoices b, .featured-meta, .featured-status, .card .tag {
+  font-family: "Galmuri9", "Galmuri11", sans-serif;
+}
