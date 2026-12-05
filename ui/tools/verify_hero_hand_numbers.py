@@ -10,7 +10,8 @@ path = Path(__file__).resolve().parents[1] / 'server/ui_server.py'
 if not path.exists():
     path = Path(__file__).resolve().parent / 'ui_server.py'
 tree = ast.parse(path.read_text())
-names = {'_hero_hand_numbers', '_display_hand_number', '_display_hand_response'}
+names = {'_hero_hand_numbers', '_display_hand_number', '_display_hand_response',
+         '_history_index', '_history_row'}
 nodes = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in names]
 with tempfile.TemporaryDirectory() as td:
     archive = Path(td) / 'archive.jsonl'
@@ -23,7 +24,10 @@ with tempfile.TemporaryDirectory() as td:
         {'tournament_id': 'new', 'hand_no': 67},
     ]
     archive.write_text('\n'.join(json.dumps(r) for r in rows)+'\n{unfinished')
-    ns = {'json': json, 'os': os,
+    import threading
+    ns = {'json': json, 'os': os, 'threading': threading,
+          '_HISTORY_INDEX': {'path': None, 'ino': None, 'offset': 0, 'rows': {}},
+          '_HISTORY_INDEX_LOCK': threading.Lock(),
           '_SP': SimpleNamespace(resolve_read=lambda _: {'path': str(archive)})}
     exec(compile(ast.Module(body=nodes, type_ignores=[]), str(path), 'exec'), ns)
     st = {'tournament_id': 'new', 'field': {'hand_no': 80}, 'hand_seed': 123}

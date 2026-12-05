@@ -1606,14 +1606,9 @@ def _hero_hand_numbers(st):
         return cache[1]
     # 핸드가 끝날 때마다 기록 파일이 바뀌므로, 예전처럼 파일 전체를 다시 해석하면
     # 결과 응답이 그만큼(큰 기록에서 10초 이상) 늦었다. 지난 핸드 목록과 같은 증분 색인을 쓴다.
-    numbers = set()
-    for raw in (_history_index(fn).get(tid) or {}):
-        try:
-            number = int(raw)
-        except (ValueError, TypeError):
-            continue
-        if number > 0:
-            numbers.add(number)
+    _history_index(fn)
+    with _HISTORY_INDEX_LOCK:
+        numbers = set((_HISTORY_INDEX.get('finished') or {}).get(tid) or ())
     out = {number: i+1 for i, number in enumerate(sorted(numbers))}
     globals()['_HERO_HAND_NUMBER_CACHE'] = (key, out)
     return out
@@ -1645,7 +1640,7 @@ def _display_hand_response(response, st):
 
 # 지난 핸드 목록 캐시. 기록 파일은 끝에 붙기만 하므로 새로 붙은 줄만 읽어
 # 대회별로 정리해 둔다(예전에는 요청마다 파일 전체와 상태 파일 전체를 다시 해석했다).
-_HISTORY_INDEX = {'path': None, 'ino': None, 'offset': 0, 'rows': {}}
+_HISTORY_INDEX = {'path': None, 'ino': None, 'offset': 0, 'rows': {}, 'finished': {}}
 _HISTORY_INDEX_LOCK = threading.Lock()
 _STATE_TID_CACHE = {'key': None, 'tid': None}
 
@@ -1737,8 +1732,9 @@ def _history_index(fn):
             stat = os.stat(fn)
         except OSError:
             return {}
-        if idx['path'] != fn or idx['ino'] != stat.st_ino or stat.st_size < idx['offset']:
-            idx.update(path=fn, ino=stat.st_ino, offset=0, rows={})
+        if (idx['path'] != fn or idx['ino'] != stat.st_ino or stat.st_size < idx['offset']
+                or 'finished' not in idx):
+            idx.update(path=fn, ino=stat.st_ino, offset=0, rows={}, finished={})
         if stat.st_size > idx['offset']:
             with open(fn, 'rb') as f:
                 f.seek(idx['offset'])
@@ -1754,6 +1750,16 @@ def _history_index(fn):
                     h = json.loads(line)
                 except Exception:
                     continue
+                if not isinstance(h, dict):
+                    continue
+                # 결과가 기록된 핸드 번호(결과 화면의 핸드 번호 매기기용, _hero_hand_numbers).
+                if isinstance(h.get('result'), dict):
+                    try:
+                        _n = int(h['hand_no'])
+                    except (ValueError, TypeError, KeyError):
+                        _n = 0
+                    if _n > 0:
+                        idx['finished'].setdefault(h.get('tournament_id'), set()).add(_n)
                 row = _history_row(h)
                 if row is None:
                     continue
