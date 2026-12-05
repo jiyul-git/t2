@@ -665,15 +665,15 @@ button .sub { color: #d8c7a2; }
 #seats .pod .avatar.botavatar {
   filter: drop-shadow(0 2px 0 rgba(8, 5, 3, .55)) drop-shadow(0 0 7px rgba(255, 168, 76, .18));
 }
-#seats .pod[data-char="tiger"]    { --sw: 86px; --sh: 104px; }
-#seats .pod[data-char="bear"]     { --sw: 80px; --sh: 100px; }
-#seats .pod[data-char="crane"]    { --sw: 62px; --sh: 108px; }
-#seats .pod[data-char="warrior"]  { --sw: 64px; --sh: 104px; }
-#seats .pod[data-char="merchant"] { --sw: 76px; --sh: 94px; }
-#seats .pod[data-char="hero"]     { --sw: 70px; --sh: 98px; }
-#seats .pod[data-char="fox"]      { --sw: 54px; --sh: 70px; }
-#seats .pod[data-char="otter"]    { --sw: 58px; --sh: 74px; }
-#seats .pod[data-char="magpie"]   { --sw: 50px; --sh: 66px; }
+#seats .pod[data-char="tiger"]    { --sw: 100px; --sh: 122px; }
+#seats .pod[data-char="bear"]     { --sw: 94px; --sh: 118px; }
+#seats .pod[data-char="crane"]    { --sw: 72px; --sh: 126px; }
+#seats .pod[data-char="warrior"]  { --sw: 74px; --sh: 122px; }
+#seats .pod[data-char="merchant"] { --sw: 86px; --sh: 108px; }
+#seats .pod[data-char="hero"]     { --sw: 78px; --sh: 110px; }
+#seats .pod[data-char="fox"]      { --sw: 62px; --sh: 80px; }
+#seats .pod[data-char="otter"]    { --sw: 66px; --sh: 84px; }
+#seats .pod[data-char="magpie"]   { --sw: 56px; --sh: 74px; }
 /* 캐릭터가 레일에 닿는 자리의 접지 그림자 */
 #seats .pod::before { display: none; }
 #seats .pod::after {
@@ -848,3 +848,27 @@ button .sub { color: #d8c7a2; }
 /* 내 타이머 뱃지: 스택 아래 한 줄, 이름패 폭 안에 들어가게 */
 #turnclock { font-size: 9px; min-width: 0; padding: 1px 5px; white-space: nowrap;
   border-width: 2px; border-radius: 2px; }
+
+/* ---------- 2026-12-05 5차: 이름패를 캐릭터 몸 앞(가슴 아래)에 얹는다 ----------
+   시안 B 처럼 이름패가 캐릭터 몸을 가로질러 앉아, 캐릭터가 테이블에 앉아 있는
+   것으로 읽히게 한다(패 아래로 어깨·팔이 조금 비져나온다). */
+#seats .pod .meta, #seats .pod.empty .meta {
+  width: 70px; transform: translateY(-13px); padding: 1px 2px 2px;
+  border: 2px solid #7a5628;
+  box-shadow: 0 0 0 1px #07090a, inset 0 0 0 1px #e8c46a77, inset 0 1px 0 #ffffff26,
+              0 2px 0 #000000a8, 0 4px 7px #00000055;
+}
+#seats .pod.empty .meta { transform: translateY(0); }
+#seats .pod .stack::before {
+  content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 3px;
+  border-radius: 50%; background: #e8c46a; box-shadow: inset 0 0 0 1px #7a5628;
+  vertical-align: 1px;
+}
+#seats .pod .backs { top: calc(var(--sh, 86px) - 34px); left: 62%; }
+
+/* 낮은 화면(≤700px): 장면이 세로로 눌리므로 캐릭터는 조금 줄여 겹침을 덜어 준다. */
+@media (max-height: 700px) {
+  #seats .pod .avatar.botavatar { transform: scale(.88); transform-origin: 50% 100%; }
+  #seats .pod .meta, #seats .pod.empty .meta { width: 66px; }
+  #seats .pod .stack { font-size: 10px; }
+}
