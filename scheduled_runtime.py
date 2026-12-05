@@ -67,6 +67,67 @@ def _seat(f, tid=None):
     return tb
 
 
+def _pending_entries(event):
+    """Paid entries that asked to enter but have no seat yet."""
+    if not event.get('enter_requested'):
+        return []
+    return [e for e in event['entries']
+            if e['status'] in ('reserved', 'waiting') and e.get('pid') is None]
+
+
+def _reserved_table(st, f, entry):
+    """The table reserved for this entry, if it can still take a seat."""
+    want = (st.get('admission_reserve') or {}).get(str(entry['entry_no']))
+    if not want:
+        return None
+    tb = f.tables.get(int(want['table']))
+    if tb is None or tb.n() >= f.max_seat or not tb.broken_open_seats():
+        return None
+    return tb
+
+
+def _reserve(st, event):
+    """Pick the admission table as soon as entry is requested (registration/re-entry).
+
+    The player is still seated only at a completed hand of that table at or after
+    the eligible time (_insert), so no blind or field count is moved into the past.
+    Choosing the table up front lets the waiting screen show that table at once.
+    A reservation whose table broke or filled is replaced with a fresh choice.
+    """
+    entries = _pending_entries(event)
+    res = st.get('admission_reserve') or {}
+    keep = {str(e['entry_no']) for e in entries}
+    res = {k: v for k, v in res.items() if k in keep}
+    if entries:
+        f = L._load_field(st['field'])
+        for entry in entries:
+            if _reserved_table(st, f, entry) is not None:
+                continue
+            open_tables = [tb for tb in f.tables.values()
+                           if tb.n() < f.max_seat and tb.broken_open_seats()]
+            if not open_tables:
+                res.pop(str(entry['entry_no']), None)
+                continue
+            tb = min(open_tables, key=lambda t: (t.n(), t.id))
+            res[str(entry['entry_no'])] = {'table': int(tb.id),
+                                           'at': float(st.get('background_seconds', 0) or 0)}
+            st['admission_reserve'] = res
+    if res:
+        st['admission_reserve'] = res
+    else:
+        st.pop('admission_reserve', None)
+
+
+def _reserved_table_ids(st, event):
+    ids = set()
+    for entry in _pending_entries(event):
+        want = (st.get('admission_reserve') or {}).get(str(entry['entry_no']))
+        if not want:
+            return None          # an unreserved entry may take any table's boundary
+        ids.add(int(want['table']))
+    return ids
+
+
 def _insert(st, event, at, available=None):
     assignments = {}
     f = L._load_field(st['field'])
@@ -83,7 +144,13 @@ def _insert(st, event, at, available=None):
                        _enter_time(event))
         if eligible > at + 1e-9:
             continue
-        tb = _seat(f, available)
+        reserved = _reserved_table(st, f, entry)
+        if reserved is not None:
+            if available is not None and int(available) != reserved.id:
+                continue          # wait for a completed hand at the reserved table
+            tb = reserved
+        else:
+            tb = _seat(f, available)
         if tb is None and available is not None and all(t.n() == f.max_seat for t in f.tables.values()):
             tb = _seat(f)  # Open another table at this completed-hand boundary.
         if tb is None:
@@ -108,6 +175,7 @@ def _insert(st, event, at, available=None):
         st['rank'] = None
         st['hero_memos'] = {}
         assignments[entry['entry_no']] = pid
+        (st.get('admission_reserve') or {}).pop(str(entry['entry_no']), None)
         entry['pid'] = pid
         entry['status'] = 'playing'
         # Reserve -> seat assignment has one owner. A job may retry, but its
@@ -159,11 +227,14 @@ def _merge_batch(st, event, pending, target, hero_table):
                     for e in event['entries']
                     if e['status'] in ('reserved', 'waiting') and e.get('pid') is None),
                    default=None)
+    # With every waiting entry reserved, only the reserved tables' boundaries can seat it.
+    admit_tables = _reserved_table_ids(st, event) if admit_at is not None else None
     hero_at = (_enter_time(event) if event.get('enter_requested') and not st.get('hero_ready')
                and hero_table is not None else None)
     stop = len(rows) - 1
     for k, (end, tid, _i, e) in enumerate(rows):
-        if (e.get('barrier') or (admit_at is not None and end >= admit_at - 1e-9)
+        if (e.get('barrier') or (admit_at is not None and end >= admit_at - 1e-9
+                                 and (admit_tables is None or tid in admit_tables))
                 or (hero_at is not None and tid == int(hero_table) and end >= hero_at - 1e-9)):
             stop = k
             break
@@ -276,6 +347,7 @@ def advance(event, target, budget=18, parallel=True):
         pending.update(_take_cached_pending(event['id'], st))
     f0 = L._load_field(st['field'])
     _close_admission(st, event, f0)
+    _reserve(st, event)
     hero_table = f0.players.get(f0.hero_pid, {}).get('table')
     if (event.get('enter_requested') and hero_table is not None
             and str(hero_table) not in pending and
@@ -372,6 +444,7 @@ def advance(event, target, budget=18, parallel=True):
         if merged['invalidated']:
             # 탈락·이동 뒤에는 다른 테이블의 선계산이 낡았다(기존 보수적 재시작 그대로).
             pending.clear()
+            _reserve(st, event)   # the reserved table may have broken or filled
         else:
             for tid, n in batch.items():
                 del pending[tid][:n]

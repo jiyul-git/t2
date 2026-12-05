@@ -156,6 +156,20 @@ def _live_is_active(st):
         return False
 
 
+def _admission_table(st, entry):
+    """대기 중 앉을 테이블(예약 또는 이미 배정된 좌석). 관전 화면용, 없으면 None."""
+    if not st or not entry:
+        return None
+    want = (st.get('admission_reserve') or {}).get(str(entry['entry_no']))
+    if want:
+        return int(want['table'])
+    if entry.get('pid') is not None:
+        row = ((st.get('field') or {}).get('players') or {}).get(str(entry['pid'])) or {}
+        if row.get('table') is not None:
+            return int(row['table'])
+    return None
+
+
 def _managed_play_state():
     """Take over only a completed off-screen hand; no action/clock reset on reload."""
     global _last, LAST_PLAY_PRESENCE
@@ -213,6 +227,7 @@ def _managed_play_state():
             message = '참가가 접수되었습니다. 다음 완료 핸드에 자동으로 입장합니다.'
         return {'waiting': True, 'message': message, 'sync_progress': pct,
                 'sync_seconds': done, 'sync_target_seconds': target,
+                'admission_table': _admission_table(st, entry),
                 **_economy_receipt(st)}
     L.STATE_STORE = ECONOMY
     if st.get('offscreen'):
