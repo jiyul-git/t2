@@ -623,3 +623,228 @@ button .sub { color: #d8c7a2; }
   .pod .seatno { top: 48px; background: none; border-color: transparent; box-shadow: none; }
   .pod .seatno .nm { display: none; }
 }
+
+/* ============================================================================
+   2026-12-05 시안 B 장면(한옥 주막) — 테이블·의자·배경을 그림 한 장으로
+   ----------------------------------------------------------------------------
+   테이블(마호가니 레일·초록 펠트·의자 8개)과 방 안쪽은 assets/pixel/table/room.png
+   에 그려져 있다. CSS 타원(#felt·#feltrail)은 더 이상 그리지 않고, 좌석 좌표만
+   그림에서 잰 의자 위치(app.js SEAT_ANCHORS)에 맞춘다.
+   ========================================================================== */
+#tablewrap { background: #0d0805; }
+#scene {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: url("assets/pixel/table/room.png") 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+#feltrail, #feltstuds, #tablewrap::before { display: none; }
+#felt {
+  /* 그림 속 펠트 자리(가운데 정렬·눈빛/카드 기준점). 겉모습은 그리지 않는다. */
+  inset: 35.2% 18.4% 27% 18.4%;
+  border: 0; border-radius: 50%; background: none; box-shadow: none;
+}
+#felt::before, #felt::after { display: none; }
+#seats, #chips, #board, #potline { z-index: 3; }
+#board { top: 55.5%; }
+#board .card { --card-w: 38px; --card-h: 54px; font-size: 15px; }
+#potline { top: 43.5%; }
+
+/* ---------- 좌석: 의자에 앉은 캐릭터 + 가죽 이름패 ----------
+   left/top 은 캐릭터의 허리(테이블 레일에 가려지는 높이)다. 이름패는 그 아래,
+   레일 위에 얹힌다. 캐릭터 키는 data-char 별 --sw/--sh 로 다르다(체격 차이). */
+#seats .pod {
+  width: 104px; margin-left: -52px; margin-top: calc(-1 * var(--sh, 86px));
+  text-align: center;
+}
+#seats .pod .avatar.botavatar {
+  width: var(--sw, 60px); height: var(--sh, 86px);
+  margin: 0 auto; border: 0; border-radius: 0; background: none; box-shadow: none;
+}
+#seats .pod .avatar.botavatar .seatchar,
+#seats .pod .avatar.botavatar .seatchar img { display: block; width: 100%; height: 100%; }
+#seats .pod .avatar.botavatar {
+  filter: drop-shadow(0 2px 0 rgba(8, 5, 3, .55)) drop-shadow(0 0 7px rgba(255, 168, 76, .18));
+}
+#seats .pod[data-char="tiger"]    { --sw: 86px; --sh: 104px; }
+#seats .pod[data-char="bear"]     { --sw: 80px; --sh: 100px; }
+#seats .pod[data-char="crane"]    { --sw: 62px; --sh: 108px; }
+#seats .pod[data-char="warrior"]  { --sw: 64px; --sh: 104px; }
+#seats .pod[data-char="merchant"] { --sw: 76px; --sh: 94px; }
+#seats .pod[data-char="hero"]     { --sw: 70px; --sh: 98px; }
+#seats .pod[data-char="fox"]      { --sw: 54px; --sh: 70px; }
+#seats .pod[data-char="otter"]    { --sw: 58px; --sh: 74px; }
+#seats .pod[data-char="magpie"]   { --sw: 50px; --sh: 66px; }
+/* 캐릭터가 레일에 닿는 자리의 접지 그림자 */
+#seats .pod::before { display: none; }
+#seats .pod::after {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  left: 50%; bottom: -5px; width: calc(var(--sw, 60px) * 1.02); height: 12px;
+  margin-left: calc(var(--sw, 60px) * -0.51);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 50%, #000000c4 0 38%, #00000000 74%);
+}
+#seats .pod.empty { margin-top: 0; }
+#seats .pod.empty .avatar { display: none; }
+#seats .pod.folded { opacity: .46; }
+#seats .pod.folded .avatar.botavatar { filter: grayscale(.7) brightness(.62); }
+
+/* 이름패: 짙은 가죽 + 금 이중 테두리 (시안 B) */
+#seats .pod .meta, #seats .pod.empty .meta {
+  margin: 0 auto; width: 74px; padding: 0 2px;
+  background: linear-gradient(#2a1a10f7, #140c07fa);
+  border: 2px solid #5d3f1f; border-radius: 1px;
+  box-shadow: 0 0 0 1px #07090a, inset 0 0 0 1px #c9a24a66, inset 0 1px 0 #ffffff1f,
+              0 3px 0 #000000a8, 0 5px 8px #00000055;
+}
+#seats .pod .pos, #seats .pod.empty .pos { color: #d9b271; font-size: 9px; letter-spacing: .4px; }
+#seats .pod .stack, #seats .pod.empty .stack { color: #fdf3d6; font-size: 12px; font-weight: 700; text-shadow: 1px 1px 0 #000000cc; }
+#seats .pod.acting .meta {
+  background: linear-gradient(#3a2414fa, #1d1108fc);
+  border-color: #a67c33;
+  box-shadow: 0 0 0 1px #07090a, 0 0 0 3px #e8c46a, inset 0 0 0 1px #ffe9ad88,
+              0 0 12px #ffcf7a66, 0 3px 0 #000000a8;
+}
+#seats .pod.acting .pos { color: #ffe1a0; }
+/* 홀카드: 가슴 앞에 든 두 장 */
+#seats .pod .backs { top: calc(var(--sh, 86px) * 0.56); }
+#seats .pod .backs.reveal { top: calc(var(--sh, 86px) * 0.44); }
+@media (max-height: 700px) {
+  #seats .pod .backs { top: calc(var(--sh, 86px) * 0.3); }
+  #seats .pod #seats .pod .backs.reveal { top: calc(var(--sh, 86px) * 0.22); }
+  #seats .pod .meta { width: 74px; }
+}
+
+/* ---------- 팟 뱃지: 어두운 나무 + 금테 ---------- */
+#pot {
+  background: linear-gradient(#2a1a10, #120b07);
+  border: 2px solid #5d3f1f; border-radius: 1px;
+  box-shadow: 0 0 0 1px #07090a, inset 0 0 0 1px #c9a24a66, inset 0 1px 0 #ffffff1f,
+              0 3px 0 #000000a8;
+  color: #f7e7bd; font-size: 13px; padding: 2px 14px;
+}
+#potsub { color: #d9b271; text-shadow: 1px 1px 0 #000000cc; }
+
+/* ---------- 내 자리: 개인 테이블 없이 앞으로 나온 캐릭터 ---------- */
+#hero { background: linear-gradient(transparent 0, #0d0805c9 38%, #0b0704f2 100%); }
+#heroavatar { width: 96px; flex: 0 0 96px; height: 94px; }
+#heroavatar .seatchar { width: 104px; height: 148px; margin-left: -52px; bottom: -20px; }
+#heroinfo .pos { color: #d9b271; }
+#heroinfo .stack { color: #fdf3d6; text-shadow: 3px 3px 0 #000000cc; }
+#herocards { --hero-card-w: 54px; --hero-card-h: 76px; --hero-card-gap: 6px; }
+#herocards .hero-slot .card { --card-w: var(--hero-card-w); --card-h: var(--hero-card-h); font-size: 17px; }
+
+/* ---------- 액션 바: 검은 나무 독 + 금 이중 테 버튼 ---------- */
+#actionbar {
+  background: linear-gradient(#1b1109, #0a0603);
+  border-top: 2px solid #000000;
+  box-shadow: inset 0 2px 0 #c9a24a3d;
+}
+#actionbar button {
+  border-radius: 2px; border: 2px solid #0a0806;
+  box-shadow: inset 0 0 0 2px #c9a24a, inset 0 2px 0 #ffffff33, inset 0 -3px 0 #00000066,
+              0 3px 0 #000000, 0 6px 10px #000000aa;
+  letter-spacing: 1px;
+}
+#actionbar button.pressed {
+  transform: translateY(2px);
+  box-shadow: inset 0 0 0 2px #e8c46a, inset 0 3px 6px #000000aa, 0 1px 0 #000000;
+}
+#bFold { background: linear-gradient(#a8433a 0 55%, #7a2620 55%); }
+#bCheck, #bCall { background: linear-gradient(#3f7f8c 0 55%, #2a5d6b 55%); }
+#bRaise { background: linear-gradient(#3f7a4a 0 55%, #27552f 55%); color: #f7f3dd; }
+#bRaise .sub { color: #e9dfb0; }
+
+/* 가까운 자리 우선(z-index 는 app.js 가 y로 준다) — 말풍선은 그 위로 */
+#seats .pod.bubble-front { z-index: 140; }
+
+/* ---------- 2026-12-05 2차 다듬기: 카드 위치·이름패·팟·칩 ---------- */
+/* 홀카드는 손 앞(스프라이트 아래 1/4)에 들고, 이름패는 조금 아래로 내린다. */
+#seats .pod .backs { top: calc(var(--sh, 86px) * 0.70); }
+#seats .pod .backs.reveal { top: calc(var(--sh, 86px) * 0.60); }
+#seats .pod .meta { transform: translateY(4px); }
+#seats .pod .dealer { top: calc(var(--sh, 86px) * 0.72); right: -10px; }
+#seats .pod .seatno { top: calc(var(--sh, 86px) + 2px); }
+/* 이름패 글자: 포지션은 작은 금색, 금액은 크림색 */
+#seats .pod .pos { font-size: 7px; letter-spacing: .4px; }
+#seats .pod .stack { font-size: 12px; }
+
+/* 카드 뒷면(작은 카드): 흰 액자 대신 짙은 비취 + 금 테두리 + 중앙 문장 */
+.card.back.mini, .pod .backs .card.back {
+  background-color: #1d4a41;
+  background-image:
+    repeating-linear-gradient(45deg, #00000000 0 4px, #00000022 4px 5px),
+    repeating-linear-gradient(-45deg, #00000000 0 4px, #ffffff0d 4px 5px);
+  box-shadow: 0 0 0 1px #0b0d0c, inset 0 0 0 1px #e8c46a99, 1px 2px 0 #00000088;
+  border: 1px solid #0b0d0c; border-radius: 2px;
+}
+.card.back.mini::after, .pod .backs .card.back::after {
+  width: 44%; background: #e8c46a; border: 1px solid #0b0d0c; box-shadow: none;
+}
+
+/* 빈 보드 자리: 펠트에 새긴 홈처럼 */
+#board .card.slot {
+  background: #0a1f1a40; border: 2px solid #d8c28a3d; border-radius: 2px;
+  box-shadow: inset 0 2px 6px #00000066;
+}
+/* 팟: POT 라벨 + 금액 (시안 B) */
+#pot { font-size: 0; padding: 3px 16px 2px; min-width: 92px; text-align: center; }
+#pot::before {
+  content: "POT"; display: block; font-size: 9px; letter-spacing: 2px;
+  color: #d9b271; line-height: 1.1;
+}
+/* 원래 글자(팟 300)는 ::before 아래에 13px 로 다시 보여 준다 */
+#pot { font-size: 13px; }
+#pot::before { margin-bottom: 1px; }
+
+/* 칩 금액: 작은 나무 패에 금테 */
+.chips .amt {
+  background: #17100aee; border: 1px solid #6a4a25; border-radius: 1px;
+  padding: 0 5px; box-shadow: inset 0 0 0 1px #c9a24a44, 0 2px 0 #00000088;
+  font-size: 10px; color: #f7e7bd;
+}
+.chips .disc { width: 8px; height: 8px; border-radius: 1px; border-width: 1px; }
+
+/* 내 타이머: 스택 아래로 */
+#heroinfo { position: relative; }
+#turnclock { position: absolute; top: auto; bottom: -24px; left: 0; right: auto; }
+
+/* 홀카드는 얼굴이 아니라 손 앞(스프라이트 맨 아래)에 — 미니 카드는 조금 작게 */
+#seats .pod .backs { top: calc(var(--sh, 86px) - 30px); grid-template-columns: 16px 16px; gap: 3px; }
+#seats .pod .backs .card.mini { --card-w: 16px; --card-h: 22px; }
+#seats .pod .backs.reveal { top: calc(var(--sh, 86px) - 38px); }
+
+/* ---------- 2026-12-05 3차: 장면과 UI 톤 통일 ---------- */
+/* 캐릭터를 장면의 등잔 빛에 맞춘다(살짝 어둡고 따뜻하게). */
+#seats .pod .avatar.botavatar { filter: brightness(.95) saturate(.94)
+  drop-shadow(0 2px 0 rgba(8, 5, 3, .6)) drop-shadow(0 0 8px rgba(255, 160, 70, .16)); }
+/* 테이블 둘레 비네트 — 바깥으로 갈수록 어두워져 시선이 테이블로 모인다. */
+#tablewrap::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    radial-gradient(ellipse 78% 62% at 50% 52%, #00000000 52%, #00000000 58%, #0a0603a6 100%),
+    linear-gradient(#0a0603a8 0, #0a060300 10%, #0a060300 82%, #0a0603b8 100%);
+}
+/* 상단 바: 옻칠 패널 + 금테 (시안 B 의 머리 패널) */
+#lvl { background: linear-gradient(#241708, #120b06); border: 2px solid #5d3f1f;
+  box-shadow: inset 0 0 0 1px #c9a24a55, 0 2px 0 #000000aa; padding: 1px 8px; }
+#fieldline { background: #140d07cc; border: 1px solid #4a3418; padding: 1px 7px; }
+#handno { color: #e8c46a; }
+.topactions button { background: linear-gradient(#2a1b0e, #150d06); border: 2px solid #5d3f1f;
+  box-shadow: inset 0 0 0 1px #c9a24a44, 0 2px 0 #000000aa; }
+/* 내 타이머는 스택 아래 한 줄로 */
+#heroinfo { padding-bottom: 20px; }
+#turnclock { bottom: 0; left: 50%; transform: translateX(-50%); }
+
+/* ---------- 2026-12-05 4차: 카드·이름패 크기 미세 조정 ---------- */
+#seats .pod .backs { top: calc(var(--sh, 86px) - 21px); grid-template-columns: 14px 14px; gap: 2px; left: 56%; }
+#seats .pod .backs .card.mini { --card-w: 14px; --card-h: 19px; }
+#seats .pod .backs.reveal { top: calc(var(--sh, 86px) - 30px); left: 50%; }
+#seats .pod .meta, #seats .pod.empty .meta { padding: 0 2px; line-height: 1.1; }
+#seats .pod .stack { font-size: 11px; }
+#seats .pod .pos { font-size: 6px; }
+#seats .pod .backs .card.mini::after { width: 38%; }
+#board .card.slot { background: #08150f66; border-color: #e8c46a2e; box-shadow: inset 0 2px 8px #00000080; }
+
+/* 내 타이머 뱃지: 스택 아래 한 줄, 이름패 폭 안에 들어가게 */
+#turnclock { font-size: 9px; min-width: 0; padding: 1px 5px; white-space: nowrap;
+  border-width: 2px; border-radius: 2px; }

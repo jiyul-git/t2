@@ -511,35 +511,67 @@ function boardWinCard(code) {
 }
 
 /* ---------------- 좌석 좌표 ----------------
- * 히어로 슬롯이 항상 하단 중앙이 되도록 회전한다. 히어로 자신은 타원 위가
- * 아니라 하단 바(#hero)에 그리므로, 타원에는 나머지 슬롯만 놓인다.
- * 화면 좌표는 y 가 아래로 커진다. 하단(+90도)에서 각도를 줄이면
- * 오른쪽 → 위 → 왼쪽 순서가 되어 포커의 시계방향과 맞는다. */
+ * 2026-12-05 시안 B 장면 개편: 테이블과 의자가 그림(assets/pixel/table/room.png)에
+ * 이미 그려져 있으므로 좌표도 그 그림에서 잰 의자 위치를 쓴다.
+ * 값은 장면 그림 기준 %(x=가로, y=세로)이고, 그 점이 캐릭터의 허리(그림에서 테이블
+ * 레일에 가려지는 높이)다. n=9(9인 테이블)에서는 8명이 그림의 의자에 그대로 앉고,
+ * 인원이 줄면 그 둘레를 따라 균등하게 보간한다. */
+const SEAT_ANCHORS = [
+  {x: 85.5, y: 56.6},   // 1 오른쪽 아래
+  {x: 92.0, y: 47.6},   // 2 오른쪽
+  {x: 79.0, y: 40.2},   // 3 위 오른쪽
+  {x: 50.0, y: 33.2},   // 4 맨 위
+  {x: 21.0, y: 40.2},   // 5 위 왼쪽
+  {x: 8.0,  y: 47.6},   // 6 왼쪽
+  {x: 14.5, y: 56.6},   // 7 아래 왼쪽
+  {x: 49.9, y: 74.0}    // 8 아래(가장 가까운) 자리
+];
+/* 보간용: 같은 의자들을 화면 각도(0=오른쪽, 90=아래) 순서로 이어 붙인 목록. */
+const SEAT_RING = [
+  {a: 90,  x: 49.9, y: 74.0},
+  {a: 152, x: 14.5, y: 56.6},
+  {a: 190, x: 8.0,  y: 47.6},
+  {a: 224, x: 21.0, y: 40.2},
+  {a: 270, x: 50.0, y: 33.2},
+  {a: 320, x: 79.0, y: 40.2},
+  {a: 350, x: 92.0, y: 47.6},
+  {a: 385, x: 85.5, y: 56.6},
+  {a: 450, x: 49.9, y: 74.0}
+];
+function ringPoint(deg) {
+  let d = ((deg % 360) + 360) % 360;
+  if (d < 90) d += 360;                       // 시작을 아래(90)로 맞춘다
+  for (let i = 0; i < SEAT_RING.length - 1; i++) {
+    const a = SEAT_RING[i], b = SEAT_RING[i + 1];
+    if (d >= a.a && d <= b.a) {
+      const t = (d - a.a) / (b.a - a.a);
+      return {x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t};
+    }
+  }
+  return {x: SEAT_RING[0].x, y: SEAT_RING[0].y};
+}
+/* rfx/rfy: 예전 좌표계와의 호환용 배율(가운데에서 바깥으로). 칩·카드 위치를
+ * 살짝 안쪽으로 당길 때 쓴다. */
 function slotPos(slot, heroSlot, n, rfx, rfy) {
-  const off = (((slot - heroSlot) % n) + n) % n;
-  const th = (90 - off * (360 / n)) * Math.PI / 180;
-  // the far (top) seats sit a little further out so they clear the rail
-  const sn = Math.sin(th);
-  // 위쪽이 여유로워서 맨 위 두 자리를 뺀 나머지를 조금씩 위로 올린다(아래로 갈수록 조금 더, 최대 약 3.8%).
-  const lift = 2.2 * Math.max(0, sn + 0.94);
-  // 2026-12-05 테이블 확장: 펠트를 화면 가로에 가깝게 넓히고, 좌석을 레일 위로
-  // 당겨 8명 캐릭터의 팔·몸이 원목 레일에 걸치게 한다(가로 38%, 세로 37/36%).
-  return { x: 50 + 38 * rfx * Math.cos(th), y: 45 + (sn < 0 ? 37 : 36) * rfy * sn - lift * rfy };
+  const total = Number(n) || 9;
+  if (heroSlot == null) return {x: 50, y: 50};
+  const off = (((slot - heroSlot) % total) + total) % total;
+  let p;
+  if (total === 9) {
+    p = off === 0 ? {x: 49.9, y: 80.2} : SEAT_ANCHORS[(off + 7) % 8];
+  } else {
+    const deg = 90 - off * (360 / total);
+    p = ringPoint(deg);
+  }
+  const kx = rfx == null ? 1 : rfx, ky = rfy == null ? 1 : rfy;
+  return {x: 50 + (p.x - 50) * kx, y: 52 + (p.y - 52) * ky};
 }
 
-/* 좌석 자리. 내 바로 양옆 아래 두 자리(시계방향 첫·마지막)는 테이블 바깥쪽으로 조금 뺀다
- * (2026-11-07 폰 화면: 두 자리가 안쪽으로 몰려 보였다). 칩 위치도 이 자리를 기준으로 잡는다. */
-const NEAR_HERO_OUT = 5;   // 가로 % 만큼 바깥으로
-function nearHeroSide(slot, heroSlot, n) {
-  if (n < 6 || heroSlot == null) return 0;
-  const off = (((slot - heroSlot) % n) + n) % n;
-  return off === 1 ? 1 : off === n - 1 ? -1 : 0;   // 1 = 오른쪽 아래, -1 = 왼쪽 아래
-}
+/* 좌석 자리. 2026-12-05 장면에서는 의자 위치가 이미 비대칭이라 양옆 보정을 쓰지 않는다. */
+const NEAR_HERO_OUT = 0;
+function nearHeroSide(slot, heroSlot, n) { return 0; }
 function seatPos(slot, heroSlot, n) {
-  const p = slotPos(slot, heroSlot, n, 1, 1);
-  const k = nearHeroSide(slot, heroSlot, n);
-  if (k) p.x += k * NEAR_HERO_OUT;
-  return p;
+  return slotPos(slot, heroSlot, n, 1, 1);
 }
 
 function sideSeatClass(p) {
@@ -645,7 +677,8 @@ function renderSeats(v) {
     const dp = deckAnchor(W, H);
     const dx = Math.round(dp.x - (p.x / 100 * W));
     const dy = Math.round(dp.y - (p.y / 100 * H));   // 44 = slotPos 의 세로 중심
-    const style = `left:${p.x}%;top:${p.y}%;--dx:${dx}px;--dy:${dy}px`;
+    // 가까운(아래) 자리가 앞에 오도록 y 로 깊이를 준다 — 캐릭터·이름패가 겹칠 때 자연스럽다.
+    const style = `left:${p.x}%;top:${p.y}%;--dx:${dx}px;--dy:${dy}px;z-index:${Math.round(p.y)}`;
     if (!d) {
       const deadSB = String(v.sb_seat) === String(slot);
       const deadBTN = String(v.button_seat) === String(slot);
@@ -741,18 +774,11 @@ function fitSeatsInView(box) {
 function chipPosition(v, seat) {
   const n = v.n_slots || 8;
   const side = sideSeatClass(slotPos(seat, v.hero_seat, n, 1, 1));
-  // 아래쪽 좌석(테이블 중앙선 아래)은 칩이 좌석에서 너무 떨어져 보였다 — 좌석 쪽으로 당긴다.
-  const lower = slotPos(seat, v.hero_seat, n, 1, 1).y > 44;
-  // 위쪽 좌석은 가로로 더 벌려(각 좌석 아래) 맨 위 두 자리의 칩·금액이 서로 겹치지 않게 한다.
-  const p = lower ? slotPos(seat, v.hero_seat, n, 0.52, 0.78) : slotPos(seat, v.hero_seat, n, 0.75, 0.62);
-  // 내 양옆 아래 두 자리: 칩이 팟 쪽(가운데)으로 너무 들어가 있었다 → 그 자리 바로 안쪽 위에 둔다.
-  const k = nearHeroSide(seat, v.hero_seat, n);
-  if (k) {
-    const sp = seatPos(seat, v.hero_seat, n);
-    p.x = sp.x - k * 16; p.y = sp.y - 4;
-  }
-  if (side === ' side-left') { p.x = 26; p.y = 54; }
-  if (side === ' side-right') { p.x = 78; p.y = 50; }
+  const a = slotPos(seat, v.hero_seat, n, 1, 1);
+  // 2026-12-05 장면: 칩은 각 자리에서 테이블 가운데(50,56) 쪽으로 조금 들어온
+  // 펠트 위에 놓는다. 위·아래 자리는 세로로, 옆 자리는 가로로 더 당긴다.
+  const t = Math.abs(a.y - 52) > 12 ? 0.42 : 0.5;
+  const p = {x: a.x + (50 - a.x) * 0.38, y: a.y + (52 - a.y) * t};
   return {p, side};
 }
 

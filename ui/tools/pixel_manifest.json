@@ -49,46 +49,46 @@
    "category": "seat_char",
    "dither": "none",
    "mode": "new",
-   "native_width": 56,
+   "native_width": 70,
    "origin": null,
    "palette_size": 53,
-   "prompt": "16-bit SNES-era pixel art, crisp limited palette, chunky square pixels, bold dark ink outlines, flat cel shading with two or three tone steps, warm wood and jade green with hanbok red, indigo and gold accents, modern Korean fusion look, no gradients, no blur, no anti-aliasing, no text. a round brown bear with small ears, wearing a dark green coach jacket over a cream shirt with a hanbok collar, both paws resting on the table. Chibi SD fantasy RPG character sprite, about 2.5 heads tall: a big round head, huge clear expressive eyes, a crisp readable face, short chunky body. Stylish modern Korean casual wear with one fusion hanbok accent (hanbok collar, knot tassel, sash or dancheong trim). The character is sitting at a table, seen from the front or a slight three-quarter front: both forearms and hands rest on an invisible table edge in front of the chest, shoulders and chest always shown, the lower edge is cut off in a clean straight horizontal line at the waist. The whole figure is centered on a plain flat pure white background, sprite only, no chair, no table, no cards, no scenery, no frame, no ground shadow. No text, no watermark, no signature, no border.",
-   "sha256": "7c41a9214ad39da0d4d2bfad2ffe62b43d462d3ce8206bc7b39057c5d533ea79",
+   "prompt": "16-bit SNES-era pixel art, crisp limited palette, chunky square pixels, bold dark ink outlines, flat cel shading with two or three tone steps, warm wood and jade green with hanbok red, indigo and gold accents, modern Korean fusion look, no gradients, no blur, no anti-aliasing, no text. a big burly brown bear in a forest-green coach jacket with a mustard scarf, broad heavy shoulders, barrel chest. Chibi SD fantasy RPG character sprite, about 2.5 heads tall: a big round head, huge clear expressive eyes, a crisp readable face, short chunky body. Stylish modern Korean casual wear with one fusion hanbok accent (hanbok collar, knot tassel, sash or dancheong trim). The character is sitting at a table, seen from the front or a slight three-quarter front: both forearms and hands rest on an invisible table edge in front of the chest, shoulders and chest always shown, the lower edge is cut off in a clean straight horizontal line at the waist. The whole figure is centered on a plain flat pure white background, sprite only, no chair, no table, no cards, no scenery, no frame, no ground shadow. No text, no watermark, no signature, no border.",
+   "sha256": "5bf871da4db996e09884e2ce3aab985e059f8e7844968ac5e01e8d4a17d6c60d",
    "size": [
-    88,
-    104
+    140,
+    176
    ],
-   "source": ".pixel_tmp/seat_char_seat_bear.png"
+   "source": "(generated)"
   },
   "ui/web/assets/pixel/seat/seat_crane.png": {
    "category": "seat_char",
    "dither": "none",
    "mode": "new",
-   "native_width": 56,
+   "native_width": 54,
    "origin": null,
    "palette_size": 53,
-   "prompt": "16-bit SNES-era pixel art, crisp limited palette, chunky square pixels, bold dark ink outlines, flat cel shading with two or three tone steps, warm wood and jade green with hanbok red, indigo and gold accents, modern Korean fusion look, no gradients, no blur, no anti-aliasing, no text. a cute chubby white crane with a round head, soft rosy cheeks, big sparkling friendly eyes, a short ivory beak and a tiny red crown, a long graceful neck, wearing a modern cream crop jacket over a jade hanbok skirt with a small gold hairpin, both rounded wing-arms resting on the table. Chibi SD fantasy RPG character sprite, about 2.5 heads tall: a big round head, huge clear expressive eyes, a crisp readable face, short chunky body. Stylish modern Korean casual wear with one fusion hanbok accent (hanbok collar, knot tassel, sash or dancheong trim). The character is sitting at a table, seen from the front or a slight three-quarter front: both forearms and hands rest on an invisible table edge in front of the chest, shoulders and chest always shown, the lower edge is cut off in a clean straight horizontal line at the waist. The whole figure is centered on a plain flat pure white background, sprite only, no chair, no table, no cards, no scenery, no frame, no ground shadow. No text, no watermark, no signature, no border.",
-   "sha256": "9781ba1535eca8ec1f81ffd53b029625dcb8fcd0661bdab512c8b2cf68a62ac6",
+   "prompt": "16-bit SNES-era pixel art, crisp limited palette, chunky square pixels, bold dark ink outlines, flat cel shading with two or three tone steps, warm wood and jade green with hanbok red, indigo and gold accents, modern Korean fusion look, no gradients, no blur, no anti-aliasing, no text. a tall elegant crane woman in a cream cropped jacket over a jade hanbok, long neck, slender frame. Chibi SD fantasy RPG character sprite, about 2.5 heads tall: a big round head, huge clear expressive eyes, a crisp readable face, short chunky body. Stylish modern Korean casual wear with one fusion hanbok accent (hanbok collar, knot tassel, sash or dancheong trim). The character is sitting at a table, seen from the front or a slight three-quarter front: both forearms and hands rest on an invisible table edge in front of the chest, shoulders and chest always shown, the lower edge is cut off in a clean straight horizontal line at the waist. The whole figure is centered on a plain flat pure white background, sprite only, no chair, no table, no cards, no scenery, no frame, no ground shadow. No text, no watermark, no signature, no border.",
+   "sha256": "18059dd09a44dd24d7742ea232d37f549c973f93f0d30cec6175b01c7d07da42",
    "size": [
-    88,
-    104
+    108,
+    192
    ],
-   "source": ".pixel_tmp/seat_char_seat_crane.png"
+   "source": "(generated)"
   },
   "ui/web/assets/pixel/seat/seat_fox.png": {
    "category": "seat_char",
    "dither": "none",
    "mode": "new",
-   "native_width": 56,
+   "native_width": 46,
    "origin": null,
    "palette_size": 53,
-   "prompt": "16-bit SNES-era pixel art, crisp limited palette, chunky square pixels, bold dark ink outlines, flat cel shading with two or three tone steps, warm wood and jade green with hanbok red, indigo and gold accents, modern Korean fusion look, no gradients, no blur, no anti-aliasing, no text. an orange fox with a white muzzle and a bushy tail, wearing a purple bomber jacket over a white tee with a folded paper fan tucked in the pocket, one paw resting on the table. Chibi SD fantasy RPG character sprite, about 2.5 heads tall: a big round head, huge clear expressive eyes, a crisp readable face, short chunky body. Stylish modern Korean casual wear with one fusion hanbok accent (hanbok collar, knot tassel, sash or dancheong trim). The character is sitting at a table, seen from the front or a slight three-quarter front: both forearms and hands rest on an invisible table edge in front of the chest, shoulders and chest always shown, the lower edge is cut off in a clean straight horizontal line at the waist. The whole figure is centered on a plain flat pure white background, sprite only, no chair, no table, no cards, no scenery, no frame, no ground shadow. No text, no watermark, no signature, no border.",
-   "sha256": "fd733ad95bee8ba78e672b0642a8bb97f4a183a20ac28f53e888c95a4adbbb4a",
+   "prompt": "16-bit SNES-era pixel art, crisp limited palette, chunky square pixels, bold dark ink outlines, flat cel shading with two or three tone steps, warm wood and jade green with hanbok red, indigo and gold accents, modern Korean fusion look, no gradients, no blur, no anti-aliasing, no text. a small cute red fox in a purple bomber jacket, fluffy tail, petite round body. Chibi SD fantasy RPG character sprite, about 2.5 heads tall: a big round head, huge clear expressive eyes, a crisp readable face, short chunky body. Stylish modern Korean casual wear with one fusion hanbok accent (hanbok collar, knot tassel, sash or dancheong trim). The character is sitting at a table, seen from the front or a slight three-quarter front: both forearms and hands rest on an invisible table edge in front of the chest, shoulders and chest always shown, the lower edge is cut off in a clean straight horizontal line at the waist. The whole figure is centered on a plain flat pure white background, sprite only, no chair, no table, no cards, no scenery, no frame, no ground shadow. No text, no watermark, no signature, no border.",
+   "sha256": "97b29357c03653096b7dd14650ae83ef804423baabfa934ba75535d31ec7b5b4",
    "size": [
-    88,
-    104
+    92,
+    120
    ],
-   "source": ".pixel_tmp/seat_char_seat_fox.png"
+   "source": "(generated)"
   },
   "ui/web/assets/pixel/seat/seat_hero.png": {
    "category": "seat_char",
@@ -97,73 +97,73 @@
    "native_width": 60,
    "origin": null,
    "palette_size": 53,
-   "prompt": "16-bit SNES-era pixel art, crisp limited palette, chunky square pixels, bold dark ink outlines, flat cel shading with two or three tone steps, warm wood and jade green with hanbok red, indigo and gold accents, modern Korean fusion look, no gradients, no blur, no anti-aliasing, no text. a cheerful young Korean man with short messy black hair, wearing a teal-and-black varsity bomber jacket over a white hanbok-collar shirt with a small gold knot tassel, a confident grin, both arms resting on the table. Chibi SD fantasy RPG character sprite, about 2.5 heads tall: a big round head, huge clear expressive eyes, a crisp readable face, short chunky body. Stylish modern Korean casual wear with one fusion hanbok accent (hanbok collar, knot tassel, sash or dancheong trim). The character is sitting at a table, seen from the front or a slight three-quarter front: both forearms and hands rest on an invisible table edge in front of the chest, shoulders and chest always shown, the lower edge is cut off in a clean straight horizontal line at the waist. The whole figure is centered on a plain flat pure white background, sprite only, no chair, no table, no cards, no scenery, no frame, no ground shadow. No text, no watermark, no signature, no border.",
-   "sha256": "f6fc3587ad3eb0f7d21e76838f7bd2767b4f935290f082294e666078f397f4fc",
+   "prompt": "16-bit SNES-era pixel art, crisp limited palette, chunky square pixels, bold dark ink outlines, flat cel shading with two or three tone steps, warm wood and jade green with hanbok red, indigo and gold accents, modern Korean fusion look, no gradients, no blur, no anti-aliasing, no text. a cheerful young Korean man with short brown hair, a teal varsity jacket over a hanbok-collar shirt, medium build, both forearms resting on the table. Chibi SD fantasy RPG character sprite, about 2.5 heads tall: a big round head, huge clear expressive eyes, a crisp readable face, short chunky body. Stylish modern Korean casual wear with one fusion hanbok accent (hanbok collar, knot tassel, sash or dancheong trim). The character is sitting at a table, seen from the front or a slight three-quarter front: both forearms and hands rest on an invisible table edge in front of the chest, shoulders and chest always shown, the lower edge is cut off in a clean straight horizontal line at the waist. The whole figure is centered on a plain flat pure white background, sprite only, no chair, no table, no cards, no scenery, no frame, no ground shadow. No text, no watermark, no signature, no border.",
+   "sha256": "35ed39a70c22f9c964bd564e71950bafcd8c5be674d9548306f7fc1df6a00951",
    "size": [
-    96,
-    112
+    120,
+    172
    ],
-   "source": ".pixel_tmp/seat_char_seat_hero.png"
+   "source": "(generated)"
   },
   "ui/web/assets/pixel/seat/seat_magpie.png": {
    "category": "seat_char",
    "dither": "none",
    "mode": "new",
-   "native_width": 56,
+   "native_width": 44,
    "origin": null,
    "palette_size": 53,
-   "prompt": "16-bit SNES-era pixel art, crisp limited palette, chunky square pixels, bold dark ink outlines, flat cel shading with two or three tone steps, warm wood and jade green with hanbok red, indigo and gold accents, modern Korean fusion look, no gradients, no blur, no anti-aliasing, no text. a cute plump magpie with a glossy black head, bright white cheeks and a big white belly, a long black tail, wearing a mustard-yellow puffer vest with a jade sash, both wing-arms resting on the table. Chibi SD fantasy RPG character sprite, about 2.5 heads tall: a big round head, huge clear expressive eyes, a crisp readable face, short chunky body. Stylish modern Korean casual wear with one fusion hanbok accent (hanbok collar, knot tassel, sash or dancheong trim). The character is sitting at a table, seen from the front or a slight three-quarter front: both forearms and hands rest on an invisible table edge in front of the chest, shoulders and chest always shown, the lower edge is cut off in a clean straight horizontal line at the waist. The whole figure is centered on a plain flat pure white background, sprite only, no chair, no table, no cards, no scenery, no frame, no ground shadow. No text, no watermark, no signature, no border.",
-   "sha256": "fd2cc2df5ccf21e7cdc951b71bd20d5cc7e9e83bb0a6b38102f2c52323958460",
+   "prompt": "16-bit SNES-era pixel art, crisp limited palette, chunky square pixels, bold dark ink outlines, flat cel shading with two or three tone steps, warm wood and jade green with hanbok red, indigo and gold accents, modern Korean fusion look, no gradients, no blur, no anti-aliasing, no text. a small plump Korean magpie in a bright yellow puffer jacket with a jade ribbon. Chibi SD fantasy RPG character sprite, about 2.5 heads tall: a big round head, huge clear expressive eyes, a crisp readable face, short chunky body. Stylish modern Korean casual wear with one fusion hanbok accent (hanbok collar, knot tassel, sash or dancheong trim). The character is sitting at a table, seen from the front or a slight three-quarter front: both forearms and hands rest on an invisible table edge in front of the chest, shoulders and chest always shown, the lower edge is cut off in a clean straight horizontal line at the waist. The whole figure is centered on a plain flat pure white background, sprite only, no chair, no table, no cards, no scenery, no frame, no ground shadow. No text, no watermark, no signature, no border.",
+   "sha256": "972e2eb4c01fc54ac3e76f0cdb72eea291c6f8e0d127b44e839d3a9da89cb16d",
    "size": [
     88,
-    104
+    116
    ],
-   "source": ".pixel_tmp/seat_char_seat_magpie.png"
+   "source": "(generated)"
   },
   "ui/web/assets/pixel/seat/seat_merchant.png": {
    "category": "seat_char",
    "dither": "none",
    "mode": "new",
-   "native_width": 56,
+   "native_width": 66,
    "origin": null,
    "palette_size": 53,
-   "prompt": "16-bit SNES-era pixel art, crisp limited palette, chunky square pixels, bold dark ink outlines, flat cel shading with two or three tone steps, warm wood and jade green with hanbok red, indigo and gold accents, modern Korean fusion look, no gradients, no blur, no anti-aliasing, no text. a stout middle-aged Korean man with a mustard bucket hat, a rust-orange quilted vest over a hemp-colour shirt and a leather crossbody satchel, both hands resting on the table. Chibi SD fantasy RPG character sprite, about 2.5 heads tall: a big round head, huge clear expressive eyes, a crisp readable face, short chunky body. Stylish modern Korean casual wear with one fusion hanbok accent (hanbok collar, knot tassel, sash or dancheong trim). The character is sitting at a table, seen from the front or a slight three-quarter front: both forearms and hands rest on an invisible table edge in front of the chest, shoulders and chest always shown, the lower edge is cut off in a clean straight horizontal line at the waist. The whole figure is centered on a plain flat pure white background, sprite only, no chair, no table, no cards, no scenery, no frame, no ground shadow. No text, no watermark, no signature, no border.",
-   "sha256": "81d13429f8f345f987e91709a2ee088b9e0902d43bd31d44c6200ec434d12fea",
+   "prompt": "16-bit SNES-era pixel art, crisp limited palette, chunky square pixels, bold dark ink outlines, flat cel shading with two or three tone steps, warm wood and jade green with hanbok red, indigo and gold accents, modern Korean fusion look, no gradients, no blur, no anti-aliasing, no text. a stout middle-aged Korean merchant with a bucket hat and quilted vest, round belly, sly smile. Chibi SD fantasy RPG character sprite, about 2.5 heads tall: a big round head, huge clear expressive eyes, a crisp readable face, short chunky body. Stylish modern Korean casual wear with one fusion hanbok accent (hanbok collar, knot tassel, sash or dancheong trim). The character is sitting at a table, seen from the front or a slight three-quarter front: both forearms and hands rest on an invisible table edge in front of the chest, shoulders and chest always shown, the lower edge is cut off in a clean straight horizontal line at the waist. The whole figure is centered on a plain flat pure white background, sprite only, no chair, no table, no cards, no scenery, no frame, no ground shadow. No text, no watermark, no signature, no border.",
+   "sha256": "7fa784d885e90007e6b815ee7829c13a7f1407df3b97bf008e7fb8527e876dca",
    "size": [
-    88,
-    104
+    132,
+    164
    ],
-   "source": ".pixel_tmp/seat_char_seat_merchant.png"
+   "source": "(generated)"
   },
   "ui/web/assets/pixel/seat/seat_otter.png": {
    "category": "seat_char",
    "dither": "none",
    "mode": "new",
-   "native_width": 56,
+   "native_width": 50,
    "origin": null,
    "palette_size": 53,
-   "prompt": "16-bit SNES-era pixel art, crisp limited palette, chunky square pixels, bold dark ink outlines, flat cel shading with two or three tone steps, warm wood and jade green with hanbok red, indigo and gold accents, modern Korean fusion look, no gradients, no blur, no anti-aliasing, no text. a small brown otter with a cream muzzle, wearing a mustard windbreaker with a leather satchel strap and a tiny jade pendant, both paws resting on the table. Chibi SD fantasy RPG character sprite, about 2.5 heads tall: a big round head, huge clear expressive eyes, a crisp readable face, short chunky body. Stylish modern Korean casual wear with one fusion hanbok accent (hanbok collar, knot tassel, sash or dancheong trim). The character is sitting at a table, seen from the front or a slight three-quarter front: both forearms and hands rest on an invisible table edge in front of the chest, shoulders and chest always shown, the lower edge is cut off in a clean straight horizontal line at the waist. The whole figure is centered on a plain flat pure white background, sprite only, no chair, no table, no cards, no scenery, no frame, no ground shadow. No text, no watermark, no signature, no border.",
-   "sha256": "a722faf7fa32f0dc80592ca0a6f442937dca06a21a16168d0464caaf1b5956ac",
+   "prompt": "16-bit SNES-era pixel art, crisp limited palette, chunky square pixels, bold dark ink outlines, flat cel shading with two or three tone steps, warm wood and jade green with hanbok red, indigo and gold accents, modern Korean fusion look, no gradients, no blur, no anti-aliasing, no text. a chubby round river otter in a mustard windbreaker with a striped shirt, tiny paws. Chibi SD fantasy RPG character sprite, about 2.5 heads tall: a big round head, huge clear expressive eyes, a crisp readable face, short chunky body. Stylish modern Korean casual wear with one fusion hanbok accent (hanbok collar, knot tassel, sash or dancheong trim). The character is sitting at a table, seen from the front or a slight three-quarter front: both forearms and hands rest on an invisible table edge in front of the chest, shoulders and chest always shown, the lower edge is cut off in a clean straight horizontal line at the waist. The whole figure is centered on a plain flat pure white background, sprite only, no chair, no table, no cards, no scenery, no frame, no ground shadow. No text, no watermark, no signature, no border.",
+   "sha256": "54b9e18463731c3234185cc91ad87e0f67b43d21b1b5b81be189610762d0424e",
    "size": [
-    88,
-    104
+    100,
+    128
    ],
-   "source": ".pixel_tmp/seat_char_seat_otter.png"
+   "source": "(generated)"
   },
   "ui/web/assets/pixel/seat/seat_tiger.png": {
    "category": "seat_char",
    "dither": "none",
    "mode": "new",
-   "native_width": 56,
+   "native_width": 76,
    "origin": null,
    "palette_size": 53,
-   "prompt": "16-bit SNES-era pixel art, crisp limited palette, chunky square pixels, bold dark ink outlines, flat cel shading with two or three tone steps, warm wood and jade green with hanbok red, indigo and gold accents, modern Korean fusion look, no gradients, no blur, no anti-aliasing, no text. a plump orange tiger with cream cheeks and dark stripes, wearing a burgundy padded varsity jacket with a cream shearling collar and a golden knot tassel, both paws resting on the table. Chibi SD fantasy RPG character sprite, about 2.5 heads tall: a big round head, huge clear expressive eyes, a crisp readable face, short chunky body. Stylish modern Korean casual wear with one fusion hanbok accent (hanbok collar, knot tassel, sash or dancheong trim). The character is sitting at a table, seen from the front or a slight three-quarter front: both forearms and hands rest on an invisible table edge in front of the chest, shoulders and chest always shown, the lower edge is cut off in a clean straight horizontal line at the waist. The whole figure is centered on a plain flat pure white background, sprite only, no chair, no table, no cards, no scenery, no frame, no ground shadow. No text, no watermark, no signature, no border.",
-   "sha256": "c16659d92785715c36127d0ef74aeaaa29aa511180b7dd9f4729546a9004b21c",
+   "prompt": "16-bit SNES-era pixel art, crisp limited palette, chunky square pixels, bold dark ink outlines, flat cel shading with two or three tone steps, warm wood and jade green with hanbok red, indigo and gold accents, modern Korean fusion look, no gradients, no blur, no anti-aliasing, no text. a huge white tiger in a burgundy quilted jacket with brass buttons, enormous shoulders and paws, calm intimidating stare. Chibi SD fantasy RPG character sprite, about 2.5 heads tall: a big round head, huge clear expressive eyes, a crisp readable face, short chunky body. Stylish modern Korean casual wear with one fusion hanbok accent (hanbok collar, knot tassel, sash or dancheong trim). The character is sitting at a table, seen from the front or a slight three-quarter front: both forearms and hands rest on an invisible table edge in front of the chest, shoulders and chest always shown, the lower edge is cut off in a clean straight horizontal line at the waist. The whole figure is centered on a plain flat pure white background, sprite only, no chair, no table, no cards, no scenery, no frame, no ground shadow. No text, no watermark, no signature, no border.",
+   "sha256": "72fbe8640e54be7e3d5ea94434784701275a6046327344a385750751c2230f9f",
    "size": [
-    88,
-    104
+    152,
+    184
    ],
-   "source": ".pixel_tmp/seat_char_seat_tiger.png"
+   "source": "(generated)"
   },
   "ui/web/assets/pixel/seat/seat_warrior.png": {
    "category": "seat_char",
@@ -172,13 +172,28 @@
    "native_width": 56,
    "origin": null,
    "palette_size": 53,
-   "prompt": "16-bit SNES-era pixel art, crisp limited palette, chunky square pixels, bold dark ink outlines, flat cel shading with two or three tone steps, warm wood and jade green with hanbok red, indigo and gold accents, modern Korean fusion look, no gradients, no blur, no anti-aliasing, no text. a young Korean man with a red bandana and a dark indigo sleeveless hoodie over a teal dancheong-patterned turtleneck, a wooden bead necklace, both fists resting on the table. Chibi SD fantasy RPG character sprite, about 2.5 heads tall: a big round head, huge clear expressive eyes, a crisp readable face, short chunky body. Stylish modern Korean casual wear with one fusion hanbok accent (hanbok collar, knot tassel, sash or dancheong trim). The character is sitting at a table, seen from the front or a slight three-quarter front: both forearms and hands rest on an invisible table edge in front of the chest, shoulders and chest always shown, the lower edge is cut off in a clean straight horizontal line at the waist. The whole figure is centered on a plain flat pure white background, sprite only, no chair, no table, no cards, no scenery, no frame, no ground shadow. No text, no watermark, no signature, no border.",
-   "sha256": "e17f49711531c541a5352b7052c40c492b59d6bdc06106fb9f6df36a74b1d02e",
+   "prompt": "16-bit SNES-era pixel art, crisp limited palette, chunky square pixels, bold dark ink outlines, flat cel shading with two or three tone steps, warm wood and jade green with hanbok red, indigo and gold accents, modern Korean fusion look, no gradients, no blur, no anti-aliasing, no text. a lean athletic young Korean man with a red headband and a dancheong-pattern knit sweater, sharp eyes. Chibi SD fantasy RPG character sprite, about 2.5 heads tall: a big round head, huge clear expressive eyes, a crisp readable face, short chunky body. Stylish modern Korean casual wear with one fusion hanbok accent (hanbok collar, knot tassel, sash or dancheong trim). The character is sitting at a table, seen from the front or a slight three-quarter front: both forearms and hands rest on an invisible table edge in front of the chest, shoulders and chest always shown, the lower edge is cut off in a clean straight horizontal line at the waist. The whole figure is centered on a plain flat pure white background, sprite only, no chair, no table, no cards, no scenery, no frame, no ground shadow. No text, no watermark, no signature, no border.",
+   "sha256": "68178a8572038c2852677e552f8990e33d6a7431d1e9e0a7d4d9d25adde40ca2",
    "size": [
-    88,
-    104
+    112,
+    184
    ],
-   "source": ".pixel_tmp/seat_char_seat_warrior.png"
+   "source": "(generated)"
+  },
+  "ui/web/assets/pixel/table/room.png": {
+   "category": "table_scene",
+   "dither": "none",
+   "mode": "normalize",
+   "native_width": 393,
+   "origin": "ui/tools/sources/table_scene_tavern.png",
+   "palette_size": 53,
+   "prompt": "16-bit SNES-era pixel art, crisp limited palette, chunky square pixels, bold dark ink outlines, flat cel shading with two or three tone steps, warm wood and jade green with hanbok red, indigo and gold accents, modern Korean fusion look, no gradients, no blur, no anti-aliasing, no text. Korean hanok tavern poker room: paper lanterns, hanji lattice windows, celadon bottles and jars, a large mahogany poker table with jade felt and eight wooden chairs, warm lantern light. No text, no watermark, no signature, no border.",
+   "sha256": "43eb11a544eda8e8da7b32cc3ee81e98c61ed905a8486b03b7baf4a81f9fa36a",
+   "size": [
+    786,
+    1372
+   ],
+   "source": "ui/tools/sources/table_scene_tavern.png"
   },
   "ui/web/assets/portraits/01.png": {
    "category": "portrait",

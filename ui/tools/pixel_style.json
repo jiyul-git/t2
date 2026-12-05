@@ -1,589 +1,621 @@
 {
- "version": 2,
- "name": "t2-fusion-16bit",
- "description": "T2 웹 UI의 16비트 픽셀 아트 사양. 생성 프롬프트와 후처리 파라미터를 한 곳에 고정해, 다시 돌려도 같은 픽셀 격자와 같은 색 팔레트가 나오게 한다. 2026-12-05 개편: 좌석 캐릭터를 2.5~3등신 SD 정면/3-4 정면으로 바꾸고, 고전 사극 대신 세련된 현대 캐주얼 + 퓨전 한복 포인트 + SD 동물 의인화로 맞췄다.",
- "palette_name": "한국풍 16비트 (옻칠 목재 · 한지 · 비취 · 단청 · 금)",
- "colors": [
-  "#0b0d0c",
-  "#17110c",
-  "#2b2018",
-  "#3a2a20",
-  "#4a2f1e",
-  "#6b442a",
-  "#8c5c39",
-  "#a9714a",
-  "#c48d5f",
-  "#fff9ea",
-  "#f7eed6",
-  "#efe3c4",
-  "#d8c7a2",
-  "#b9a37c",
-  "#0e2a25",
-  "#143a33",
-  "#1f5347",
-  "#2e6e5e",
-  "#4a8b78",
-  "#7fb8a4",
-  "#a9d3c3",
-  "#6d1f1a",
-  "#8f2a22",
-  "#b23a2e",
-  "#d4694f",
-  "#1f6169",
-  "#2f7f86",
-  "#5ab0b3",
-  "#6b4d1c",
-  "#9a7228",
-  "#c9a24a",
-  "#e8c46a",
-  "#f6e3a8",
-  "#8c4f3a",
-  "#c07a58",
-  "#e0a878",
-  "#f2cfae",
-  "#fde9d2",
-  "#2f3b3f",
-  "#55686b",
-  "#8fa3a3",
-  "#c7d5d1",
-  "#3f6f9c",
-  "#6a9ac4",
-  "#7a4a8c",
-  "#b07ac0",
-  "#0c1220",
-  "#17233a",
-  "#2a3c5c",
-  "#4b628a",
-  "#f2f2f0",
-  "#ffffff",
-  "#000000"
- ],
- "dither": "none",
- "style": {
-  "prompt_prefix": "16-bit SNES-era pixel art, crisp limited palette, chunky square pixels, bold dark ink outlines, flat cel shading with two or three tone steps, warm wood and jade green with hanbok red, indigo and gold accents, modern Korean fusion look, no gradients, no blur, no anti-aliasing, no text",
-  "prompt_suffix": "No text, no watermark, no signature, no border.",
-  "palette_hint": "옻칠 목재 갈색, 한지 아이보리, 비취/청자 초록, 단청 적·청록, 놋쇠 금, 먹색 외곽선"
- },
- "categories": {
-  "portrait": {
-   "description": "테이블 좌석·로비 프로필의 캐릭터 초상화(투명 배경).",
-   "mode": "edit",
-   "prompt_prefix": "{style_prefix}. Korean RPG character portrait bust of {subject}.",
-   "prompt_suffix": "Keep the exact same character identity, pose, head angle, crop and framing, and a fully transparent background. Keep the eye area as blank flat white rounded rectangles with no drawn pupils. Single character only, no scenery, no frame. {style_suffix}",
-   "native_width": 64,
-   "resample": "BOX",
-   "upscale": "NEAREST",
-   "alpha": "keep",
-   "alpha_key": {
-    "mode": "border",
-    "tolerance": 26
-   },
-   "quantize": true,
-   "format": "png"
+  "version": 3,
+  "name": "t2-fusion-16bit",
+  "description": "T2 웹 UI의 16비트 픽셀 아트 사양. 생성 프롬프트와 후처리 파라미터를 한 곳에 고정해, 다시 돌려도 같은 픽셀 격자와 같은 색 팔레트가 나오게 한다. 2026-12-05 개편: 좌석 캐릭터를 2.5~3등신 SD 정면/3-4 정면으로 바꾸고, 고전 사극 대신 세련된 현대 캐주얼 + 퓨전 한복 포인트 + SD 동물 의인화로 맞췄다. 2026-12-05 2차: 테이블 장면(한옥 주막)을 그림 한 장으로 쓰고, 좌석 캐릭터는 체격이 다른 9종으로 다시 뽑았다.",
+  "palette_name": "한국풍 16비트 (옻칠 목재 · 한지 · 비취 · 단청 · 금)",
+  "colors": [
+    "#0b0d0c",
+    "#17110c",
+    "#2b2018",
+    "#3a2a20",
+    "#4a2f1e",
+    "#6b442a",
+    "#8c5c39",
+    "#a9714a",
+    "#c48d5f",
+    "#fff9ea",
+    "#f7eed6",
+    "#efe3c4",
+    "#d8c7a2",
+    "#b9a37c",
+    "#0e2a25",
+    "#143a33",
+    "#1f5347",
+    "#2e6e5e",
+    "#4a8b78",
+    "#7fb8a4",
+    "#a9d3c3",
+    "#6d1f1a",
+    "#8f2a22",
+    "#b23a2e",
+    "#d4694f",
+    "#1f6169",
+    "#2f7f86",
+    "#5ab0b3",
+    "#6b4d1c",
+    "#9a7228",
+    "#c9a24a",
+    "#e8c46a",
+    "#f6e3a8",
+    "#8c4f3a",
+    "#c07a58",
+    "#e0a878",
+    "#f2cfae",
+    "#fde9d2",
+    "#2f3b3f",
+    "#55686b",
+    "#8fa3a3",
+    "#c7d5d1",
+    "#3f6f9c",
+    "#6a9ac4",
+    "#7a4a8c",
+    "#b07ac0",
+    "#0c1220",
+    "#17233a",
+    "#2a3c5c",
+    "#4b628a",
+    "#f2f2f0",
+    "#ffffff",
+    "#000000"
+  ],
+  "dither": "none",
+  "style": {
+    "prompt_prefix": "16-bit SNES-era pixel art, crisp limited palette, chunky square pixels, bold dark ink outlines, flat cel shading with two or three tone steps, warm wood and jade green with hanbok red, indigo and gold accents, modern Korean fusion look, no gradients, no blur, no anti-aliasing, no text",
+    "prompt_suffix": "No text, no watermark, no signature, no border.",
+    "palette_hint": "옻칠 목재 갈색, 한지 아이보리, 비취/청자 초록, 단청 적·청록, 놋쇠 금, 먹색 외곽선"
   },
-  "bg_airport": {
-   "description": "로비 카드 썸네일·히어로 이미지(한옥 공항 라운지).",
-   "mode": "edit",
-   "prompt_prefix": "{style_prefix}. {subject}.",
-   "prompt_suffix": "Korean hanok airport lounge: warm wood, hanji paper lanterns, dancheong lattice trim, jade and ivory textiles, wide window with an aircraft outside. Keep the same composition, camera and object placement as the source image, restyled into pixel art. {style_suffix}",
-   "native_width": 216,
-   "resample": "BOX",
-   "upscale": "NEAREST",
-   "alpha": "keep",
-   "quantize": true,
-   "format": "webp"
+  "categories": {
+    "portrait": {
+      "description": "테이블 좌석·로비 프로필의 캐릭터 초상화(투명 배경).",
+      "mode": "edit",
+      "prompt_prefix": "{style_prefix}. Korean RPG character portrait bust of {subject}.",
+      "prompt_suffix": "Keep the exact same character identity, pose, head angle, crop and framing, and a fully transparent background. Keep the eye area as blank flat white rounded rectangles with no drawn pupils. Single character only, no scenery, no frame. {style_suffix}",
+      "native_width": 64,
+      "resample": "BOX",
+      "upscale": "NEAREST",
+      "alpha": "keep",
+      "alpha_key": {
+        "mode": "border",
+        "tolerance": 26
+      },
+      "quantize": true,
+      "format": "png"
+    },
+    "bg_airport": {
+      "description": "로비 카드 썸네일·히어로 이미지(한옥 공항 라운지).",
+      "mode": "edit",
+      "prompt_prefix": "{style_prefix}. {subject}.",
+      "prompt_suffix": "Korean hanok airport lounge: warm wood, hanji paper lanterns, dancheong lattice trim, jade and ivory textiles, wide window with an aircraft outside. Keep the same composition, camera and object placement as the source image, restyled into pixel art. {style_suffix}",
+      "native_width": 216,
+      "resample": "BOX",
+      "upscale": "NEAREST",
+      "alpha": "keep",
+      "quantize": true,
+      "format": "webp"
+    },
+    "bg_lounge": {
+      "description": "로비 라운지 3D 장면의 배경 레이어와 캐릭터 아틀라스. 장면 정합을 위해 재생성하지 않고 원본을 그대로 픽셀화한다.",
+      "mode": "normalize",
+      "prompt_prefix": "{style_prefix}. {subject}.",
+      "prompt_suffix": "Keep exactly the same composition, lighting layout and object placement so the layered lounge scene still aligns. {style_suffix}",
+      "native_width": 144,
+      "resample": "BOX",
+      "upscale": "NEAREST",
+      "alpha": "keep",
+      "quantize": true,
+      "format": "webp"
+    },
+    "bg_table": {
+      "description": "게임 테이블 뒤 한옥 배경(assets/hanok.png).",
+      "mode": "edit",
+      "prompt_prefix": "{style_prefix}. {subject}.",
+      "prompt_suffix": "Keep the same one-point perspective, framing and furniture placement as the source image, restyled into pixel art. {style_suffix}",
+      "native_width": 288,
+      "resample": "BOX",
+      "upscale": "NEAREST",
+      "alpha": "keep",
+      "quantize": true,
+      "format": "png"
+    },
+    "seat_char": {
+      "description": "테이블 좌석에 실제로 앉아 있는 2.5~3등신 16비트 RPG SD 캐릭터(투명 배경). 8명 모두 정면 또는 3/4 정면으로, 팔·손을 테이블 레일에 얹고 앉는다.",
+      "mode": "new",
+      "prompt_prefix": "{style_prefix}. {subject}.",
+      "prompt_suffix": "Chibi SD fantasy RPG character sprite, about 2.5 heads tall: a big round head, huge clear expressive eyes, a crisp readable face, short chunky body. Stylish modern Korean casual wear with one fusion hanbok accent (hanbok collar, knot tassel, sash or dancheong trim). The character is sitting at a table, seen from the front or a slight three-quarter front: both forearms and hands rest on an invisible table edge in front of the chest, shoulders and chest always shown, the lower edge is cut off in a clean straight horizontal line at the waist. The whole figure is centered on a plain flat pure white background, sprite only, no chair, no table, no cards, no scenery, no frame, no ground shadow. {style_suffix}",
+      "native_width": 56,
+      "fit": {
+        "anchor": "bottom"
+      },
+      "alpha_key": {
+        "mode": "border",
+        "tolerance": 20
+      },
+      "resample": "BOX",
+      "upscale": "NEAREST",
+      "alpha": "keep",
+      "quantize": true,
+      "format": "png"
+    },
+    "card_badge": {
+      "description": "작은 문장·배지(로비 로고 스페이드 등).",
+      "mode": "new",
+      "prompt_prefix": "{style_prefix}. {subject}.",
+      "prompt_suffix": "Centered on a fully transparent background, single object only, no frame. {style_suffix}",
+      "alpha_key": {
+        "mode": "border",
+        "tolerance": 26
+      },
+      "native_width": 32,
+      "out_size": [
+        64,
+        64
+      ],
+      "resample": "BOX",
+      "upscale": "NEAREST",
+      "alpha": "keep",
+      "quantize": true,
+      "format": "png"
+    },
+    "mockup": {
+      "description": "디자인 검토용 목업(게임에 넣지 않음).",
+      "mode": "new",
+      "prompt_prefix": "{style_prefix}. {subject}.",
+      "prompt_suffix": "Phone-screen composition, straight-on view. {style_suffix}",
+      "native_width": 393,
+      "resample": "BOX",
+      "upscale": "NEAREST",
+      "alpha": "keep",
+      "quantize": true,
+      "format": "png"
+    },
+    "table_scene": {
+      "description": "테이블 장면 베이스(한옥 주막 방 + 마호가니 테이블 + 의자 8개). 생성 원본을 그대로 픽셀 격자에 맞춰 줄이는 정규화 전용 카테고리 — 팔레트 양자화는 하지 않는다(장면의 명암 계단을 살린다).",
+      "mode": "normalize",
+      "prompt_prefix": "{style_prefix}. {subject}.",
+      "prompt_suffix": "{style_suffix}",
+      "native_width": 393,
+      "resample": "BOX",
+      "upscale": "NEAREST",
+      "quantize": false,
+      "format": "png"
+    }
   },
-  "bg_lounge": {
-   "description": "로비 라운지 3D 장면의 배경 레이어와 캐릭터 아틀라스. 장면 정합을 위해 재생성하지 않고 원본을 그대로 픽셀화한다.",
-   "mode": "normalize",
-   "prompt_prefix": "{style_prefix}. {subject}.",
-   "prompt_suffix": "Keep exactly the same composition, lighting layout and object placement so the layered lounge scene still aligns. {style_suffix}",
-   "native_width": 144,
-   "resample": "BOX",
-   "upscale": "NEAREST",
-   "alpha": "keep",
-   "quantize": true,
-   "format": "webp"
-  },
-  "bg_table": {
-   "description": "게임 테이블 뒤 한옥 배경(assets/hanok.png).",
-   "mode": "edit",
-   "prompt_prefix": "{style_prefix}. {subject}.",
-   "prompt_suffix": "Keep the same one-point perspective, framing and furniture placement as the source image, restyled into pixel art. {style_suffix}",
-   "native_width": 288,
-   "resample": "BOX",
-   "upscale": "NEAREST",
-   "alpha": "keep",
-   "quantize": true,
-   "format": "png"
-  },
-  "seat_char": {
-   "description": "테이블 좌석에 실제로 앉아 있는 2.5~3등신 16비트 RPG SD 캐릭터(투명 배경). 8명 모두 정면 또는 3/4 정면으로, 팔·손을 테이블 레일에 얹고 앉는다.",
-   "mode": "new",
-   "prompt_prefix": "{style_prefix}. {subject}.",
-   "prompt_suffix": "Chibi SD fantasy RPG character sprite, about 2.5 heads tall: a big round head, huge clear expressive eyes, a crisp readable face, short chunky body. Stylish modern Korean casual wear with one fusion hanbok accent (hanbok collar, knot tassel, sash or dancheong trim). The character is sitting at a table, seen from the front or a slight three-quarter front: both forearms and hands rest on an invisible table edge in front of the chest, shoulders and chest always shown, the lower edge is cut off in a clean straight horizontal line at the waist. The whole figure is centered on a plain flat pure white background, sprite only, no chair, no table, no cards, no scenery, no frame, no ground shadow. {style_suffix}",
-   "native_width": 56,
-   "fit": {
-    "anchor": "bottom"
-   },
-   "alpha_key": {
-    "mode": "border",
-    "tolerance": 20
-   },
-   "resample": "BOX",
-   "upscale": "NEAREST",
-   "alpha": "keep",
-   "quantize": true,
-   "format": "png"
-  },
-  "card_badge": {
-   "description": "작은 문장·배지(로비 로고 스페이드 등).",
-   "mode": "new",
-   "prompt_prefix": "{style_prefix}. {subject}.",
-   "prompt_suffix": "Centered on a fully transparent background, single object only, no frame. {style_suffix}",
-   "alpha_key": {
-    "mode": "border",
-    "tolerance": 26
-   },
-   "native_width": 32,
-   "out_size": [
-    64,
-    64
-   ],
-   "resample": "BOX",
-   "upscale": "NEAREST",
-   "alpha": "keep",
-   "quantize": true,
-   "format": "png"
-  },
-  "mockup": {
-   "description": "디자인 검토용 목업(게임에 넣지 않음).",
-   "mode": "new",
-   "prompt_prefix": "{style_prefix}. {subject}.",
-   "prompt_suffix": "Phone-screen composition, straight-on view. {style_suffix}",
-   "native_width": 393,
-   "resample": "BOX",
-   "upscale": "NEAREST",
-   "alpha": "keep",
-   "quantize": true,
-   "format": "png"
-  }
- },
- "assets": [
-  {
-   "category": "portrait",
-   "target": "01",
-   "subject": "a calm man wearing a black Korean gat hat and a jade-green hanbok",
-   "source": "ui/web/assets/portraits/01.png",
-   "dest": "ui/web/assets/portraits/01.png"
-  },
-  {
-   "category": "portrait",
-   "target": "02",
-   "subject": "a smiling woman with a long dark braid and a cream hanbok jacket",
-   "source": "ui/web/assets/portraits/02.png",
-   "dest": "ui/web/assets/portraits/02.png"
-  },
-  {
-   "category": "portrait",
-   "target": "03",
-   "subject": "a young man with a red headband and a teal training jacket",
-   "source": "ui/web/assets/portraits/03.png",
-   "dest": "ui/web/assets/portraits/03.png"
-  },
-  {
-   "category": "portrait",
-   "target": "04",
-   "subject": "a plump tiger in a hint of Korean folk-painting style",
-   "source": "ui/web/assets/portraits/04.png",
-   "dest": "ui/web/assets/portraits/04.png"
-  },
-  {
-   "category": "portrait",
-   "target": "05",
-   "subject": "a cream-coloured puppy with soft floppy ears",
-   "source": "ui/web/assets/portraits/05.png",
-   "dest": "ui/web/assets/portraits/05.png"
-  },
-  {
-   "category": "portrait",
-   "target": "06",
-   "subject": "a cream rabbit with long ears",
-   "source": "ui/web/assets/portraits/06.png",
-   "dest": "ui/web/assets/portraits/06.png"
-  },
-  {
-   "category": "portrait",
-   "target": "07",
-   "subject": "a round brown bear",
-   "source": "ui/web/assets/portraits/07.png",
-   "dest": "ui/web/assets/portraits/07.png"
-  },
-  {
-   "category": "portrait",
-   "target": "08",
-   "subject": "an orange fox with a white muzzle",
-   "source": "ui/web/assets/portraits/08.png",
-   "dest": "ui/web/assets/portraits/08.png"
-  },
-  {
-   "category": "portrait",
-   "target": "09",
-   "subject": "a green turtle wearing a small black gat hat and a backpack",
-   "source": "ui/web/assets/portraits/09.png",
-   "dest": "ui/web/assets/portraits/09.png"
-  },
-  {
-   "category": "bg_table",
-   "target": "hanok",
-   "subject": "Interior of a Korean hanok room at dusk: warm wooden floor, hanji-paper lattice windows glowing amber, a low wooden chest with a white porcelain vase, soft lantern light",
-   "source": "ui/web/assets/hanok.png",
-   "dest": "ui/web/assets/hanok.png",
-   "native_width": 288
-  },
-  {
-   "category": "bg_airport",
-   "target": "lobby_hero_night",
-   "subject": "Night view of the hanok airport lounge seen from the sofas",
-   "source": "ui/web/assets/t2-airport/lobby_hero_night.webp",
-   "dest": "ui/web/assets/t2-airport/lobby_hero_night.webp"
-  },
-  {
-   "category": "bg_airport",
-   "target": "card_featured",
-   "subject": "Close-up of a wooden poker table with jade felt, chips and a spade card back, airport window behind",
-   "source": "ui/web/assets/t2-airport/card_featured.webp",
-   "dest": "ui/web/assets/t2-airport/card_featured.webp",
-   "native_width": 83
-  },
-  {
-   "category": "bg_airport",
-   "target": "card_standard",
-   "subject": "A spade card back and chips resting on jade felt",
-   "source": "ui/web/assets/t2-airport/card_standard.webp",
-   "dest": "ui/web/assets/t2-airport/card_standard.webp",
-   "native_width": 83
-  },
-  {
-   "category": "bg_airport",
-   "target": "card_turbo",
-   "subject": "A fast turbo tournament card illustration: stacked chips and a card back on jade felt",
-   "source": "ui/web/assets/t2-airport/card_turbo.webp",
-   "dest": "ui/web/assets/t2-airport/card_turbo.webp",
-   "native_width": 83
-  },
-  {
-   "category": "bg_airport",
-   "target": "card_deepstack",
-   "subject": "A deep-stack tournament card illustration: tall chip stacks on jade felt",
-   "source": "ui/web/assets/t2-airport/card_deepstack.webp",
-   "dest": "ui/web/assets/t2-airport/card_deepstack.webp",
-   "native_width": 83
-  },
-  {
-   "category": "bg_airport",
-   "target": "card_hyper",
-   "subject": "A hyper tournament card illustration: a card back and chips on jade felt",
-   "source": "ui/web/assets/t2-airport/card_hyper.webp",
-   "dest": "ui/web/assets/t2-airport/card_hyper.webp",
-   "native_width": 83
-  },
-  {
-   "category": "bg_lounge",
-   "target": "interior_day",
-   "subject": "Airport lounge interior, day",
-   "source": "ui/web/lounge/assets/bg/interior_day.webp",
-   "dest": "ui/web/lounge/assets/bg/interior_day.webp"
-  },
-  {
-   "category": "bg_lounge",
-   "target": "interior_golden",
-   "subject": "Airport lounge interior, golden hour",
-   "source": "ui/web/lounge/assets/bg/interior_golden.webp",
-   "dest": "ui/web/lounge/assets/bg/interior_golden.webp"
-  },
-  {
-   "category": "bg_lounge",
-   "target": "interior_night",
-   "subject": "Airport lounge interior, night",
-   "source": "ui/web/lounge/assets/bg/interior_night.webp",
-   "dest": "ui/web/lounge/assets/bg/interior_night.webp"
-  },
-  {
-   "category": "bg_lounge",
-   "target": "outside_day",
-   "subject": "Airport apron outside the window, day",
-   "source": "ui/web/lounge/assets/bg/outside_day.webp",
-   "dest": "ui/web/lounge/assets/bg/outside_day.webp"
-  },
-  {
-   "category": "bg_lounge",
-   "target": "outside_golden",
-   "subject": "Airport apron outside the window, golden hour",
-   "source": "ui/web/lounge/assets/bg/outside_golden.webp",
-   "dest": "ui/web/lounge/assets/bg/outside_golden.webp"
-  },
-  {
-   "category": "bg_lounge",
-   "target": "outside_night",
-   "subject": "Airport apron outside the window, night",
-   "source": "ui/web/lounge/assets/bg/outside_night.webp",
-   "dest": "ui/web/lounge/assets/bg/outside_night.webp"
-  },
-  {
-   "category": "bg_lounge",
-   "target": "outside_rain",
-   "subject": "Airport apron outside the window, rain",
-   "source": "ui/web/lounge/assets/bg/outside_rain.webp",
-   "dest": "ui/web/lounge/assets/bg/outside_rain.webp"
-  },
-  {
-   "category": "bg_lounge",
-   "target": "outside_snow",
-   "subject": "Airport apron outside the window, snow",
-   "source": "ui/web/lounge/assets/bg/outside_snow.webp",
-   "dest": "ui/web/lounge/assets/bg/outside_snow.webp"
-  },
-  {
-   "category": "bg_lounge",
-   "target": "sofa_arms_day",
-   "subject": "Sofa armrests in the lounge, day",
-   "source": "ui/web/lounge/assets/bg/sofa_arms_day.webp",
-   "dest": "ui/web/lounge/assets/bg/sofa_arms_day.webp"
-  },
-  {
-   "category": "bg_lounge",
-   "target": "sofa_arms_golden",
-   "subject": "Sofa armrests in the lounge, golden hour",
-   "source": "ui/web/lounge/assets/bg/sofa_arms_golden.webp",
-   "dest": "ui/web/lounge/assets/bg/sofa_arms_golden.webp"
-  },
-  {
-   "category": "bg_lounge",
-   "target": "sofa_arms_night",
-   "subject": "Sofa armrests in the lounge, night",
-   "source": "ui/web/lounge/assets/bg/sofa_arms_night.webp",
-   "dest": "ui/web/lounge/assets/bg/sofa_arms_night.webp"
-  },
-  {
-   "category": "bg_lounge",
-   "target": "sofa_front_day",
-   "subject": "Sofas in the lounge, day",
-   "source": "ui/web/lounge/assets/bg/sofa_front_day.webp",
-   "dest": "ui/web/lounge/assets/bg/sofa_front_day.webp"
-  },
-  {
-   "category": "bg_lounge",
-   "target": "sofa_front_golden",
-   "subject": "Sofas in the lounge, golden hour",
-   "source": "ui/web/lounge/assets/bg/sofa_front_golden.webp",
-   "dest": "ui/web/lounge/assets/bg/sofa_front_golden.webp"
-  },
-  {
-   "category": "bg_lounge",
-   "target": "sofa_front_night",
-   "subject": "Sofas in the lounge, night",
-   "source": "ui/web/lounge/assets/bg/sofa_front_night.webp",
-   "dest": "ui/web/lounge/assets/bg/sofa_front_night.webp"
-  },
-  {
-   "category": "bg_lounge",
-   "target": "plane_left",
-   "subject": "Aircraft at the gate, left side",
-   "source": "ui/web/lounge/assets/bg/plane_left.webp",
-   "dest": "ui/web/lounge/assets/bg/plane_left.webp",
-   "native_width": 153
-  },
-  {
-   "category": "bg_lounge",
-   "target": "plane_right",
-   "subject": "Aircraft at the gate, right side",
-   "source": "ui/web/lounge/assets/bg/plane_right.webp",
-   "dest": "ui/web/lounge/assets/bg/plane_right.webp",
-   "native_width": 153
-  },
-  {
-   "category": "bg_lounge",
-   "target": "tiger_atlas",
-   "subject": "Tiger character sprite atlas",
-   "source": "ui/web/lounge/assets/chars/tiger/atlas.webp",
-   "dest": "ui/web/lounge/assets/chars/tiger/atlas.webp",
-   "native_width": 344
-  },
-  {
-   "category": "bg_lounge",
-   "target": "rabbit_atlas",
-   "subject": "Rabbit character sprite atlas",
-   "source": "ui/web/lounge/assets/chars/rabbit/atlas.webp",
-   "dest": "ui/web/lounge/assets/chars/rabbit/atlas.webp",
-   "native_width": 344
-  },
-  {
-   "category": "bg_lounge",
-   "target": "turtle_atlas",
-   "subject": "Turtle character sprite atlas",
-   "source": "ui/web/lounge/assets/chars/turtle/atlas.webp",
-   "dest": "ui/web/lounge/assets/chars/turtle/atlas.webp",
-   "native_width": 341
-  },
-  {
-   "category": "card_badge",
-   "target": "badge_spade",
-   "subject": "A small spade card-suit emblem carved from dancheong-painted wood with a gold rim",
-   "dest": "ui/web/assets/pixel/badge_spade.png"
-  },
-  {
-   "category": "seat_char",
-   "target": "seat_hero",
-   "seat": 0,
-   "view": "front",
-   "subject": "a cheerful young Korean man with short messy black hair, wearing a teal-and-black varsity bomber jacket over a white hanbok-collar shirt with a small gold knot tassel, a confident grin, both arms resting on the table",
-   "native_box": [
-    60,
-    70
-   ],
-   "out_size": [
-    96,
-    112
-   ],
-   "native_width": 60,
-   "dest": "ui/web/assets/pixel/seat/seat_hero.png"
-  },
-  {
-   "category": "seat_char",
-   "target": "seat_tiger",
-   "seat": 4,
-   "view": "front, head turned a touch to his left",
-   "subject": "a plump orange tiger with cream cheeks and dark stripes, wearing a burgundy padded varsity jacket with a cream shearling collar and a golden knot tassel, both paws resting on the table",
-   "native_box": [
-    56,
-    66
-   ],
-   "out_size": [
-    88,
-    104
-   ],
-   "dest": "ui/web/assets/pixel/seat/seat_tiger.png",
-   "native_width": 56
-  },
-  {
-   "category": "seat_char",
-   "target": "seat_crane",
-   "seat": 5,
-   "view": "front, head turned a touch to his right",
-   "subject": "a cute chubby white crane with a round head, soft rosy cheeks, big sparkling friendly eyes, a short ivory beak and a tiny red crown, a long graceful neck, wearing a modern cream crop jacket over a jade hanbok skirt with a small gold hairpin, both rounded wing-arms resting on the table",
-   "native_box": [
-    56,
-    66
-   ],
-   "out_size": [
-    88,
-    104
-   ],
-   "dest": "ui/web/assets/pixel/seat/seat_crane.png",
-   "native_width": 56
-  },
-  {
-   "category": "seat_char",
-   "target": "seat_warrior",
-   "seat": 3,
-   "view": "three-quarter front turned slightly toward the left",
-   "subject": "a young Korean man with a red bandana and a dark indigo sleeveless hoodie over a teal dancheong-patterned turtleneck, a wooden bead necklace, both fists resting on the table",
-   "native_box": [
-    56,
-    66
-   ],
-   "out_size": [
-    88,
-    104
-   ],
-   "dest": "ui/web/assets/pixel/seat/seat_warrior.png",
-   "native_width": 56
-  },
-  {
-   "category": "seat_char",
-   "target": "seat_merchant",
-   "seat": 6,
-   "view": "three-quarter front turned slightly toward the right",
-   "subject": "a stout middle-aged Korean man with a mustard bucket hat, a rust-orange quilted vest over a hemp-colour shirt and a leather crossbody satchel, both hands resting on the table",
-   "native_box": [
-    56,
-    66
-   ],
-   "out_size": [
-    88,
-    104
-   ],
-   "dest": "ui/web/assets/pixel/seat/seat_merchant.png",
-   "native_width": 56
-  },
-  {
-   "category": "seat_char",
-   "target": "seat_magpie",
-   "seat": 2,
-   "view": "front, turned slightly toward the left",
-   "subject": "a cute plump magpie with a glossy black head, bright white cheeks and a big white belly, a long black tail, wearing a mustard-yellow puffer vest with a jade sash, both wing-arms resting on the table",
-   "native_box": [
-    56,
-    66
-   ],
-   "out_size": [
-    88,
-    104
-   ],
-   "dest": "ui/web/assets/pixel/seat/seat_magpie.png",
-   "native_width": 56
-  },
-  {
-   "category": "seat_char",
-   "target": "seat_fox",
-   "seat": 7,
-   "view": "front, turned slightly toward the right",
-   "subject": "an orange fox with a white muzzle and a bushy tail, wearing a purple bomber jacket over a white tee with a folded paper fan tucked in the pocket, one paw resting on the table",
-   "native_box": [
-    56,
-    66
-   ],
-   "out_size": [
-    88,
-    104
-   ],
-   "dest": "ui/web/assets/pixel/seat/seat_fox.png",
-   "native_width": 56
-  },
-  {
-   "category": "seat_char",
-   "target": "seat_bear",
-   "seat": 1,
-   "view": "front, turned slightly toward the left",
-   "subject": "a round brown bear with small ears, wearing a dark green coach jacket over a cream shirt with a hanbok collar, both paws resting on the table",
-   "native_box": [
-    56,
-    66
-   ],
-   "out_size": [
-    88,
-    104
-   ],
-   "dest": "ui/web/assets/pixel/seat/seat_bear.png",
-   "native_width": 56
-  },
-  {
-   "category": "seat_char",
-   "target": "seat_otter",
-   "seat": 8,
-   "view": "front, turned slightly toward the right",
-   "subject": "a small brown otter with a cream muzzle, wearing a mustard windbreaker with a leather satchel strap and a tiny jade pendant, both paws resting on the table",
-   "native_box": [
-    56,
-    66
-   ],
-   "out_size": [
-    88,
-    104
-   ],
-   "dest": "ui/web/assets/pixel/seat/seat_otter.png",
-   "native_width": 56
-  }
- ]
+  "assets": [
+    {
+      "category": "portrait",
+      "target": "01",
+      "subject": "a calm man wearing a black Korean gat hat and a jade-green hanbok",
+      "source": "ui/web/assets/portraits/01.png",
+      "dest": "ui/web/assets/portraits/01.png"
+    },
+    {
+      "category": "portrait",
+      "target": "02",
+      "subject": "a smiling woman with a long dark braid and a cream hanbok jacket",
+      "source": "ui/web/assets/portraits/02.png",
+      "dest": "ui/web/assets/portraits/02.png"
+    },
+    {
+      "category": "portrait",
+      "target": "03",
+      "subject": "a young man with a red headband and a teal training jacket",
+      "source": "ui/web/assets/portraits/03.png",
+      "dest": "ui/web/assets/portraits/03.png"
+    },
+    {
+      "category": "portrait",
+      "target": "04",
+      "subject": "a plump tiger in a hint of Korean folk-painting style",
+      "source": "ui/web/assets/portraits/04.png",
+      "dest": "ui/web/assets/portraits/04.png"
+    },
+    {
+      "category": "portrait",
+      "target": "05",
+      "subject": "a cream-coloured puppy with soft floppy ears",
+      "source": "ui/web/assets/portraits/05.png",
+      "dest": "ui/web/assets/portraits/05.png"
+    },
+    {
+      "category": "portrait",
+      "target": "06",
+      "subject": "a cream rabbit with long ears",
+      "source": "ui/web/assets/portraits/06.png",
+      "dest": "ui/web/assets/portraits/06.png"
+    },
+    {
+      "category": "portrait",
+      "target": "07",
+      "subject": "a round brown bear",
+      "source": "ui/web/assets/portraits/07.png",
+      "dest": "ui/web/assets/portraits/07.png"
+    },
+    {
+      "category": "portrait",
+      "target": "08",
+      "subject": "an orange fox with a white muzzle",
+      "source": "ui/web/assets/portraits/08.png",
+      "dest": "ui/web/assets/portraits/08.png"
+    },
+    {
+      "category": "portrait",
+      "target": "09",
+      "subject": "a green turtle wearing a small black gat hat and a backpack",
+      "source": "ui/web/assets/portraits/09.png",
+      "dest": "ui/web/assets/portraits/09.png"
+    },
+    {
+      "category": "bg_table",
+      "target": "hanok",
+      "subject": "Interior of a Korean hanok room at dusk: warm wooden floor, hanji-paper lattice windows glowing amber, a low wooden chest with a white porcelain vase, soft lantern light",
+      "source": "ui/web/assets/hanok.png",
+      "dest": "ui/web/assets/hanok.png",
+      "native_width": 288
+    },
+    {
+      "category": "bg_airport",
+      "target": "lobby_hero_night",
+      "subject": "Night view of the hanok airport lounge seen from the sofas",
+      "source": "ui/web/assets/t2-airport/lobby_hero_night.webp",
+      "dest": "ui/web/assets/t2-airport/lobby_hero_night.webp"
+    },
+    {
+      "category": "bg_airport",
+      "target": "card_featured",
+      "subject": "Close-up of a wooden poker table with jade felt, chips and a spade card back, airport window behind",
+      "source": "ui/web/assets/t2-airport/card_featured.webp",
+      "dest": "ui/web/assets/t2-airport/card_featured.webp",
+      "native_width": 83
+    },
+    {
+      "category": "bg_airport",
+      "target": "card_standard",
+      "subject": "A spade card back and chips resting on jade felt",
+      "source": "ui/web/assets/t2-airport/card_standard.webp",
+      "dest": "ui/web/assets/t2-airport/card_standard.webp",
+      "native_width": 83
+    },
+    {
+      "category": "bg_airport",
+      "target": "card_turbo",
+      "subject": "A fast turbo tournament card illustration: stacked chips and a card back on jade felt",
+      "source": "ui/web/assets/t2-airport/card_turbo.webp",
+      "dest": "ui/web/assets/t2-airport/card_turbo.webp",
+      "native_width": 83
+    },
+    {
+      "category": "bg_airport",
+      "target": "card_deepstack",
+      "subject": "A deep-stack tournament card illustration: tall chip stacks on jade felt",
+      "source": "ui/web/assets/t2-airport/card_deepstack.webp",
+      "dest": "ui/web/assets/t2-airport/card_deepstack.webp",
+      "native_width": 83
+    },
+    {
+      "category": "bg_airport",
+      "target": "card_hyper",
+      "subject": "A hyper tournament card illustration: a card back and chips on jade felt",
+      "source": "ui/web/assets/t2-airport/card_hyper.webp",
+      "dest": "ui/web/assets/t2-airport/card_hyper.webp",
+      "native_width": 83
+    },
+    {
+      "category": "bg_lounge",
+      "target": "interior_day",
+      "subject": "Airport lounge interior, day",
+      "source": "ui/web/lounge/assets/bg/interior_day.webp",
+      "dest": "ui/web/lounge/assets/bg/interior_day.webp"
+    },
+    {
+      "category": "bg_lounge",
+      "target": "interior_golden",
+      "subject": "Airport lounge interior, golden hour",
+      "source": "ui/web/lounge/assets/bg/interior_golden.webp",
+      "dest": "ui/web/lounge/assets/bg/interior_golden.webp"
+    },
+    {
+      "category": "bg_lounge",
+      "target": "interior_night",
+      "subject": "Airport lounge interior, night",
+      "source": "ui/web/lounge/assets/bg/interior_night.webp",
+      "dest": "ui/web/lounge/assets/bg/interior_night.webp"
+    },
+    {
+      "category": "bg_lounge",
+      "target": "outside_day",
+      "subject": "Airport apron outside the window, day",
+      "source": "ui/web/lounge/assets/bg/outside_day.webp",
+      "dest": "ui/web/lounge/assets/bg/outside_day.webp"
+    },
+    {
+      "category": "bg_lounge",
+      "target": "outside_golden",
+      "subject": "Airport apron outside the window, golden hour",
+      "source": "ui/web/lounge/assets/bg/outside_golden.webp",
+      "dest": "ui/web/lounge/assets/bg/outside_golden.webp"
+    },
+    {
+      "category": "bg_lounge",
+      "target": "outside_night",
+      "subject": "Airport apron outside the window, night",
+      "source": "ui/web/lounge/assets/bg/outside_night.webp",
+      "dest": "ui/web/lounge/assets/bg/outside_night.webp"
+    },
+    {
+      "category": "bg_lounge",
+      "target": "outside_rain",
+      "subject": "Airport apron outside the window, rain",
+      "source": "ui/web/lounge/assets/bg/outside_rain.webp",
+      "dest": "ui/web/lounge/assets/bg/outside_rain.webp"
+    },
+    {
+      "category": "bg_lounge",
+      "target": "outside_snow",
+      "subject": "Airport apron outside the window, snow",
+      "source": "ui/web/lounge/assets/bg/outside_snow.webp",
+      "dest": "ui/web/lounge/assets/bg/outside_snow.webp"
+    },
+    {
+      "category": "bg_lounge",
+      "target": "sofa_arms_day",
+      "subject": "Sofa armrests in the lounge, day",
+      "source": "ui/web/lounge/assets/bg/sofa_arms_day.webp",
+      "dest": "ui/web/lounge/assets/bg/sofa_arms_day.webp"
+    },
+    {
+      "category": "bg_lounge",
+      "target": "sofa_arms_golden",
+      "subject": "Sofa armrests in the lounge, golden hour",
+      "source": "ui/web/lounge/assets/bg/sofa_arms_golden.webp",
+      "dest": "ui/web/lounge/assets/bg/sofa_arms_golden.webp"
+    },
+    {
+      "category": "bg_lounge",
+      "target": "sofa_arms_night",
+      "subject": "Sofa armrests in the lounge, night",
+      "source": "ui/web/lounge/assets/bg/sofa_arms_night.webp",
+      "dest": "ui/web/lounge/assets/bg/sofa_arms_night.webp"
+    },
+    {
+      "category": "bg_lounge",
+      "target": "sofa_front_day",
+      "subject": "Sofas in the lounge, day",
+      "source": "ui/web/lounge/assets/bg/sofa_front_day.webp",
+      "dest": "ui/web/lounge/assets/bg/sofa_front_day.webp"
+    },
+    {
+      "category": "bg_lounge",
+      "target": "sofa_front_golden",
+      "subject": "Sofas in the lounge, golden hour",
+      "source": "ui/web/lounge/assets/bg/sofa_front_golden.webp",
+      "dest": "ui/web/lounge/assets/bg/sofa_front_golden.webp"
+    },
+    {
+      "category": "bg_lounge",
+      "target": "sofa_front_night",
+      "subject": "Sofas in the lounge, night",
+      "source": "ui/web/lounge/assets/bg/sofa_front_night.webp",
+      "dest": "ui/web/lounge/assets/bg/sofa_front_night.webp"
+    },
+    {
+      "category": "bg_lounge",
+      "target": "plane_left",
+      "subject": "Aircraft at the gate, left side",
+      "source": "ui/web/lounge/assets/bg/plane_left.webp",
+      "dest": "ui/web/lounge/assets/bg/plane_left.webp",
+      "native_width": 153
+    },
+    {
+      "category": "bg_lounge",
+      "target": "plane_right",
+      "subject": "Aircraft at the gate, right side",
+      "source": "ui/web/lounge/assets/bg/plane_right.webp",
+      "dest": "ui/web/lounge/assets/bg/plane_right.webp",
+      "native_width": 153
+    },
+    {
+      "category": "bg_lounge",
+      "target": "tiger_atlas",
+      "subject": "Tiger character sprite atlas",
+      "source": "ui/web/lounge/assets/chars/tiger/atlas.webp",
+      "dest": "ui/web/lounge/assets/chars/tiger/atlas.webp",
+      "native_width": 344
+    },
+    {
+      "category": "bg_lounge",
+      "target": "rabbit_atlas",
+      "subject": "Rabbit character sprite atlas",
+      "source": "ui/web/lounge/assets/chars/rabbit/atlas.webp",
+      "dest": "ui/web/lounge/assets/chars/rabbit/atlas.webp",
+      "native_width": 344
+    },
+    {
+      "category": "bg_lounge",
+      "target": "turtle_atlas",
+      "subject": "Turtle character sprite atlas",
+      "source": "ui/web/lounge/assets/chars/turtle/atlas.webp",
+      "dest": "ui/web/lounge/assets/chars/turtle/atlas.webp",
+      "native_width": 341
+    },
+    {
+      "category": "card_badge",
+      "target": "badge_spade",
+      "subject": "A small spade card-suit emblem carved from dancheong-painted wood with a gold rim",
+      "dest": "ui/web/assets/pixel/badge_spade.png"
+    },
+    {
+      "category": "seat_char",
+      "target": "seat_hero",
+      "seat": 0,
+      "view": "front",
+      "subject": "a cheerful young Korean man with short brown hair, a teal varsity jacket over a hanbok-collar shirt, medium build, both forearms resting on the table",
+      "native_box": [
+        60,
+        86
+      ],
+      "out_size": [
+        120,
+        172
+      ],
+      "native_width": 60,
+      "dest": "ui/web/assets/pixel/seat/seat_hero.png",
+      "seat_scale": "physique (T2 2026-12-05: 체격·비율을 캐릭터별로 다르게)"
+    },
+    {
+      "category": "seat_char",
+      "target": "seat_tiger",
+      "seat": 4,
+      "view": "front, head turned a touch to his left",
+      "subject": "a huge white tiger in a burgundy quilted jacket with brass buttons, enormous shoulders and paws, calm intimidating stare",
+      "native_box": [
+        76,
+        92
+      ],
+      "out_size": [
+        152,
+        184
+      ],
+      "dest": "ui/web/assets/pixel/seat/seat_tiger.png",
+      "native_width": 76,
+      "seat_scale": "physique (T2 2026-12-05: 체격·비율을 캐릭터별로 다르게)"
+    },
+    {
+      "category": "seat_char",
+      "target": "seat_crane",
+      "seat": 5,
+      "view": "front, head turned a touch to his right",
+      "subject": "a tall elegant crane woman in a cream cropped jacket over a jade hanbok, long neck, slender frame",
+      "native_box": [
+        54,
+        96
+      ],
+      "out_size": [
+        108,
+        192
+      ],
+      "dest": "ui/web/assets/pixel/seat/seat_crane.png",
+      "native_width": 54,
+      "seat_scale": "physique (T2 2026-12-05: 체격·비율을 캐릭터별로 다르게)"
+    },
+    {
+      "category": "seat_char",
+      "target": "seat_warrior",
+      "seat": 3,
+      "view": "three-quarter front turned slightly toward the left",
+      "subject": "a lean athletic young Korean man with a red headband and a dancheong-pattern knit sweater, sharp eyes",
+      "native_box": [
+        56,
+        92
+      ],
+      "out_size": [
+        112,
+        184
+      ],
+      "dest": "ui/web/assets/pixel/seat/seat_warrior.png",
+      "native_width": 56,
+      "seat_scale": "physique (T2 2026-12-05: 체격·비율을 캐릭터별로 다르게)"
+    },
+    {
+      "category": "seat_char",
+      "target": "seat_merchant",
+      "seat": 6,
+      "view": "three-quarter front turned slightly toward the right",
+      "subject": "a stout middle-aged Korean merchant with a bucket hat and quilted vest, round belly, sly smile",
+      "native_box": [
+        66,
+        82
+      ],
+      "out_size": [
+        132,
+        164
+      ],
+      "dest": "ui/web/assets/pixel/seat/seat_merchant.png",
+      "native_width": 66,
+      "seat_scale": "physique (T2 2026-12-05: 체격·비율을 캐릭터별로 다르게)"
+    },
+    {
+      "category": "seat_char",
+      "target": "seat_magpie",
+      "seat": 2,
+      "view": "front, turned slightly toward the left",
+      "subject": "a small plump Korean magpie in a bright yellow puffer jacket with a jade ribbon",
+      "native_box": [
+        44,
+        58
+      ],
+      "out_size": [
+        88,
+        116
+      ],
+      "dest": "ui/web/assets/pixel/seat/seat_magpie.png",
+      "native_width": 44,
+      "seat_scale": "physique (T2 2026-12-05: 체격·비율을 캐릭터별로 다르게)"
+    },
+    {
+      "category": "seat_char",
+      "target": "seat_fox",
+      "seat": 7,
+      "view": "front, turned slightly toward the right",
+      "subject": "a small cute red fox in a purple bomber jacket, fluffy tail, petite round body",
+      "native_box": [
+        46,
+        60
+      ],
+      "out_size": [
+        92,
+        120
+      ],
+      "dest": "ui/web/assets/pixel/seat/seat_fox.png",
+      "native_width": 46,
+      "seat_scale": "physique (T2 2026-12-05: 체격·비율을 캐릭터별로 다르게)"
+    },
+    {
+      "category": "seat_char",
+      "target": "seat_bear",
+      "seat": 1,
+      "view": "front, turned slightly toward the left",
+      "subject": "a big burly brown bear in a forest-green coach jacket with a mustard scarf, broad heavy shoulders, barrel chest",
+      "native_box": [
+        70,
+        88
+      ],
+      "out_size": [
+        140,
+        176
+      ],
+      "dest": "ui/web/assets/pixel/seat/seat_bear.png",
+      "native_width": 70,
+      "seat_scale": "physique (T2 2026-12-05: 체격·비율을 캐릭터별로 다르게)"
+    },
+    {
+      "category": "seat_char",
+      "target": "seat_otter",
+      "seat": 8,
+      "view": "front, turned slightly toward the right",
+      "subject": "a chubby round river otter in a mustard windbreaker with a striped shirt, tiny paws",
+      "native_box": [
+        50,
+        64
+      ],
+      "out_size": [
+        100,
+        128
+      ],
+      "dest": "ui/web/assets/pixel/seat/seat_otter.png",
+      "native_width": 50,
+      "seat_scale": "physique (T2 2026-12-05: 체격·비율을 캐릭터별로 다르게)"
+    },
+    {
+      "category": "table_scene",
+      "target": "table_room",
+      "subject": "Korean hanok tavern poker room: paper lanterns, hanji lattice windows, celadon bottles and jars, a large mahogany poker table with jade felt and eight wooden chairs, warm lantern light",
+      "source": "ui/tools/sources/table_scene_tavern.png",
+      "dest": "ui/web/assets/pixel/table/room.png",
+      "native_width": 393,
+      "out_size": [
+        786,
+        1372
+      ]
+    }
+  ]
 }
