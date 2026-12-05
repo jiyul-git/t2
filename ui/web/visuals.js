@@ -112,6 +112,12 @@
   function heroAvatarHTML() {
     return seatAvatarHTML('hero');
   }
+  /* 내 자리 초상화: 프로필에서 고른 캐릭터(없으면 1번)의 16비트 얼굴.
+   * 테이블 하단 바(#heroavatar)가 금테 액자에 넣어 쓴다. */
+  function heroPortraitHTML() {
+    const pick = heroPortrait();
+    return avatarHTML(pick === null ? 0 : pick);
+  }
   function updateGaze() {
     const felt = document.getElementById('felt');
     if (!felt) return;
@@ -132,7 +138,7 @@
     requestAnimationFrame(() => { queued = false; updateGaze(); });
   }
   const api = {avatarHTML, portraitIndex, gazeOffset, scheduleGaze, tablePortraits, createTableAllocator,
-               seatCharKey, seatAvatarHTML, heroAvatarHTML};
+               seatCharKey, seatAvatarHTML, heroAvatarHTML, heroPortraitHTML};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.PokerVisuals = api;
   if (typeof document !== 'undefined') {

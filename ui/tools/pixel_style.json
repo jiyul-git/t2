@@ -169,7 +169,7 @@
       "format": "png"
     },
     "table_scene": {
-      "description": "테이블 장면 베이스(한옥 주막 방 + 화면을 채우는 마호가니 테이블 + 의자 8개, 6시 내 자리에는 의자 없음). 생성 원본을 그대로 픽셀 격자에 맞춰 줄이는 정규화 전용 카테고리 — 팔레트 양자화는 하지 않는다(장면의 명암 계단을 살린다). room.png 를 바꾸면 ui/tools/make_table_mask.py 로 table_mask.png 도 다시 뽑아야 한다.",
+      "description": "테이블 장면 베이스(시안 B 원본 판타지 선술집 'The Golden Tankard'). 캐릭터·의자·테이블이 그림 안에 이미 앉아 있고, 상단 패널·이름표·팟·커뮤니티 카드·하단 내 개인 테이블만 지운 판본을 그대로 쓴다. 생성 원본을 그대로 쓰는 정규화 전용 카테고리 — 팔레트 양자화는 하지 않는다(장면의 명암 계단을 살린다).",
       "mode": "normalize",
       "prompt_prefix": "{style_prefix}. {subject}.",
       "prompt_suffix": "{style_suffix}",
@@ -608,13 +608,13 @@
     {
       "category": "table_scene",
       "target": "table_room",
-      "subject": "Korean hanok tavern poker room: paper lanterns, hanji lattice windows, celadon bottles and jars, a very large mahogany poker table with jade felt filling the frame, eight empty wooden chairs spread wide around it and no chair on the near side closest to the viewer, warm lantern light",
-      "source": "ui/tools/sources/table_scene_tavern.png",
+      "subject": "The Golden Tankard fantasy tavern poker scene (시안 B original): pixel-art tavern back wall with bottle shelves, torches and the 'The Golden Tankard' sign, a round green-felt poker table with a carved wooden rail, eight wooden chairs and eight seated fantasy characters, warm candle light, and empty dark wooden floor in the lower third where the player's own table used to be",
+      "source": "ui/tools/sources/table_scene_golden_tankard.png",
       "dest": "ui/web/assets/pixel/table/room.png",
-      "native_width": 393,
+      "native_width": 941,
       "out_size": [
-        786,
-        1372
+        941,
+        1672
       ]
     }
   ]

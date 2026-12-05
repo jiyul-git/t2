@@ -23,10 +23,6 @@ echo "=== isolated fresh installation and real server startup ==="
 python3 ui/tools/verify_fresh_install_startup.py
 
 echo
-echo "=== table mask (room.png 의 펠트 가림막) ==="
-python3 ui/tools/make_table_mask.py --check
-
-echo
 echo "=== forced blind all-in ==="
 python3 tools/verify_forced_blind_allin_view.py
 python3 tools/verify_forced_blind_allin_showdown.py

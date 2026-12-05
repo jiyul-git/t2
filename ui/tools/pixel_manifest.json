@@ -183,17 +183,17 @@
   "ui/web/assets/pixel/table/room.png": {
    "category": "table_scene",
    "dither": "none",
-   "mode": "normalize",
-   "native_width": 393,
-   "origin": "ui/tools/sources/table_scene_tavern.png",
-   "palette_size": 53,
-   "prompt": "16-bit SNES-era pixel art, crisp limited palette, chunky square pixels, bold dark ink outlines, flat cel shading with two or three tone steps, warm wood and jade green with hanbok red, indigo and gold accents, modern Korean fusion look, no gradients, no blur, no anti-aliasing, no text. Korean hanok tavern poker room: paper lanterns, hanji lattice windows, celadon bottles and jars, a large mahogany poker table with jade felt and eight wooden chairs, warm lantern light. No text, no watermark, no signature, no border.",
-   "sha256": "7810b005d8838324af37436e0ea72a14475fc0f0bc1fe7d1e059c8f25992c73b",
+   "mode": "edit",
+   "native_width": 941,
+   "origin": "attachments/2026-12-05/1000022182-fbbf7274a54f4bc7b01a7aa7fd7de434.jpg (시안 B 원본)",
+   "palette_size": 256,
+   "prompt": "Pixel-art edit of the 'The Golden Tankard' fantasy tavern poker scene: remove only the flat UI overlays (top-left TAVERN TOURNAMENT panel, top-right YOU/BLINDS panel, eight gold-framed name plates, POT 270 plate, five community cards, the 270 chip pile and the D dealer button) and the whole foreground player table (green felt wedge, A/K cards, HIGH CARD, FOLD/CALL/RAISE buttons, red/blue/green chip stacks, bottom STANDINGS/REWARDS/RULES navigation bar); fill the removed areas with the clean tavern wall, empty green felt and dark wooden floor. Keep the eight fantasy characters, their chairs, the round table, the tavern background, lighting and perspective unchanged. Same 16-bit pixel-art style, no text, no watermark.",
+   "sha256": "e1b983b3d36bd775649b2682583c519da9a993486ac5a9f6c12e82a9a45bb1cc",
    "size": [
-    786,
-    1372
+    941,
+    1672
    ],
-   "source": "ui/tools/sources/table_scene_tavern.png"
+   "source": "ui/web/assets/pixel/table/room.png"
   },
   "ui/web/assets/portraits/01.png": {
    "category": "portrait",
