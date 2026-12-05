@@ -1283,6 +1283,10 @@ class HandRun:
         #   tour_seed, fmt_key, banks{pid: 초}(이 dict 를 직접 정산), enforce(타임아웃 적용 여부)
         self.timing = timing_ctx
         self.timing_log = []
+        # 봇 레인지 carry(T2_RANGE_CARRY=1): {(관찰자, 상대): 상태}. 핸드마다 새로 시작한다.
+        self._range_carry = {}
+        self._range_rethink = set()   # 이번 판단에서 '다시 돌아본' 관찰자(계획 재계산 신호)
+        self.range_carry_log = []     # 다시 돌아본 사건 기록(검증·분석용)
         self.preflop_errors = []  # replay/engine errors that must never become a paid call
         self.gen = self._run()
         self.result = None
@@ -1464,6 +1468,109 @@ class HandRun:
         h = self.h
         key = '%s|%s|%s|%s|%s' % (getattr(h, 'hash', ''), seat, street, tag, extra)
         return _zlib.crc32(key.encode())
+
+    def _fresh_opp_range(self, s, o, ax, board, street, r2, aggressor, _seats, _ante,
+                         opp_ests, opp_stack_bbs, base_only=False):
+        """관찰자 s 가 보는 상대 o 의 레인지를 프리플랍부터 새로 만든다(기존 방식).
+
+        반환: (좁힌 레인지, 상대 읽기, 프리플랍 역할, 프리플랍 이야기, pf_seed).
+        쇼다운 이력 보정·빈 레인지 처리는 호출부가 공통으로 한다.
+        """
+        h = self.h
+        _pfo = (getattr(h, 'pf_seed', {}) or {}).get(o) or {}
+        _public_pf = _preflop_public_action_context(
+            getattr(self, 'preflop_action_meta', []), o, h.bb)
+        _act_o = (self._pf_range_action(o, aggressor)
+                  if _pfo else _public_pf['action'])
+        _pol = 0.0
+        _oe = RD.perceived_profile(
+            h.book, self._pid(s), self._pid(o), ax,
+            random.Random(self._dseed(s, street, 'polar', o)))
+        if _oe:
+            opp_ests[o] = _oe
+        opp_stack_bbs[o] = float(r2.stacks.get(o, 0) or 0) / max(1.0, float(h.bb))
+        _opp_view = RD.range_profile(_oe)
+        if _oe:
+            _rdp = PS.read_opponent(ax, _oe)
+            _pol = (float(_rdp.get('tb_polar', 0.0) or 0.0)
+                    * float(_rdp.get('w', 0.0) or 0.0))
+            if (_pfo and _rdp.get('w', 0) > 0
+                    and self._was_3bettor(o)):
+                _act_o = '3bet'
+        _pub_story_o = dict(_public_pf)
+        _pub_story_o['opener_pos'] = h.pos.get(
+            _public_pf.get('opener_seat'))
+        orange, _pf_story_o = _preflop_story_range(
+            _opp_view, h.pos[o], h.bbs(o), set(board),
+            _seats, _ante, _act_o, pfo=_pfo,
+            public=_pub_story_o, polar=_pol,
+            fourbet_rate=((_oe or {}).get('pf_4bet')))
+        if base_only:
+            return orange, _oe, (_rdp if _oe else None), _act_o, _pf_story_o, _pfo
+        # 관측된 포스트플랍 액션으로 레인지를 좁힌다.
+        # 이걸 빼면 상대가 무슨 행동을 했든 매 스트리트 프리플랍 레인지가 된다.
+        # 상대 레인지는 '이 사람이 인식하는 만큼'만 좁혀진다 (range_read).
+        # 인자가 둘이다. ax 는 **관찰자(나)**, _rdp 는 **행위자(상대)** 읽기.
+        # 예전에는 ax 하나만 넘겨서 자기 블러프 성향으로
+        # 상대 레인지를 좁혔다 — 자기 투사였다.
+        orange = R.perceived_range(
+            orange, board,
+            self._acts_of(
+                o, current_street=street, current_log=r2.log,
+                current_meta=r2.action_meta),
+            ax, actor_read=_rdp if _oe else None)
+        return orange, _oe, _act_o, _pf_story_o, _pfo
+
+    def _carried_opp_range(self, s, o, ax, board, street, r2, aggressor, _seats, _ante):
+        """들고 가는 상대 레인지(T2_RANGE_CARRY=1). docs/DECISION_DEPENDENCIES.md §1 C·F, §3.
+
+        - 처음 볼 때(또는 다시 돌아볼 때) 프리플랍 결과 레인지를 만들고, 그때의 상대 읽기를 고정한다.
+        - 이후에는 새로 나온 상대 액션만 반영한다(보드 카드가 나오면 그 카드가 든 콤보만 뺀다).
+        - 예상 밖 액션이면 그 시점 읽기로 처음부터 다시 만들고, 관찰자에게 계획 재계산 신호를 준다.
+        반환은 _fresh_opp_range 와 같다.
+        """
+        h = self.h
+        acts = self._acts_of(o, current_street=street, current_log=r2.log,
+                             current_meta=r2.action_meta)
+        sig = [_range_event_sig(x) for x in acts]
+        key = (s, o)
+        c = self._range_carry.get(key)
+        why = None
+        if c is not None and sig[:len(c['sig'])] != c['sig']:
+            # 이미 반영한 행동 이력이 달라졌다(있어선 안 된다). 안전하게 새로 만든다.
+            why = 'history_mismatch'
+            c = None
+        if c is not None:
+            if len(board) > c['board_len']:
+                newc = set(board[c['board_len']:])
+                c['base'] = _drop_cards(c['base'], newc)
+                c['state']['r'] = _drop_cards(c['state']['r'], newc)
+                c['board_len'] = len(board)
+            new = acts[len(c['sig']):]
+            if new:
+                res = R.narrow_continue(c['state'], board, new, measure=True)
+                n_live = len(r2.live())
+                for ev, m in zip(new, res):
+                    why = _unexpected_event(ev, m, n_live)
+                    if why:
+                        break
+                c['sig'] = sig
+            if why:
+                c = None
+        if c is None:
+            base, _oe, _ar, _act_o, _story, _pfo = self._fresh_opp_range(
+                s, o, ax, board, street, r2, aggressor, _seats, _ante, {}, {},
+                base_only=True)
+            st = R.narrow_begin(base, _ar)
+            R.narrow_continue(st, board, acts)
+            c = {'base': base, 'state': st, 'board_len': len(board), 'sig': sig,
+                 'oe': _oe, 'act_o': _act_o, 'story': _story, 'pfo': _pfo, 'built': street}
+            self._range_carry[key] = c
+            if why:
+                self._range_rethink.add(s)
+                self.range_carry_log.append({'street': street, 'observer': s, 'target': o,
+                                             'why': why, 'n_acts': len(acts)})
+        return (_carry_view(c, ax), c['oe'], c['act_o'], c['story'], c['pfo'])
 
     def _acts_of(self, seat, upto_street=None, current_street=None,
                      current_log=None, current_meta=None):
@@ -2328,50 +2435,22 @@ class HandRun:
                 opp_ranges = {}
                 opp_ests = {}
                 opp_stack_bbs = {}
+                _carry_on = _range_carry_enabled()
+                if _carry_on:
+                    self._range_rethink.discard(s)
                 for o in r2.live():
                     if o == s: continue
-                    # 상대의 실제 persona/tilt 는 관찰자가 알 수 없다.
-                    # 공개 행동에서 만든 perceived_profile 만으로 프리플랍 레인지를 만든다.
-                    _pfo = (getattr(h, 'pf_seed', {}) or {}).get(o) or {}
-                    _public_pf = _preflop_public_action_context(
-                        getattr(self, 'preflop_action_meta', []), o, h.bb)
-                    _act_o = (self._pf_range_action(o, aggressor)
-                              if _pfo else _public_pf['action'])
-                    _pol = 0.0
-                    _oe = RD.perceived_profile(
-                        h.book, self._pid(s), self._pid(o), ax,
-                        random.Random(self._dseed(s, street, 'polar', o)))
-                    if _oe:
-                        opp_ests[o] = _oe
-                    opp_stack_bbs[o] = float(r2.stacks.get(o, 0) or 0) / max(1.0, float(h.bb))
-                    _opp_view = RD.range_profile(_oe)
-                    if _oe:
-                        _rdp = PS.read_opponent(ax, _oe)
-                        _pol = (float(_rdp.get('tb_polar', 0.0) or 0.0)
-                                * float(_rdp.get('w', 0.0) or 0.0))
-                        if (_pfo and _rdp.get('w', 0) > 0
-                                and self._was_3bettor(o)):
-                            _act_o = '3bet'
-                    _pub_story_o = dict(_public_pf)
-                    _pub_story_o['opener_pos'] = h.pos.get(
-                        _public_pf.get('opener_seat'))
-                    orange, _pf_story_o = _preflop_story_range(
-                        _opp_view, h.pos[o], h.bbs(o), set(board),
-                        _seats, _ante, _act_o, pfo=_pfo,
-                        public=_pub_story_o, polar=_pol,
-                        fourbet_rate=((_oe or {}).get('pf_4bet')))
-                    # 관측된 포스트플랍 액션으로 레인지를 좁힌다.
-                    # 이걸 빼면 상대가 무슨 행동을 했든 매 스트리트 프리플랍 레인지가 된다.
-                    # 상대 레인지는 '이 사람이 인식하는 만큼'만 좁혀진다 (range_read).
-                    # 인자가 둘이다. ax 는 **관찰자(나)**, _rdp 는 **행위자(상대)** 읽기.
-                    # 예전에는 ax 하나만 넘겨서 자기 블러프 성향으로
-                    # 상대 레인지를 좁혔다 — 자기 투사였다.
-                    orange = R.perceived_range(
-                        orange, board,
-                        self._acts_of(
-                            o, current_street=street, current_log=r2.log,
-                            current_meta=r2.action_meta),
-                        ax, actor_read=_rdp if _oe else None)
+                    if _carry_on:
+                        # 들고 가는 레인지: 새 액션만 반영, 예상 밖이면 처음부터 다시 만든다.
+                        orange, _oe, _act_o, _pf_story_o, _pfo = self._carried_opp_range(
+                            s, o, ax, board, street, r2, aggressor, _seats, _ante)
+                        if _oe:
+                            opp_ests[o] = _oe
+                        opp_stack_bbs[o] = float(r2.stacks.get(o, 0) or 0) / max(1.0, float(h.bb))
+                    else:
+                        orange, _oe, _act_o, _pf_story_o, _pfo = self._fresh_opp_range(
+                            s, o, ax, board, street, r2, aggressor, _seats, _ante,
+                            opp_ests, opp_stack_bbs)
                     # 쇼다운 이력이 예상보다 넓/좁았다면 추가 보정
                     orange, _note = RU.adjust_range_by_history(
                         orange, h.dyn, self._pid(o), board,
@@ -2524,7 +2603,9 @@ class HandRun:
                     pf_seed=getattr(h, 'pf_seed', {}).get(s),
                     bb_chips=h.bb, opp_ranges=opp_ranges,
                     opp_checked_prev=_opp_checked_prev,
-                    opp_ests=opp_ests, opp_stack_bbs=opp_stack_bbs)
+                    opp_ests=opp_ests, opp_stack_bbs=opp_stack_bbs,
+                    # carry 를 쓰면 계획 재계산은 새 스트리트·예상 밖 액션(다시 돌아봄)일 때만.
+                    refresh_on=((s in self._range_rethink) if _carry_on else None))
                 # 실제 팟은 스트리트 시작 팟 + 이번 스트리트에 들어온 칩이다.
                 # pot_now 만 넘기면 봇이 팟을 실제보다 작게 보고 팟오즈를 과대 요구한다
                 # (= 모든 스트리트에서 체계적 과잉 폴드). 히어로 화면(208행)은 이미 이 값을 쓴다.
@@ -3556,3 +3637,72 @@ class HandRun:
 
 # showdown() 은 제거했다. award_pots 가 같은 랭킹을 내부에서 계산하고
 # 사이드팟까지 처리한다. 호출부가 없었다.
+
+
+# ---- 봇 레인지 carry (docs/DECISION_DEPENDENCIES.md) -------------------------------
+
+def _range_carry_enabled():
+    """T2_RANGE_CARRY=1 이면 상대 레인지를 들고 간다(기본: 기존처럼 판단마다 새로 만든다)."""
+    return os.environ.get('T2_RANGE_CARRY', '0').strip() == '1'
+
+
+def _range_event_sig(row):
+    if isinstance(row, dict):
+        ev = R._action_event_fields(row)
+        return (ev['street'], ev['action'], round(float(ev['size_frac'] or 0.0), 4),
+                ev.get('facing_kind'), bool(ev.get('allin')))
+    return tuple(row)
+
+
+def _drop_cards(rng, cards):
+    """보드에 새로 나온 카드가 든 콤보를 뺀다(그 카드는 더 이상 상대 손에 있을 수 없다)."""
+    if not rng or not cards:
+        return rng
+    return R.range_select(rng, [c for c in R.range_support(rng)
+                                if c[0] not in cards and c[1] not in cards])
+
+
+# 예상 밖 기준(Claude 결정, DECISIONS 12-06). 하나라도 맞으면 그 상대 레인지를 다시 돌아본다.
+UNEXPECTED_BET_POT = 1.0            # 헤즈업: 팟 이상 벳(오버벳 포함)
+UNEXPECTED_BET_POT_MULTIWAY = 0.75  # 3인 이상: 팟의 3/4 이상 벳(여럿 앞의 큰 벳은 더 강하다)
+UNEXPECTED_KEEP_FRAC = 0.35         # 그 행동을 하는 콤보가 레인지 질량의 35% 미만
+
+
+def _unexpected_event(row, mass, n_live):
+    """새 상대 액션 하나가 '예상 밖'인지. 이유 문자열 또는 None.
+
+    - 올인 벳/레이즈
+    - 레이즈(체크레이즈·벳에 레이즈 포함)
+    - 큰 벳: 헤즈업 팟 이상, 3인 이상 팟의 3/4 이상
+    - 3인 이상에서 레이즈에 콜(두 번 막힌 콜은 강하다)
+    - 그 행동을 하는 콤보가 들고 있던 레인지의 35% 미만(레인지로 보면 드문 행동)
+    """
+    ev = R._action_event_fields(row)
+    a = ev['action']
+    aggressive = a in ('bet', 'raise', 'allin')
+    if aggressive and (a == 'allin' or ev.get('allin') or ev.get('allin_raise')):
+        return 'allin'
+    if a == 'raise' or (a == 'bet' and ev.get('facing_kind') in ('bet', 'raise')):
+        return 'raise'
+    if a == 'bet':
+        thr = UNEXPECTED_BET_POT_MULTIWAY if n_live >= 3 else UNEXPECTED_BET_POT
+        if float(ev['size_frac'] or 0.0) >= thr:
+            return 'big_bet'
+    if a == 'call' and n_live >= 3 and ev.get('facing_kind') == 'raise':
+        return 'multiway_call_vs_raise'
+    if mass and mass[0]:
+        if float(mass[1]) / float(mass[0]) < UNEXPECTED_KEEP_FRAC:
+            return 'unlikely'
+    return None
+
+
+def _carry_view(c, profile):
+    """들고 있는 레인지를 관찰자 실력만큼 보이는 레인지로(R.perceived_range 와 같은 규칙)."""
+    base = c['base']
+    full = R.narrow_result(c['state'], base)
+    if not profile or not profile.get('concepts'):
+        return full
+    rr = PS.sk(profile, 'range_reconstruction')
+    if rr < 1.5:
+        return R.range_copy(base)
+    return R.reconstruct_range_with_accuracy(base, full, rr)

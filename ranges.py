@@ -1254,7 +1254,16 @@ def narrow_by_actions(base, board, acts, actor_read=None, observer=None):
     """
     if not board or not base:
         return range_copy(base)
+    state = narrow_begin(base, actor_read)
+    narrow_continue(state, board, acts)
+    return narrow_result(state, base)
 
+
+def narrow_begin(base, actor_read=None):
+    """narrow_by_actions 의 시작 상태. 이어서 좁히려면 이 상태를 들고 간다(봇 레인지 carry).
+
+    상대 읽기(actor_read)는 여기서 한 번 정해진다 — 레인지를 처음 만들 때와 다시 돌아볼 때만.
+    """
     bluff = 5.0
     cbet = 5.0
     barrel = 0.0
@@ -1268,21 +1277,44 @@ def narrow_by_actions(base, board, acts, actor_read=None, observer=None):
                      5.0 - 5.0*actor_read.get('passive', 0.0)*w))
         barrel = max(
             -1.0, min(1.0, actor_read.get('barrel_gap', 0.0) * w))
+    return {'r': range_copy(base),
+            'floor': max(_MIN_KEEP, int(len(range_support(base))*_MIN_FRAC)),
+            'step': 0, 'aggressive_streets': [], 'stopped': False,
+            'bluff': bluff, 'cbet': cbet, 'barrel': barrel, 'n_acts': 0}
 
-    r = range_copy(base)
-    floor = max(_MIN_KEEP, int(len(range_support(base))*_MIN_FRAC))
-    step = 0
-    aggressive_streets = []
 
+def narrow_result(state, base):
+    r = state['r']
+    return r if r else range_copy(base)
+
+
+def narrow_continue(state, board, acts, measure=False):
+    """state 에 acts 를 순서대로 반영한다(이미 반영한 행동은 넘기지 않는다).
+
+    행동마다 (행동 전 질량, 행동 후 질량) 을 돌려준다 — '예상 밖' 판단(그 행동을 하는 콤보가
+    적었나)에 쓴다. 하한에 닿아 멈춘 뒤의 행동은 반영하지 않는다(narrow_by_actions 와 같음).
+    """
+    bluff, cbet, barrel = state['bluff'], state['cbet'], state['barrel']
+    floor = state['floor']
+    r = state['r']
+    step = state['step']
+    aggressive_streets = state['aggressive_streets']
+    out = []
     for row in acts:
+        state['n_acts'] += 1
+        if state['stopped']:
+            out.append(None)
+            continue
         ev = _action_event_fields(row)
         stt = ev['street']
         a = ev['action']
         sz = ev['size_frac']
 
         if len(r) <= floor:
-            break
-
+            state['stopped'] = True
+            out.append(None)
+            continue
+        _before = range_mass(r) if measure else None
         # 과거 액션은 당시 공개돼 있던 보드만 사용한다.
         if stt == 'flop':
             action_board = list(board[:3])
@@ -1331,6 +1363,7 @@ def narrow_by_actions(base, board, acts, actor_read=None, observer=None):
         elif a == 'check':
             r = _check_range(r, action_board, stt, cbet, d)
         else:
+            out.append(None)
             continue
         # 감쇠는 '이미 강함을 대표한 뒤의 추가 공격'의 정보량을 줄이는 장치다
         # (_damp docstring). check/call 뒤에도 step 을 올리면 체크레이즈·
@@ -1338,6 +1371,8 @@ def narrow_by_actions(base, board, acts, actor_read=None, observer=None):
         # (audit9 HAND 15: CO 체크레이즈 인식 레인지 90콤보 vs 무감쇠 42콤보).
         if a in ('bet', 'raise', 'allin'):
             step += 1
-
-    return r if r else range_copy(base)
+        out.append((_before, range_mass(r)) if measure else None)
+    state['r'] = r
+    state['step'] = step
+    return out
 

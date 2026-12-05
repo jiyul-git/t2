@@ -4164,8 +4164,13 @@ def update_plan(state, hero, board, my_range, opp_range, profile, pot, stack,
                 opp_est=None, opp_stack_bb=None, tilt=0.0, first=False,
                 pf_seed=None, bb_chips=None,
                 oop_vs_aggr=None, oop_legacy_abs=None, opp_ranges=None,
-                opp_checked_prev=None, opp_ests=None, opp_stack_bbs=None):
+                opp_checked_prev=None, opp_ests=None, opp_stack_bbs=None,
+                refresh_on=None):
     """계획 갱신의 **유일한 진입점**.
+
+    refresh_on: None 이면 기존 규칙(새 스트리트 또는 상대 레인지가 바뀌면 재계산).
+      True/False 이면 레인지를 들고 가는 방식(session T2_RANGE_CARRY) — 새 스트리트이거나
+      예상 밖 액션으로 다시 돌아봤을 때(True)만 재계산한다.
 
     예전에는 session 이 make_plan / revise_plan / refresh / river_fix / _allowed 를
     직접 순서대로 불렀다. 다섯 함수가 각자 dict 를 새로 만들거나 갈아엎어서
@@ -4238,7 +4243,9 @@ def update_plan(state, hero, board, my_range, opp_range, profile, pot, stack,
     _range_moved = (st.get('_rsig') is not None and st.get('_rsig') != _rsig)
     _pools_moved = (bool(_opps_sig) and st.get('_opps_sig') is not None
                     and st.get('_opps_sig') != _opps_sig)
-    if _first or _range_moved or _pools_moved:
+    _do_refresh = ((_first or _range_moved or _pools_moved) if refresh_on is None
+                   else (_first or bool(refresh_on)))
+    if _do_refresh:
         st = refresh(st, hero, board, opp_range, profile, pot, stack, street,
                      n_opp, seed=seed, opp_est=opp_est, my_range=my_range,
                      opp_ranges=opp_ranges, opp_ests=opp_ests)
