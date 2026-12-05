@@ -1,4 +1,3 @@
-12-01 16:25:07 감시 60 읽기 실패: <urlopen error [Errno -3] Temporary failure in name resolution>
 12-01 16:25:27 깃허브 읽기 실패(2번째, 다음에 다시): ls-remote 실패: fatal: unable to access 'https://github.com/jiyul-git/t2.git/': Could not resolve host: github.com
 12-01 16:27:29 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인
 12-01 16:58:06 감시 60 읽기 실패: ls-remote 실패: fatal: unable to access 'https://github.com/jiyul-git/t2.git/': Could not resolve host: github.com
@@ -198,3 +197,4 @@ RuntimeError: ft_solve.sh 실패 rc=1 (로그 /home/user/t2lab/logs/coord_ft100.
 12-05 21:08:49 ft60 보드 5: 시작/재개 — 남은 묶음 ['s9_t02_A']
 12-05 21:18:57 끝: ('60', 9, 'board_4')
 12-05 21:20:18 시작: 스택 60 단계 9 board_6 (이어서(내 것))
+12-05 21:20:22 ft60 보드 6: 시작/재개 — 남은 묶음 ['s9_w00_A']
