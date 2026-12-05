@@ -1,6 +1,9 @@
 # 정리한 개선용 브랜치 기록 (2026-12-05)
 
-개선용 작업 줄기를 test3 하나로 모으면서 지운 브랜치와 마지막 커밋입니다. 복구: `git push origin <커밋>:refs/heads/<브랜치>`
+개선용 작업 줄기를 test3 하나로 모으면서 지운 브랜치 18개와 마지막 커밋입니다.
+복구: `git push origin <커밋>:refs/heads/<브랜치>`
+
+남긴 것: GTO 계산·연결 브랜치 전부, claude 개선 작업 9개(`claude/t2-ui-changes-*`, `claude/fix-failing-checks-*`, `claude/lounge_turns_*`, `claude/art_penguin_walk_*`, `claude/new-session-*`, `claude/multiway_diag_*`, `claude/cleanup_20261201`, `claude/integrate_20261031`, `claude/multiway_fix_20261031`), `telemetry/live`, 보관용 브랜치.
 
 | 브랜치 | 마지막 커밋 | 날짜 | test3에 없는 커밋 수 |
 |---|---|---|---|
@@ -22,12 +25,3 @@
 | `chatgpt/p8-pr21-actor-bf-provenance-20261010` | `4dff6388ede3fe716d19741280193c96000915fe` | 2026-10-10 | 1836 |
 | `chatgpt/p8-pr21-bf-mc-review-20261010` | `da6764d2e3d7199525973386cb89fb5eef5f4edc` | 2026-10-10 | 1834 |
 | `chatgpt/p8-review-p9-mc-contract-20261010` | `51dea1eba122c505c95036458d6d8f750b870721` | 2026-10-10 | 1823 |
-| `claude/t2-ui-changes-dobpqd` | `98c3bc268f38d12fd07e83d5ed8f7f564417df74` | 2026-10-21 | 2032 |
-| `claude/fix-failing-checks-20261021` | `0d9dfa5c9b707d6749e828aaa28b2f34802cbb1c` | 2026-10-21 | 2031 |
-| `claude/lounge_turns_20261025` | `b8ff30c82502538e76b14550cf1102b845d3777a` | 2026-10-29 | 2052 |
-| `claude/art_penguin_walk_20261025` | `deaa0255bdf1c56bfa0e0394784c2b9e0d651100` | 2026-10-25 | 2057 |
-| `claude/new-session-nks1k7` | `24d74cbd041f9a6112d0e1e5d458694500a812c1` | 2026-10-05 | 144 |
-| `claude/cleanup_20261201` | `e5ae66825cdc2607423230d5decdb5cef125318d` | 2026-12-01 | 0 |
-| `claude/integrate_20261031` | `9394cecf576214e1cd034ca63a876d3a8aaf19cd` | 2026-11-01 | 0 |
-| `claude/multiway_fix_20261031` | `993a1cc95fc918c7979a35b55064aa7cebcc544c` | 2026-11-01 | 0 |
-| `claude/multiway_diag_20261030` | `f228013655e756efaa9990766e9964fd7a1b880e` | 2026-10-30 | 3 |
