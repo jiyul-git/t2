@@ -1384,6 +1384,10 @@ def resume_others(st, others=None):
 
 
 # ---------- 진행 ----------
+# 마지막 step() 의 엔진 시간 구분(초). ui_server 가 server.log 에 찍는다.
+LAST_STEP_TIMES = {}
+
+
 def step(action=None, amount=0, defer_others=False, others=None,
          on_bot_action=None, on_round_start=None, vclock_others=False):
     st = load()
@@ -1434,6 +1438,9 @@ def step(action=None, amount=0, defer_others=False, others=None,
             'status': f.status(),
         }
 
+    # 엔진 시간 구분(server.log '[엔진구분]'): 다시 돌리기 / 새 계산(봇 판단) / 핸드 끝 계산 / 마무리.
+    _tz = {'t0': time.monotonic(), 'last_bot': None}
+    LAST_STEP_TIMES.clear()
     _new_hand = st['hand_seed'] is None
     if st['hand_seed'] is None:
         # 미뤄둔 진행이 남긴 알림(테이블 브레이크·자리 이동)을 여기서 붙인다.
@@ -1479,7 +1486,18 @@ def step(action=None, amount=0, defer_others=False, others=None,
         raw = run.send(a, amt)
 
     # 여기부터가 이번 요청에서 처음 계산되는 구간이다.
-    run.on_bot_action = on_bot_action
+    _tz['replay_end'] = time.monotonic()
+    LAST_STEP_TIMES['replayed_decisions'] = len(st.get('decisions') or [])
+    # 새로 딜한 핸드는 '다시 돌리기' 구간에 HERO 앞 봇들의 첫 계산이 들어 있다(재생할 게 없다).
+    LAST_STEP_TIMES['new_hand'] = _new_hand
+
+    def _timed_bot_action(ev, _cb=on_bot_action):
+        if isinstance(ev, dict) and ev.get('kind') == 'bot_action':
+            _tz['last_bot'] = time.monotonic()
+            LAST_STEP_TIMES['new_bots'] = LAST_STEP_TIMES.get('new_bots', 0) + 1
+        if _cb is not None:
+            return _cb(ev)
+    run.on_bot_action = _timed_bot_action
 
     # 재생 중 기록된 액션이 불법이 됐으면 여기서 멈추고 정상 오류 응답으로 돌려준다.
     # 예전에는 오류 프레임에 **다음 기록 액션**을 그대로 먹였다. session 의
@@ -1499,10 +1517,20 @@ def step(action=None, amount=0, defer_others=False, others=None,
         save(st)
         raw = raw2
 
+    _tz['compute_end'] = time.monotonic()
+    _lb = _tz['last_bot'] if _tz['last_bot'] is not None else _tz['replay_end']
+    LAST_STEP_TIMES.update(
+        replay=_tz['replay_end'] - _tz['t0'],
+        new=_lb - _tz['replay_end'],
+        after_last_bot=_tz['compute_end'] - _lb,
+        done=bool(isinstance(raw, dict) and raw.get('done')))
     if isinstance(raw, dict) and raw.get('done'):
-        return finish(st, f, tb, alive, h, run, defer_others=defer_others,
-                      parallel_others=others, round_base=_round_base,
-                      vclock_others=vclock_others)
+        try:
+            return finish(st, f, tb, alive, h, run, defer_others=defer_others,
+                          parallel_others=others, round_base=_round_base,
+                          vclock_others=vclock_others)
+        finally:
+            LAST_STEP_TIMES['finish'] = time.monotonic() - _tz['compute_end']
     # Reconnecting clients need the same exact post-forced-bets frame as an
     # automatic result, so they can seek the public action log by server time.
     # This renders an existing hand; it does not run any decisions or RNG.

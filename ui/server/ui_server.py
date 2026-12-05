@@ -1406,6 +1406,16 @@ def _step(action=None, amount=0, on_bot_action=None):
             print('[처리시간] t=%d action=%s 전체 %.2f초 (엔진 %.2f초, 앞뒤 정리 %.2f초)' % (
                 int(time.time() * 1000), action, _dt, _mark['engine'], _dt - _mark['engine']),
                 flush=True)
+            _lt = dict(getattr(L, 'LAST_STEP_TIMES', {}) or {})
+            if _lt:
+                # 엔진 = 다시 돌리기(저장된 결정 N개 재통과) + 새 봇 판단(M번) + 마지막 봇 뒤 계산
+                #        (핸드가 끝났으면 쇼다운·관찰 등) + 핸드 마무리(기록·다른 테이블·저장).
+                print('[엔진구분] t=%d action=%s 다시돌리기 %.2f초(결정 %d개) 새봇판단 %.2f초(%d번) '
+                      '마지막봇뒤 %.2f초 마무리 %.2f초 done=%s 새핸드=%s' % (
+                          int(time.time() * 1000), action, _lt.get('replay', 0.0),
+                          _lt.get('replayed_decisions', 0), _lt.get('new', 0.0),
+                          _lt.get('new_bots', 0), _lt.get('after_last_bot', 0.0),
+                          _lt.get('finish', 0.0), _lt.get('done'), _lt.get('new_hand')), flush=True)
     return r
 
 
