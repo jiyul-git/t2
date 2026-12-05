@@ -3,7 +3,7 @@
   'use strict';
   // Static portraits; eye centers use each extracted image's local pixels.
   const portraits = [
-    {size:[433,410], eyes:[[142,246],[284,246]]},
+    {size:[433,410], eyes:[[175,204],[260,204]], pupil:[13,17]},   // 판타지 모험가 소년(내 초상화)
     {size:[395,367], eyes:[[108,201],[246,200]]},
     {size:[375,408], eyes:[[106,243],[244,242]]},
     {size:[405,345], eyes:[[123,164],[281,163]]},
@@ -64,8 +64,10 @@
   function avatarHTML(pid) {
     const index = portraitIndex(pid), p = portraits[index];
     const [w,h] = p.size;
+    // 눈동자 크기는 초상화마다 다르다(눈 흰자가 작은 그림은 작은 눈동자).
+    const [pw,ph] = p.pupil || [28,32];
     const eyes = p.eyes.map(([ex,ey]) =>
-      '<i class="portrait-pupil" style="left:'+(ex/w*100)+'%;top:'+(ey/h*100)+'%;width:'+(28/w*100)+'%;height:'+(32/h*100)+'%"></i>'
+      '<i class="portrait-pupil" style="left:'+(ex/w*100)+'%;top:'+(ey/h*100)+'%;width:'+(pw/w*100)+'%;height:'+(ph/h*100)+'%"></i>'
     ).join('');
     return '<span class="portrait" data-portrait="'+index+'" aria-hidden="true" style="aspect-ratio:'+w+'/'+h+'">'+
       '<img draggable="false" alt="" src="assets/portraits/'+String(index+1).padStart(2,'0')+'.png" style="width:100%;left:0;top:0">'+eyes+'</span>';

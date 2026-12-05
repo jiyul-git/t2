@@ -649,14 +649,14 @@ button .sub { color: #d8c7a2; }
 #feltrail, #feltstuds, #tablewrap::before { display: none; }
 #felt {
   /* 그림 속 펠트 자리(카드·칩 기준점). 겉모습은 그리지 않는다. */
-  inset: 25% 18% 32% 18%;
+  inset: 27.2% 12.3% 16.6% 10.6%;
   border: 0; border-radius: 50%; background: none; box-shadow: none;
 }
 #felt::before, #felt::after { display: none; }
 #seats, #chips, #board, #potline { z-index: 3; }
-#board { top: 43.5%; gap: 3px; }
+#board { top: 54.0%; gap: 3px; }
 #board .card { --card-w: 24px; --card-h: 34px; font-size: 11px; border-radius: 2px; }
-#potline { top: 34.2%; }
+#potline { top: 41.0%; }
 /* 바깥으로 갈수록 어두워져 시선이 테이블로 모인다. */
 #tablewrap::after {
   content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;

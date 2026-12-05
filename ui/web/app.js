@@ -526,30 +526,30 @@ function boardWinCard(code) {
  * 4=맨 위, 5=위 왼쪽, 6=왼쪽, 7=아래 왼쪽, 8=맨 아래 왼쪽.
  */
 const SEAT_ANCHORS = [
-  {name: 'AERIN',  x: 85.2, y: 60.5, cx: 72.8, cy: 56.8, dim: [70, 49, 30, 22]},
+  {name: 'AERIN',  x: 88.7, y: 71.8, cx: 78.6, cy: 68.8, dim: [72, 57, 28, 26]},
   {name: 'SHADE',  x: 87.0, y: 43.5, cx: 82.0, cy: 39.8, dim: [73, 31, 27, 17]},
   {name: 'ELDRIC', x: 76.0, y: 32.0, cx: 71.9, cy: 28.5, dim: [67, 17, 25, 17]},
   {name: 'VALEN',  x: 49.0, y: 27.6, cx: 49.4, cy: 23.8, dim: [36, 15, 27, 13]},
   {name: 'LYRA',   x: 23.5, y: 32.0, cx: 28.2, cy: 28.4, dim: [9, 15, 23, 19]},
   {name: 'DAX',    x: 12.0, y: 42.5, cx: 16.8, cy: 38.8, dim: [0, 28, 24, 20]},
-  {name: 'MINA',   x: 11.9, y: 56.5, cx: 29.5, cy: 52.5, dim: [0, 47, 28, 24]},
-  {name: 'BROGAR', x: 33.2, y: 61.5, cx: 35.6, cy: 66.4, dim: [22, 54, 24, 21]}
+  {name: 'MINA',   x: 11.7, y: 68.8, cx: 24.0, cy: 65.5, dim: [0, 58, 32, 24]},
+  {name: 'BROGAR', x: 30.8, y: 73.6, cx: 31.9, cy: 77.8, dim: [19, 64, 30, 22]}
 ];
 /* 내 자리(6시) — 그림에는 내 캐릭터가 없다. 칩·보간 기준점으로만 쓴다. */
-const HERO_ANCHOR = {x: 50.0, y: 88.0};
+const HERO_ANCHOR = {x: 49.5, y: 88.0};
 /* 테이블(펠트) 중심 — 칩이 모이는 점. room.png 펠트의 가운데. */
-const TABLE_CX = 50;
-const TABLE_CY = 46.5;
+const TABLE_CX = 49.5;
+const TABLE_CY = 55.3;
 /* 보간용: 같은 의자들을 화면 각도(0=오른쪽, 90=아래) 순서로 이어 붙인 목록. */
 const SEAT_RING = [
   {a: 90,  x: HERO_ANCHOR.x, y: HERO_ANCHOR.y},
-  {a: 133, x: 11.9, y: 56.5},   // 8 MINA (아래 왼쪽)
+  {a: 133, x: 11.7, y: 68.8},   // 8 MINA (아래 왼쪽)
   {a: 170, x: 12.0, y: 42.5},   // 7 DAX (왼쪽)
   {a: 215, x: 23.5, y: 32.0},   // 6 LYRA (위 왼쪽)
   {a: 270, x: 49.0, y: 27.6},   // 5 VALEN (맨 위)
   {a: 325, x: 76.0, y: 32.0},   // 4 ELDRIC (위 오른쪽)
   {a: 370, x: 87.0, y: 43.5},   // 3 SHADE (오른쪽)
-  {a: 407, x: 85.2, y: 60.5},   // 2 AERIN (아래 오른쪽)
+  {a: 407, x: 88.7, y: 71.8},   // 2 AERIN (아래 오른쪽)
   {a: 450, x: HERO_ANCHOR.x, y: HERO_ANCHOR.y}
 ];
 function ringPoint(deg) {
