@@ -888,22 +888,40 @@ button .sub { color: #d8c7a2; }
    씌우면 펠트에 닿는 부분이 사라져, 테이블 레일이 허리를 가로지르는 것처럼 보인다.
    좌표는 placeSeatMasks(app.js)가 장면 기준으로 --mkx/--mky/--mkw/--mkh 에 심는다. */
 #seats .pod .avatar.botavatar {
-  -webkit-mask-image: url("assets/pixel/table/table_mask.png");
-  mask-image: url("assets/pixel/table/table_mask.png");
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-mode: alpha;
-  mask-mode: alpha;
-  -webkit-mask-position: var(--mkx, 0px) var(--mky, 0px);
-  mask-position: var(--mkx, 0px) var(--mky, 0px);
-  -webkit-mask-size: var(--mkw, 393px) var(--mkh, 686px);
-  mask-size: var(--mkw, 393px) var(--mkh, 686px);
+  /* 두 겹 마스크: ① table_mask.png(펠트 영역) ② 캐릭터 가슴 아래만 남기는 세로 그라디언트.
+     둘을 교집합(intersect)으로 합쳐, 얼굴·머리·귀·주둥이는 마스크가 닿지 않게 한다
+     — 허리 아래(가슴)만 테이블 뒤로 숨는다. --mcut 은 data-char 별로 준다. */
+  -webkit-mask-image: url("assets/pixel/table/table_mask.png"),
+    linear-gradient(to bottom, #000 0 var(--mcut, 76%), #0000 calc(var(--mcut, 76%) + 9%) 100%);
+  mask-image: url("assets/pixel/table/table_mask.png"),
+    linear-gradient(to bottom, #000 0 var(--mcut, 76%), #0000 calc(var(--mcut, 76%) + 9%) 100%);
+  -webkit-mask-repeat: no-repeat, no-repeat;
+  mask-repeat: no-repeat, no-repeat;
+  -webkit-mask-mode: alpha, alpha;
+  mask-mode: alpha, alpha;
+  -webkit-mask-position: var(--mkx, 0px) var(--mky, 0px), 0 0;
+  mask-position: var(--mkx, 0px) var(--mky, 0px), 0 0;
+  -webkit-mask-size: var(--mkw, 393px) var(--mkh, 686px), 100% 100%;
+  mask-size: var(--mkw, 393px) var(--mkh, 686px), 100% 100%;
+  -webkit-mask-composite: source-in, source-over;
+  mask-composite: intersect, add;
 }
+/* 가슴이 시작되는 높이(상자 높이 기준). 턱·주둥이가 이 위에 있다.
+   좌석 캐릭터를 옆·아래로 빼 얼굴이 펠트에 닿지 않게 했으므로 이 선은 보험이다. */
+#seats .pod[data-char="bear"]     { --mcut: 90%; }
+#seats .pod[data-char="otter"]    { --mcut: 90%; }
+#seats .pod[data-char="tiger"]    { --mcut: 90%; }
+#seats .pod[data-char="merchant"] { --mcut: 89%; }
+#seats .pod[data-char="fox"]      { --mcut: 88%; }
+#seats .pod[data-char="magpie"]   { --mcut: 90%; }
+#seats .pod[data-char="warrior"]  { --mcut: 91%; }
+#seats .pod[data-char="crane"]    { --mcut: 89%; }
+#seats .pod[data-char="hero"]     { --mcut: 90%; }
 /* 캐릭터를 줄일 때는 마스크가 같이 줄지 않도록 안쪽 그림만 줄인다.
    아래 11px 은 부드럽게 지운다 — 허리 잘린 선(스프라이트 아래 모서리)이
    바닥·의자 위에서 칼자국처럼 보이지 않게. */
 #seats .pod .avatar.botavatar > .seatchar {
-  transform: scale(calc(var(--pscale, 1) * var(--pscale2, 1)));
+  transform: scale(calc(var(--pscale, 1) * var(--pscale2, 1) * var(--pscale3, 1)));
   transform-origin: 50% 100%;
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 11px), #0000 100%);
   mask-image: linear-gradient(to bottom, #000 calc(100% - 11px), #0000 100%);
@@ -921,7 +939,14 @@ button .sub { color: #d8c7a2; }
 #seats .pod .stack { font-size: 11px; letter-spacing: 0; }
 #seats .pod .pos { font-size: 6px; }
 /* 액션 시계·딜러 버튼은 이름패에 붙인다. */
-#seats .pod .dealer { top: calc(var(--sh, 86px) - 34px); right: -9px; }
+#seats .pod .dealer {
+  top: calc(var(--sh, 86px) + var(--cdy, 0px) + var(--ddy, 0px));
+  left: calc(50% + var(--cdx, 0px) + var(--ddx, 0px));
+  right: auto;
+  transform: translate(-50%, -50%);
+}
+/* 빈자리에는 홀카드가 없으니 딜러 버튼을 이름패 왼쪽에 붙인다. */
+#seats .pod.empty .dealer { top: -8px; left: calc(50% - 44px); }
 #seats .pod .seatno { top: calc(var(--sh, 86px) - 44px); }
 #seats .pod .seatno.ac-on { top: calc(var(--sh, 86px) - 44px); }
 

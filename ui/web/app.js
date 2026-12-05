@@ -522,14 +522,14 @@ function boardWinCard(code) {
  * 1:1로 앉는다(아래 SEAT_ANCHORS). 좌석 캐릭터의 허리 아래는 table_mask.png 로
  * 지워서 테이블 레일이 허리를 가로지르는 것처럼 보이게 한다. */
 const SEAT_ANCHORS = [
-  {x: 86.0, y: 68.0},   // 1 오른쪽 아래(4:40)
+  {x: 91.0, y: 68.0},   // 1 오른쪽 아래(4:40)
   {x: 91.0, y: 52.0},   // 2 오른쪽(3:20)
   {x: 85.0, y: 38.0},   // 3 위 오른쪽(2:00)
   {x: 58.5, y: 34.0},   // 4 12시 오른쪽(12:40)
   {x: 35.5, y: 34.0},   // 5 12시 왼쪽(11:20)
   {x: 11.5, y: 38.0},   // 6 위 왼쪽(10:00)
   {x: 9.0,  y: 52.0},   // 7 왼쪽(8:40)
-  {x: 12.0, y: 68.0}    // 8 왼쪽 아래(7:20)
+  {x: 9.0, y: 68.0}    // 8 왼쪽 아래(7:20)
 ];
 /* 내 자리(6시) — 그림에 의자가 없다. 칩·카드 기준점으로만 쓴다. */
 const HERO_ANCHOR = {x: 50.0, y: 88.0};
@@ -538,14 +538,14 @@ const TABLE_CY = 56;
 /* 보간용: 같은 의자들을 화면 각도(0=오른쪽, 90=아래) 순서로 이어 붙인 목록. */
 const SEAT_RING = [
   {a: 90,  x: HERO_ANCHOR.x, y: HERO_ANCHOR.y},
-  {a: 130, x: 12.0, y: 68.0},   // 8 왼쪽 아래
+  {a: 130, x: 9.0, y: 68.0},   // 8 왼쪽 아래
   {a: 170, x: 9.0,  y: 52.0},   // 7 왼쪽
   {a: 210, x: 11.5, y: 38.0},   // 6 위 왼쪽
   {a: 250, x: 35.5, y: 34.0},   // 5 12시 왼쪽
   {a: 290, x: 58.5, y: 34.0},   // 4 12시 오른쪽
   {a: 330, x: 85.0, y: 38.0},   // 3 위 오른쪽
   {a: 370, x: 91.0, y: 52.0},   // 2 오른쪽
-  {a: 410, x: 86.0, y: 68.0},   // 1 오른쪽 아래
+  {a: 410, x: 91.0, y: 68.0},   // 1 오른쪽 아래
   {a: 450, x: HERO_ANCHOR.x, y: HERO_ANCHOR.y}
 ];
 function ringPoint(deg) {
@@ -582,6 +582,13 @@ const NEAR_HERO_OUT = 0;
 function nearHeroSide(slot, heroSlot, n) { return 0; }
 function seatPos(slot, heroSlot, n) {
   return slotPos(slot, heroSlot, n, 1, 1);
+}
+/* 옆·아래 자리 캐릭터만 조금 줄인다(--pscale3). 테이블이 커서 정면 크기 그대로 두면
+ * 얼굴이 펠트 경계에 걸린다. 아래·옆으로 갈수록 조금씩 줄어 최대 18% 까지만 작아진다. */
+function seatScaleFor(p) {
+  const side = Math.min(1, Math.max(0, (Math.abs(p.x - 50) - 26) / 12));
+  const low = Math.min(1, Math.max(0, (p.y - 40) / 28));
+  return 1 - 0.18 * side * low;
 }
 
 function sideSeatClass(p) {
@@ -690,11 +697,15 @@ function renderSeats(v) {
     // 가까운(아래) 자리가 앞에 오도록 y 로 깊이를 준다 — 캐릭터·이름패가 겹칠 때 자연스럽다.
     // --cdx/--cdy: 홀카드를 테이블 안쪽(레일 바로 안)으로 밀어 두는 방향·거리.
     const cin = cardInset(p);
+    // --ddx/--ddy: 딜러 버튼(D). 홀카드 바로 옆, 테이블 안쪽에 두어 카드에 가리지 않게 한다.
+    // 양엽 자리는 카드 바로 아래, 위·아래 자리는 카드 오른쪽 옆(둘 다 펠트 위).
+    const din = cin.x === 0 ? {x: 27, y: 0} : {x: 0, y: 24};
     // 이름패를 허리에서 얼마나 내릴지: 엽자리(3시·9시)는 허리 잘린 선을 패가 덮게
     // 살짝 올리고, 위·아래 자리는 패를 허리 바로 밑(펠트 쪽)에 앉킨다.
     const side = Math.abs(p.x - 50) > 25;
     const style = `left:${p.x}%;top:${p.y}%;--dx:${dx}px;--dy:${dy}px;` +
-      `--cdx:${cin.x}px;--cdy:${cin.y}px;--pdy:${side ? 3 : 2}px;` +
+      `--cdx:${cin.x}px;--cdy:${cin.y}px;--ddx:${din.x}px;--ddy:${din.y}px;` +
+      `--pscale3:${seatScaleFor(p).toFixed(3)};--pdy:${side ? 3 : 2}px;` +
       `z-index:${Math.round(p.y)}`;
     if (!d) {
       const deadSB = String(v.sb_seat) === String(slot);
