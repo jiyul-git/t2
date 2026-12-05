@@ -948,12 +948,14 @@ button .sub { color: #d8c7a2; }
     radial-gradient(ellipse 76% 128% at 50% 0%, #7d2a22 0 32%, #5c1c18 64%, #3a1210 100%);
   box-shadow: inset 0 2px 0 #c46454, inset 0 10px 16px #000000bb;
 }
-#hero::after {                                    /* 방석 앞 나무 테 */
+#hero::after {                                    /* 방석 앞 나무 테 + 좌우 기둥 */
   content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: -10px;
-  height: 36px; pointer-events: none;
+  height: 46px; pointer-events: none;
   background:
+    linear-gradient(#6b442a, #4a2f1e) left / 12px 100% no-repeat,
+    linear-gradient(#6b442a, #4a2f1e) right / 12px 100% no-repeat,
     linear-gradient(#f6e3a8 0 1px, #c9a24a 1px 3px, #a9714a 3px 6px,
-                    #8c5c39 6px 15px, #6b442a 15px 23px, #46301f 23px 100%);
+                    #8c5c39 6px 17px, #6b442a 17px 28px, #46301f 28px 100%);
   box-shadow: 0 -3px 7px #000000aa;
 }
 
