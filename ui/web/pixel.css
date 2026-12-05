@@ -648,8 +648,9 @@ button .sub { color: #d8c7a2; }
 }
 #feltrail, #feltstuds, #tablewrap::before { display: none; }
 #felt {
-  /* 그림 속 펠트 자리(카드·칩 기준점). 겉모습은 그리지 않는다. */
-  inset: 27.2% 12.3% 16.6% 10.6%;
+  /* 그림 속 펠트 자리(카드·칩 기준점). 겉모습은 그리지 않는다.
+     room.png v11 의 펠트는 x 20.1~78.1%, y 27.5~77.2% 이다. */
+  inset: 27.5% 21.9% 22.8% 20.1%;
   border: 0; border-radius: 50%; background: none; box-shadow: none;
 }
 #felt::before, #felt::after { display: none; }

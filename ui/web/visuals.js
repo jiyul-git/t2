@@ -3,7 +3,9 @@
   'use strict';
   // Static portraits; eye centers use each extracted image's local pixels.
   const portraits = [
-    {size:[433,410], eyes:[[175,204],[260,204]], pupil:[13,17]},   // 판타지 모험가 소년(내 초상화)
+    // 판타지 모험가 소년(내 초상화) — 눈동자·하이라이트를 그림 안에 직접 그렸다(baked).
+    // 그래서 흰자 위에 눈동자를 덧그리지 않는다.
+    {size:[433,410], eyes:[[175,204],[260,204]], baked:true},
     {size:[395,367], eyes:[[108,201],[246,200]]},
     {size:[375,408], eyes:[[106,243],[244,242]]},
     {size:[405,345], eyes:[[123,164],[281,163]]},
@@ -65,8 +67,9 @@
     const index = portraitIndex(pid), p = portraits[index];
     const [w,h] = p.size;
     // 눈동자 크기는 초상화마다 다르다(눈 흰자가 작은 그림은 작은 눈동자).
+    // baked 초상화는 그림에 이미 눈동자가 있어 덧그리지 않는다.
     const [pw,ph] = p.pupil || [28,32];
-    const eyes = p.eyes.map(([ex,ey]) =>
+    const eyes = p.baked ? '' : p.eyes.map(([ex,ey]) =>
       '<i class="portrait-pupil" style="left:'+(ex/w*100)+'%;top:'+(ey/h*100)+'%;width:'+(pw/w*100)+'%;height:'+(ph/h*100)+'%"></i>'
     ).join('');
     return '<span class="portrait" data-portrait="'+index+'" aria-hidden="true" style="aspect-ratio:'+w+'/'+h+'">'+
