@@ -62,15 +62,17 @@ def test_variance_seek_reaches_open_form():
 
 def test_sb_complete_reachable():
     p=prof()
-    oo, ol = PF.open_form, PF.limp_p
+    oo, ol, og = PF.open_form, PF.limp_p, PF.gto_pf_first_in_choice
     try:
+        # 기존(비 GTO) 경로 검사. 11-30 부터 40bb SB 첫 진입은 60bb 표 근사가 받으므로 GTO 조회를 끈다.
+        PF.gto_pf_first_in_choice=lambda *a, **k: None
         PF.open_form=lambda *a, **k:(None,0)
         PF.limp_p=lambda *a, **k:1.0
         out=PF.open_decision(
             p,'SB',40.0,['7c','6c'],random.Random(2),
             seats=8,ante=True,field_avg_bb=40.0)
     finally:
-        PF.open_form, PF.limp_p = oo, ol
+        PF.open_form, PF.limp_p, PF.gto_pf_first_in_choice = oo, ol, og
     assert out == ('limp',1.0), out
     return out
 

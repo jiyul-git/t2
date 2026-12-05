@@ -1,6 +1,6 @@
 #!/bin/bash
 # 봇 판단 회귀 검사 20개. 결과(종료코드)를 기준 파일과 비교한다. 오래 걸린다(약 10분).
-#   bash tools/t2_handoff/regress.sh            → docs/handoff/regress_baseline.txt 와 다르면 diff 출력
+#   bash tools/t2_handoff/regress.sh            → tools/t2_handoff/regress_baseline.txt 와 다르면 diff 출력
 # 기준: 20개 모두 0(통과). verify_preflop_closure 는 2026-10-24 검사 갱신(0d9dfa5c 반영)으로 통과한다.
 cd "$(dirname "$0")/../.."
 export T2_DATA_DIR="${T2_DATA_DIR:-$(mktemp -d)}"     # 개인 지갑 폴더를 건드리지 않게
@@ -23,4 +23,4 @@ for t in tools/verify_core_p7_cold_reraise.py tools/verify_core_p7_observation.p
   tools/verify_hand130_skill_semantics.py tools/verify_p6_calloff.py; do
   timeout 900 nice python3 $t > /dev/null 2>&1; echo "$? $t"
 done > $OUT
-diff docs/handoff/regress_baseline.txt $OUT && echo "SAME_AS_BASELINE"
+diff tools/t2_handoff/regress_baseline.txt $OUT && echo "SAME_AS_BASELINE"

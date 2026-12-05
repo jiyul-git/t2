@@ -2,11 +2,10 @@
 import copy, json, os, random, math, time
 import telemetry_sync as TM
 import zlib as _zlib
-import fieldsim as FS, play, session as SE, view, persona as PS, reads as RD
+import fieldsim as FS, play, session as SE, view, reads as RD
 import timing as TMG
 import formats as FM
 import runner as RU
-from table import BLINDS
 
 D = os.path.dirname(os.path.abspath(__file__))
 # 상태 파일 경로. 환경변수로 바꿀 수 있다 —
@@ -174,6 +173,22 @@ def _table_workers():
     return n if n > 0 else max(1, min(8, os.cpu_count() or 1))
 
 
+def pool_worker_init():
+    """계산 풀(ProcessPoolExecutor) 프로세스 시작 때 부른다: 부모가 어떤 이유로든 죽으면(게이트웨이의 SIGTERM, SIGKILL)
+    1초 안에 스스로 끝난다. 2026-12-01 전에는 고아가 된 풀 프로세스가 fork 때 받은 서버 소켓·메모리를 쥔 채 남아,
+    같은 포트로 다시 켜지 못하거나(Address already in use) 휴대폰에 프로세스가 쌓였다.
+    리눅스 PR_SET_PDEATHSIG 는 부모 *스레드* 기준이라(풀은 요청 처리 스레드에서 생길 수 있다) 쓰지 않는다."""
+    import threading as _th
+    parent = os.getppid()
+
+    def _watch():
+        while True:
+            time.sleep(1.0)
+            if os.getppid() != parent:
+                os._exit(0)
+    _th.Thread(target=_watch, name='t2-parent-watch', daemon=True).start()
+
+
 def _table_pool():
     """테이블별 계산 풀. fork 가 없거나 코어가 1개면 None(순차)."""
     global _TABLE_POOL
@@ -184,7 +199,7 @@ def _table_pool():
             import multiprocessing as _mp
             from concurrent.futures import ProcessPoolExecutor as _PPE
             _TABLE_POOL = _PPE(max_workers=_table_workers(),
-                               mp_context=_mp.get_context('fork'))
+                               mp_context=_mp.get_context('fork'), initializer=pool_worker_init)
         except Exception:
             return None
     return _TABLE_POOL
@@ -1018,8 +1033,6 @@ def build_hand(st):
     return f, tb, alive, h, hero_seat
 
 
-def level_of(f): return f.level
-
 
 PARALLEL_TABLES_MODE = 'parallel_tables_v1'
 
@@ -1583,7 +1596,6 @@ def finish(st, f, tb, alive, h, run, defer_others=False,
     tb.advance_button()
     tb.hands += 1
 
-    import dynamics as DY
     try: pass   # 틸트는 대회 객체가 들고 있다
     except Exception: pass
 

@@ -1,22 +1,18 @@
 """통합 핸드 진행기. 모든 의사결정은 좌석의 타입/축에서 파생된다."""
-import json, os, random, hashlib
-import bot, preflop as pf, ranges as R, plan as PL, icm, dynamics as DY, persona as PS
-from table import Table
+import os
+import bot, preflop as pf, ranges as R, plan as PL, persona as PS
 
 D = os.path.dirname(os.path.abspath(__file__))
 def P(f): return os.path.join(D, f)
 
 # ---------- 타입별 사이징 시그니처 ----------
 # Compatibility surface only. Human sizing habit is owned by persona/PLAN.
-FAMILY_SIG = PS.SIZING_FAMILY_SIG
 
 def _sig(t):
     return PS.sizing_signature(t)
 
 class _SigMap(dict):
     def __getitem__(self,k): return _sig(k)
-
-SIZING_SIG = _SigMap()
 
 def effective_allin_v1(target, actor_cap, opp_cap_max, contrib_before, pot_before):
     """final legal target이 actor 기준 사실상 올인인지 분류한다.
@@ -190,11 +186,6 @@ class Round:
             if self.to_call(s) > 0: return s
         return None
 
-    def _only_incomplete(self, seat):
-        """이 좌석이 마지막으로 액션한 뒤 불완전 올인만 있었는가.
-           True면 레이즈 권리 없음(콜/폴드만)."""
-        return bool(self.incomplete)
-
     def can_raise(self, seat):
         """이 좌석의 레이즈에 실제로 응답할 수 있는 상대가 있고 권리가 열려 있는가."""
         # 나머지 live 좌석이 전부 올인이면 추가 레이즈는 누구에게도
@@ -308,8 +299,6 @@ class Round:
             'full_raise_count': self.full_raise_count,
         })
         return self
-
-    def pot_contrib(self): return dict(self.contrib)
 
 # ---------- 계획 수정 ----------
 def board_changed(prev_board, board):

@@ -1,11 +1,9 @@
 """핸드 하나를 끝까지 진행한다. 히어로가 있으면 그 차례에서 멈춘다."""
 import random, json, os, hashlib
-import bot, preflop as pf, ranges as R, plan as PL, icm, dynamics as DY, runner as RU
+import icm, dynamics as DY
 
 import table as _TB
 import persona as PS
-from table import SEAT_ORDER as ORDER
-from table import PRE_ORDER as PRE, POST_ORDER as POST   # 단일 출처 재수출 (8맥스 기본)
 
 class Hand:
     def __init__(self, seats, profiles, stacks, button, sb, bb, hero=None,
@@ -133,16 +131,6 @@ class Hand:
         phase; doing so would be the F7-C behavior activation.
         """
         return self.base_profile(s)
-
-    def profile_views(self, s):
-        """Explicit F7-C boundary bundle for audit/tests."""
-        planning, tilt = self.planning_profile(s)
-        return {
-            'base': self.base_profile(s),
-            'planning': planning,
-            'execution': self.execution_profile(s),
-            'tilt': tilt,
-        }
 
     def axes(self, s):
         """Current production strategy entry point.

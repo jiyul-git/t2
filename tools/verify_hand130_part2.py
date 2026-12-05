@@ -23,8 +23,8 @@ import icm as ICM
 import persona as PS
 import preflop as PF
 
-SOURCE = ROOT / "docs/handoff/T2_T3_HANDOFF_20261010.md"
-FIXTURE = ROOT / "docs/semantic_audit/fixtures/hand130_b37_part2.json"
+SOURCE = ROOT / "tools/fixtures/hand130_b37.json"   # HAND130 원자료(예전 T2_T3 인계 문서 부록 F)
+FIXTURE = ROOT / "tools/fixtures/hand130_b37_part2.json"
 
 
 def close(actual, expected, tol=1e-10):
@@ -38,9 +38,7 @@ def archived_hand():
     fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
     assert fixture["_provenance"]["original_hand_hash"] == "6e1ba98ab1a0"
     if SOURCE.exists():
-        text = SOURCE.read_text(encoding="utf-8")
-        section = text.split("부록 F. 직접 확인한 HAND130 원자료 발췌", 1)[1]
-        original = json.loads(section.split("```json", 1)[1].split("```", 1)[0])
+        original = json.loads(SOURCE.read_text(encoding="utf-8"))
         assert original["hash"] == fixture["_provenance"]["original_hand_hash"]
         for key in ("pf_pos", "pf_vs", "pf_level", "pf_open_bb",
                     "pf_to_call_bb", "pf_stack_bb"):

@@ -1,7 +1,7 @@
 """플레이어를 '종'으로 뽑지 않는다.
    개념별 숙련도 벡터를 상관구조에 따라 굴려서 개인을 만든다.
    같은 필드에 100명이면 100명이 전부 다르다."""
-import random, math, zlib
+import random, zlib
 
 
 # Strategic sizing habit.  This belongs to the human decision/planning model,
@@ -24,22 +24,6 @@ def sizing_signature(ptype):
 # 잠정값(근거 없음, 사용자 결정 2026-10-03): 일관성 10 → 0, 0 → 0.50.
 SIZING_ODD_MAX = 0.50
 
-
-def sizing_odd_probability(prof):
-    """Historical odd-sizing probability, retained for diagnostic compatibility.
-
-    Vector-profile production sizing no longer consumes this probability:
-    consistency now controls variation around the planned amount.
-
-    예전에는 아키타입 라벨의 고정값(SIZING_FAMILY_SIG['odd'], reg 2%)이라
-    일관성이 최고인 사람도 같은 확률로 계획을 버렸다. 개념/기질 프로필이
-    아니면 None(라벨 표를 그대로 쓴다). 오픈 사이즈 습관도 같은 축을 쓴다
-    (preflop open size의 consistency).
-    """
-    if not prof or not prof.get('concepts') or not prof.get('temper'):
-        return None
-    cons = max(0.0, min(10.0, temper(prof, 'consistency', 5.0)))
-    return SIZING_ODD_MAX * (1.0 - cons / 10.0)
 
 
 def profile_sizing_signature(prof):
@@ -104,7 +88,6 @@ ALL_CONCEPTS = EXEC + CALC + PERCEPTION
 # 개별 값을 지금 조정하면 나중 일괄 정리가 더 어려워진다.
 #
 # 검토 대상 목록을 보려면: python3 -c "import persona; persona.dump_loading()"
-LOADING_PROVISIONAL = True
 
 # ---------- 잠재 요인 ----------
 # 각 개념은 몇 개의 잠재 요인(공부량, 공격 성향, 경험)에서 파생된다.
@@ -704,17 +687,6 @@ def concept_tap():
 def concept_untap():
     _SK_TAP.set = None
 
-
-class record_concepts:
-    """with 블록용. 블록이 끝나면 바깥 기록 상태로 되돌린다."""
-    def __enter__(self):
-        self._prev = getattr(_SK_TAP, 'set', None)
-        self.concepts = concept_tap()
-        return self
-
-    def __exit__(self, *exc):
-        _SK_TAP.set = self._prev
-        return False
 
 
 def sk(prof, concept, default=4.0):
@@ -1737,11 +1709,6 @@ def tier(prof):
         if s >= v: return code, ko
     return 'WHALE', '초짜'
 
-
-def profile_card(prof):
-    """사람이 읽는 한 줄 요약."""
-    code, ko = tier(prof)
-    return '%s(%s) 실력 %.1f / 상위 %d%%' % (ko, code, overall_skill(prof), skill_pct(prof))
 
 
 # sk_tilted 는 제거했다. tilted_view 가 판단 층 진입점에서 개념 벡터를

@@ -92,6 +92,34 @@ def covered(eff_bb, seats, ante):
             and b[0] - EDGE_BB <= float(eff_bb))
 
 
+NEAREST_FROM_BB = 30   # 이 스택 이상에서는 한쪽 버킷만 있어도 가장 가까운 기록 버킷을 그대로 쓴다(근사)
+# 근사를 허용하는 표. vs_3bet(4벳=올인만)·vs_3bjam·vs_jam 은 위쪽 끝을 일부러 막아 둔 표라 넣지 않는다
+# (60bb 초과 3벳 받은 4벳은 100bb 트리에 작은 4벳이 있어 올인만 표를 쓰면 틀린다 — 10-20 결정).
+# vs_3bet_full(3벳 받은 오프너)도 넣지 않는다: 옆 버킷 대용 오차가 폴드 4.5~22.7%p(10bb 차이에서도)로 커서.
+NEAREST_TABLES = ('first_in', 'vs_open', 'vs_open_full', 'vs_open_full_o25', 'vs_limp_full')
+
+
+def _nearest(table, key, eff_bb):
+    """보간할 양쪽 버킷 중 한쪽 기록이 없을 때 쓸 버킷. 없으면 None(공개 차트 gto.py 로).
+
+    - 30bb 이상(2026-11-30 사용자 결정 "지금은 근사로 쓰고 계산 끝날 때마다 채운다"):
+      그 키가 있는 버킷 중 가장 가까운 것(30bb 이상 버킷만). 근거 — 같은 방법(quick) 표끼리
+      옆 버킷을 그대로 쓴 오차(BB 수비, 콤보 가중 패별 빈도차)가 0.3~5.2%p(30→40, 40→60,
+      60→100bb)인데 공개 차트는 수비 폭만으로도 15~24%p 벗어났다. docs/STATUS.md 4-0.
+    - 30bb 미만: 예전 규칙(10-24) 그대로 그 버킷 ±EDGE_BB(0.25bb) 안에서만. 짧은 스택은
+      올인 위주라 성질이 달라서 측정하지 않았다."""
+    d = _load()
+    x = float(eff_bb)
+    have = [bv for bv in d['buckets'] if key in (d.get(table, {}).get(str(bv)) or {})]
+    for bv in have:
+        if abs(x - bv) <= EDGE_BB:
+            return bv
+    far = [bv for bv in have if bv >= NEAREST_FROM_BB]
+    if table in NEAREST_TABLES and x >= NEAREST_FROM_BB - EDGE_BB and far:
+        return min(far, key=lambda bv: (abs(x - bv), bv))
+    return None
+
+
 def _interp(table, key, eff_bb, pick):
     """버킷 사이 선형 보간. pick(entry) → 169 리스트 또는 None."""
     d = _load()
@@ -104,7 +132,11 @@ def _interp(table, key, eff_bb, pick):
     ea = (d[table].get(str(b[lo])) or {}).get(key)
     eb = (d[table].get(str(b[hi])) or {}).get(key)
     if ea is None or eb is None:
-        return None
+        nb = _nearest(table, key, eff_bb)
+        if nb is None:
+            return None
+        ea = eb = d[table][str(nb)][key]
+        lo = hi
     va, vb = pick(ea), pick(eb)
     if va is None and vb is None:
         return None
@@ -283,7 +315,12 @@ def defend_vs_3bet(opener_pos, threebettor_pos, seats, eff_bb, hand, threebet_bb
     lo = max(0, hi - 1) if bk[hi] > x else hi
     used = [full.get(str(bk[i])) or {} for i in {lo, hi}]
     sizes = [e[key]['threebet_bb'] for e in used if key in e]
-    if len(sizes) < len({lo, hi}) or not all(FULL_3BET_RATIO[0] * s <= float(threebet_bb) <= FULL_3BET_RATIO[1] * s
+    if len(sizes) < len({lo, hi}):                 # 한쪽이 비면 _nearest 버킷 그대로(_interp 와 같은 규칙)
+        nb = _nearest('vs_3bet_full', key, eff_bb)
+        sizes = [full[str(nb)][key]['threebet_bb']] if nb is not None else []
+        if not sizes:
+            return None
+    if not all(FULL_3BET_RATIO[0] * s <= float(threebet_bb) <= FULL_3BET_RATIO[1] * s
                             for s in sizes):
         return None
     g = {k: _at_masked(_interp('vs_3bet_full', key, eff_bb, lambda e, k=k: e.get(k)), hand)

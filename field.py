@@ -34,14 +34,6 @@ def pool_for(entries, buyin_level=1.0, rng=None):
     tot = sum(p for _, p in out)
     return [(n, p/tot) for n, p in out], round(q, 2)
 
-def draw_type(rng, entries=100, buyin_level=1.0):
-    pool, _ = pool_for(entries, buyin_level)
-    r = rng.random(); acc = 0
-    for t, p in pool:
-        acc += p
-        if r <= acc: return t
-    return 'TAG'
-
 def make_player(rng, pid, avg_stack_bb, entries=100, buyin_level=1.0, aggr_bias=0.0, loose_bias=0.0):
     """개념 벡터 기반 개인 생성. 라벨이 아니라 벡터가 동작을 결정한다."""
     q = field_quality(entries, buyin_level)
@@ -67,11 +59,6 @@ class Field:
         self.variance   = self.rng.uniform(0.5, 1.8)   # 날마다의 흔들림
         self.hand_no = 0
         self.log = []
-
-    def descriptor(self):
-        a = '난폭한' if self.aggression > 1.25 else ('점잖은' if self.aggression < 0.85 else '평범한')
-        s = '터보' if self.structure > 1.2 else ('딥스택' if self.structure < 0.85 else '표준')
-        return '%s 필드 / %s 구조' % (a, s)
 
     def _base_rate(self, level):
         """레벨이 오를수록 탈락률 상승. 초반은 완만, 중반 급증, 후반 둔화."""
@@ -189,21 +176,3 @@ class Tables:
                 notes.append('테이블 %d개 → %d개' % (self.last_tables, need_t))
             self.last_tables = need_t
         return newcomers, hero_moved, notes
-
-    def seat_newcomers(self, seats, stacks, profiles, newcomers, bb, axes_table):
-        """실제로 좌석에 앉힌다. 빈 자리(스택 0)를 재사용."""
-        empty = [s for s in seats if stacks.get(s, 0) <= 0]
-        seated = []
-        for p in newcomers:
-            if not empty: break
-            s = empty.pop(0)
-            stacks[s] = int(round(p['stack_bb']*bb))
-            base = p['type']
-            ax = axes_table[p['label']] if p['label'] in axes_table else axes_table[base]
-            profiles[str(s)] = {'type': base, 'label': p['label'],
-                                'aggr': p.get('aggr') or ax[0], 'gamble': p.get('gamble') or ax[1],
-                                'bluff': p.get('bluff') or ax[2], 'icm': p.get('icm') or ax[3],
-                                'value': p.get('value') or ax[4], 'tilt': p.get('tilt') or 4,
-                                'goal': p.get('goal') or 'accum'}
-            seated.append((s, p['label'], round(p['stack_bb'])))
-        return seated

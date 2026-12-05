@@ -1,4 +1,3 @@
-from functools import lru_cache
 
 _ICM_PRUNE = 1e-9
 
@@ -131,19 +130,6 @@ def icm_equity(stacks, payouts):
     if 2 <= n <= EXACT_MAX and _subset_path_prune_safe(stacks, k):
         return _icm_equity_subset(stacks, payouts)
     return _icm_equity_reference(stacks, payouts)
-
-def icm_pressure(stacks, payouts, seat_idx):
-    """0~1. 높을수록 그 스택은 리스크 회피(생존 가치)가 커야 한다.
-       칩 1개당 상금 가치의 한계 하락폭으로 측정."""
-    base = icm_equity(stacks, payouts)[seat_idx]
-    s = list(stacks); d = max(1.0, sum(stacks)*0.05)
-    up = list(s); up[seat_idx] += d
-    dn = list(s); dn[seat_idx] = max(0.0, dn[seat_idx] - d)
-    gain = icm_equity(up, payouts)[seat_idx] - base
-    loss = base - icm_equity(dn, payouts)[seat_idx]
-    if loss <= 0: return 0.0
-    ratio = gain / loss                  # <1 이면 잃는 쪽이 더 아프다
-    return max(0.0, min(1.0, 1.0 - ratio))
 
 def bubble_factor(stacks, payouts, seat_idx, risk=None):
     """리스크 프리미엄. 1.0=칩EV. risk 미지정 시 min(내 스택, 최대 상대 스택).

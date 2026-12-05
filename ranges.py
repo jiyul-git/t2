@@ -87,10 +87,6 @@ def range_mass_live(rng, dead):
     return sum(w for c, w in range_items(rng) if not (set(c) & dead))
 
 
-def range_weight(rng, combo):
-    """Mass assigned to one combo."""
-    return weighted_range(rng).get(_range_combo(combo), 0.0)
-
 
 def range_is_uniform(rng, tol=1e-12):
     """Whether all non-zero combos have the same mass."""
@@ -122,15 +118,6 @@ def legacy_range(rng):
         raise ValueError('cannot flatten non-uniform weighted range')
     return list(wr.keys())
 
-
-def range_filter(rng, keep):
-    """Filter combos while preserving their masses.
-
-    This is the primitive future narrowing code should use instead of set/list
-    reconstruction.  Return type is always canonical weighted form.
-    """
-    pred = keep if callable(keep) else (lambda c: c in keep)
-    return {c: w for c, w in range_items(rng) if pred(c)}
 
 
 def range_support(rng):
@@ -1128,10 +1115,6 @@ def reconstruct_range_with_accuracy(base, full, reconstruction_skill):
     chosen = range_support(full) + rest[:n_extra]
     return range_select(base, chosen)
 
-
-def blend_action_range_by_grasp(base, full, rr):
-    """Compatibility entry; runtime uses reconstruct_range_with_accuracy."""
-    return reconstruct_range_with_accuracy(base, full, rr)
 
 
 def perceived_facing_bet_response(base, board, street, size_frac,

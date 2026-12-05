@@ -5,7 +5,6 @@ paid late/re-entry seats only between hands. SQLite revision rejects stale jobs.
 """
 import copy
 import os
-import time
 
 import fieldsim as FS
 import live2 as L

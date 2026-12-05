@@ -56,7 +56,17 @@ check('60bb BB vs BTN open AKo 3-bet = record',
       abs(G.aggr_vs_open('BTN', 'BB', 9, 60, ['Ah', 'Kc'])['r3'] - d['vs_open']['60']['BTN>BB']['r3'][i60]) < 1e-9)
 a40 = G.first_in('CO', 9, 40, ['Kd', 'Ts'])['open']; a60 = G.first_in('CO', 9, 60, ['Kd', 'Ts'])['open']
 check('50bb = midpoint of 40 and 60', abs(G.first_in('CO', 9, 50, ['Kd', 'Ts'])['open'] - (a40 + a60) / 2) < 1e-9)
-check('60bb SB first-in left to existing path', G.first_in('SB', 9, 60, ['Kh', '7c']) is None)
+_sb60 = G.first_in('SB', 9, 60, ['Kh', '7c'])
+check('60bb SB first-in = full-tree record (ft60_step7, 2026-11-30; SB 림프도 보드 계산 값)',
+      _sb60 is not None and abs(_sb60['limp'] - d['first_in']['60']['SB']['limp'][d['classes'].index('K7o')]) < 1e-9)
+check('one-sided bucket >=30bb -> nearest record (11-30): BB vs SB limp 65/90bb use 60, CO 2.0 open at 55bb answered',
+      G.defend_vs_limp(9, 65, ['5s', '4s']) == G.defend_vs_limp(9, 60, ['5s', '4s']) is not None
+      and G.defend_vs_limp(9, 90, ['5s', '4s']) == G.defend_vs_limp(9, 60, ['5s', '4s'])
+      and G.defend_vs_open('CO', 'BB', 9, 55, ['9h', '7d'], 2.0) is not None)
+_one = [b for b in (15, 20) if 'UTG>BB' in (G._load()['vs_jam'].get(str(b)) or {})]
+check('one-sided bucket <30bb still only within ±0.25bb (rule 10-24): UTG jam -> BB between 15 and 20bb',
+      len(_one) == 1 and G.call_vs_jam('UTG', 'BB', 9, _one[0], ['As', 'Qd']) is not None
+      and G.call_vs_jam('UTG', 'BB', 9, 17.5, ['As', 'Qd']) is None)
 # --- 100bb 부모(s100, 2026-10-24): 첫 진입·오픈 받은 자리의 공격만. 4벳 표는 작은 4벳이 있어 비운다 ---
 a100 = G.first_in('CO', 9, 100, ['Kd', 'Ts'])['open']
 check('100bb CO KTo open = record', abs(a100 - d['first_in']['100']['CO']['open'][d['classes'].index('KTo')]) < 1e-9)
@@ -67,12 +77,14 @@ check('opener vs 3-bet jam table: 60bb from record, above 60bb None (100bb tree 
       '100' not in d['vs_3bet'] and G.jam_vs_3bet('CO', 'BTN', 9, 60, ['Ah', 'Kc']) is not None
       and G.jam_vs_3bet('CO', 'BTN', 9, 61, ['Ah', 'Kc']) is None
       and G.jam_vs_3bet('CO', 'BTN', 9, 100, ['Ah', 'Kc']) is None)
-check('100bb SB first-in left to existing path', G.first_in('SB', 9, 100, ['Kh', '7c']) is None)
+check('100bb SB first-in = nearest record (60bb full tree, 11-30)', G.first_in('SB', 9, 100, ['Kh', '7c']) == G.first_in('SB', 9, 60, ['Kh', '7c']) is not None)
 check('50bb 3-bet-jam call: 60 bucket too thin -> None unless both sides exist',
       all(G.call_vs_3bet_jam(o, j, 9, 50, ['Ah', 'Qc']) is None
           for o, j in (('UTG', 'BB'),) if 'UTG>BB' not in d['vs_3bjam']['60']))
-check('30bb SB first-in left to existing path (limp is flop-model dependent)',
-      G.first_in('SB', 9, 30, ['Kh', '7c']) is None and G.first_in('SB', 9, 25, ['Kh', '7c']) is not None)
+# 11-30: ft30 2단계는 예전(균형 전) 패널 값이라 되돌림 → 30bb SB 는 자기 기록 없음 → 가장 가까운 40bb(ft40) 근사.
+check('30bb SB first-in = nearest record >=30bb (40bb full tree); 25bb own record',
+      G.first_in('SB', 9, 30, ['Kh', '7c']) == G.first_in('SB', 9, 40, ['Kh', '7c']) is not None
+      and G.first_in('SB', 9, 25, ['Kh', '7c']) is not None)
 check('30bb BTN first-in has no jam', G.first_in('BTN', 9, 30, ['Kh', '7c'])['jam'] == 0.0)
 v = G.aggr_vs_open('BTN', 'BB', 9, 30, ['Ah', 'Kc'])
 check('BB vs BTN open 30bb: AKo aggression from record',
@@ -153,12 +165,15 @@ check('aggr: 72o CO vs HJ open passes (only BB defence is loop-corrected)',
 # --- 플랫콜 루프로 보정된 BTN 오픈 vs BB (30~40bb): 콜·폴드까지 기준대로 ---
 f = G.defend_vs_open('BTN', 'BB', 9, 35, ['Kh', '9h'], 2.0)
 check('flat: 35bb BB K9s vs BTN 2.0 open calls', f is not None and f['call'] > 0.99)
-check('flat: 72o folds', G.defend_vs_open('BTN', 'BB', 9, 35, ['7h', '2c'], 2.0)['fold'] > 0.99)
+# 2026-11-30: 30·40bb 가 전체 트리(ft30 2단계·ft40 6단계)로 바뀌어 72o 는 거의 콜(예전 간이 표는 폴드). 값이 아니라 조회를 본다.
+_r = d['vs_open_full']['40']['BTN>BB']; _i = d['classes'].index('72o'); _g = G.defend_vs_open('BTN', 'BB', 9, 40, ['7h', '2c'], 2.0)
+check('flat: 40bb 72o = record', all(abs(_g[k] - _r[k][_i] / sum(_r[x][_i] for x in ('fold', 'call', 'r3', 'jam'))) < 1e-9 for k in _g))
 # 2026-10-24: 40bb UTG+2 기록이 들어와 30~40bb 플랫콜 수비는 UTG~SB 전부 양쪽 버킷이 있다.
 # 2026-10-27: 30bb 2.5 오픈 기록이 들어와 35bb 의 3.0 오픈은 2.5 기록 창(2.25~3.125) 안이라 연결된다. 3.2 는 두 창 밖.
-check('flat: 25bb / 45bb 2.0 / 3.2x open -> None; UTG+2 opener between buckets now covered',
+# 2026-11-30: 30bb 이상 한쪽 버킷은 가장 가까운 기록(45bb 2.0 오픈 → 40bb 2.0 기록). 25bb 는 그대로 None.
+check('flat: 25bb / 3.2x open -> None; 45bb 2.0 open = 40bb 2.0 record (11-30); UTG+2 opener between buckets covered',
       G.defend_vs_open('BTN', 'BB', 9, 25, ['Kh', '9h'], 2.0) is None
-      and G.defend_vs_open('BTN', 'BB', 9, 45, ['Kh', '9h'], 2.0) is None
+      and G.defend_vs_open('BTN', 'BB', 9, 45, ['Kh', '9h'], 2.0) is not None
       and G.defend_vs_open('BTN', 'BB', 9, 35, ['Kh', '9h'], 3.2) is None
       and G.defend_vs_open('UTG+2', 'BB', 9, 35, ['Kh', '9h'], 2.0) is not None)
 check('flat: CO open vs BB 35bb — K9s calls, 72o folds (loop-corrected 2026-10-20)',
@@ -167,19 +182,21 @@ check('flat: CO open vs BB 35bb — K9s calls, 72o folds (loop-corrected 2026-10
 check('flat hook: BB K9s vs BTN 2.0 open at 35bb -> call',
       P.gto_pf_aggr_choice(prof, 'BTN', 'BB', ['Kh', '9h'], r, 34.0, 2.0, 1.0, 1,
                            other_live_actors=0, actor_acted=False, aggressor_total_bb=35.0) == 'call')
-check('flat hook: 72o -> fold',
-      P.gto_pf_aggr_choice(prof, 'BTN', 'BB', ['7h', '2c'], r, 34.0, 2.0, 1.0, 1,
-                           other_live_actors=0, actor_acted=False, aggressor_total_bb=35.0) == 'fold')
+# 2026-11-30: 전체 트리(30·40bb)에서 BTN 2.0 오픈에 BB 가 거의 다 지킨다. 가장 많이 접는 82o(표 폴드 97%)로 본다.
+import random as _rnd
+_acts = [P.gto_pf_aggr_choice(prof, 'BTN', 'BB', ['8h', '2c'], _rnd.Random(_s), 34.0, 2.0, 1.0, 1,
+                              other_live_actors=0, actor_acted=False, aggressor_total_bb=35.0) for _s in range(200)]
+check('flat hook: 82o folds at the record rate (fold 97%%): %d/200' % _acts.count('fold'), _acts.count('fold') >= 180)
 check('flat hook: 3.2x open (outside both record windows) -> back to aggression-only (pass)',
       P.gto_pf_aggr_choice(prof, 'BTN', 'BB', ['7h', '2c'], r, 34.0, 3.2, 2.2, 1,
                            other_live_actors=0, actor_acted=False, aggressor_total_bb=35.0) == 'pass')
 check('flat: SB 3.0 open vs BB 35bb uses the SB record; a 2.0 SB open does not',
       G.defend_vs_open('SB', 'BB', 9, 35, ['Kh', '9h'], 3.0) is not None
       and G.defend_vs_open('SB', 'BB', 9, 35, ['Kh', '9h'], 2.0) is None)
-check('flat: UTG+2 at 30 and 40bb (2.0 only), BTN open size 1.8~3.125 (2.0 and 2.5 records)',
+check('flat: UTG+2 at 30 and 40bb (2.0), 2.6 open uses nearest 2.5 record (60bb), BTN open size 1.8~3.125 (2.0 and 2.5 records)',
       G.defend_vs_open('UTG+2', 'BB', 9, 30, ['Kh', '9h'], 2.0) is not None
       and G.defend_vs_open('UTG+2', 'BB', 9, 40, ['Kh', '9h'], 2.0) is not None
-      and G.defend_vs_open('UTG+2', 'BB', 9, 35, ['Kh', '9h'], 2.6) is None
+      and G.defend_vs_open('UTG+2', 'BB', 9, 35, ['Kh', '9h'], 2.6) is not None   # 11-30: 2.5 기록은 60bb 전체 트리뿐 → 근사
       and G.defend_vs_open('BTN', 'BB', 9, 35, ['Kh', '9h'], 2.6) is not None
       and G.defend_vs_open('BTN', 'BB', 9, 35, ['Kh', '9h'], 3.2) is None)
 # --- 오픈 2.5bb 기록(vs_open_full_o25, 2026-10-25): 실제 오픈 크기로 2.0·2.5 사이 보간 ---

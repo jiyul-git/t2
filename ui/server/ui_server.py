@@ -23,9 +23,9 @@ live2 는 아카이브·리딩 장부를 모듈 폴더에 쓴다. sidecar 이름
        amount: 이번 스트리트 총 투입 목표(raise-to)
        token : 직전 응답의 token. 다르면 409 — 재전송으로 액션이 두 번 들어가는 것을 막는다.
 """
-import math, hmac, secrets, json, mimetypes, os, posixpath, sys, threading, time, traceback, urllib.parse, socket, copy
+import math, secrets, json, mimetypes, os, posixpath, sys, threading, time, traceback, urllib.parse, socket, copy
 from concurrent.futures import Future, ProcessPoolExecutor
-from http.server import HTTPServer, ThreadingHTTPServer, BaseHTTPRequestHandler
+from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
 D = os.path.dirname(os.path.abspath(__file__))
 if D not in sys.path:
@@ -379,7 +379,7 @@ def _schedule_tick():
         ev, target = _SR.choose_job(jobs, SCHEDULE_CURSOR, tid)
         SCHEDULE_CURSOR += 1
         if SCHEDULE_POOL is None:
-            SCHEDULE_POOL = ProcessPoolExecutor(max_workers=1)
+            SCHEDULE_POOL = ProcessPoolExecutor(max_workers=1, initializer=L.pool_worker_init)
         # A late admission may have to catch a 99/179-player field up from
         # tournament start.  advance() computes all tables of a time window in
         # parallel and merges whole windows, so a moderate budget (hands +
@@ -722,18 +722,6 @@ def _stream_gate_ack(sid, seq):
     return True
 
 
-def _stream_gate_wait(sid, seq):
-    with STREAM_LOCK:
-        state = STREAMS.get(str(sid))
-    if state is None:
-        return False
-    with state['cond']:
-        ok = state['cond'].wait_for(
-            lambda: state['closed'] or int(state['acked']) >= int(seq),
-            timeout=max(1.0, STREAM_ACK_TIMEOUT))
-    COUNT['motion_ack' if ok else 'motion_ack_timeout'] += 1
-    return ok
-
 
 def _stream_gate_close(sid):
     with STREAM_LOCK:
@@ -969,7 +957,7 @@ def _pool():
         return None
     if POOL is None:
         try:
-            POOL = ProcessPoolExecutor(max_workers=1)
+            POOL = ProcessPoolExecutor(max_workers=1, initializer=L.pool_worker_init)
         except Exception:
             COUNT['pool_unavailable'] += 1
             return None
@@ -1373,6 +1361,20 @@ def _kick_pending_worker():
 
 def _step(action=None, amount=0, on_bot_action=None):
     """HERO 진행과 비-HERO round worker를 병렬로 조정한다."""
+    # 폰에서만 생기는 긴 멈춤을 찾기 위한 처리 시간 기록(server.log '[처리시간]').
+    _t0 = time.monotonic()
+    _mark = {'engine': 0.0}
+    try:
+        r = _step_inner(action, amount, on_bot_action, _mark)
+    finally:
+        _dt = time.monotonic() - _t0
+        if _dt >= 0.5:
+            print('[처리시간] action=%s 전체 %.2f초 (엔진 %.2f초, 앞뒤 정리 %.2f초)' % (
+                action, _dt, _mark['engine'], _dt - _mark['engine']), flush=True)
+    return r
+
+
+def _step_inner(action, amount, on_bot_action, _mark):
     st0 = None
     try:
         if os.path.exists(L.ST):
@@ -1437,7 +1439,9 @@ def _step(action=None, amount=0, on_bot_action=None):
     if on_bot_action is not None:
         kw['on_bot_action'] = on_bot_action
 
+    _te = time.monotonic()
     r = L.step(action, amount, **kw) if action is not None else L.step(**kw)
+    _mark['engine'] = time.monotonic() - _te
 
     if DEFER and not vclock:
         try:
@@ -2528,7 +2532,7 @@ if __name__ == '__main__':
     _tm = _TM.start()
     if os.environ.get('T2_SCHEDULE_ENABLED', '1') != '0':
         # Start the process before the listening socket exists (fork-safe).
-        SCHEDULE_POOL = ProcessPoolExecutor(max_workers=1)
+        SCHEDULE_POOL = ProcessPoolExecutor(max_workers=1, initializer=L.pool_worker_init)
         SCHEDULE_POOL.submit(_SR.worker_ready).result()
         SCHEDULE_FUTURE = None
         ECONOMY.ensure_schedule()
