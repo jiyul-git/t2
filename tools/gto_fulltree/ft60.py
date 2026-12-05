@@ -171,7 +171,7 @@ def prepare(k, ck, dump, n=N_TERMS, sd=None):
         for r in rows:
             f.write('\t'.join(str(r[c]) for c in cols) + '\n')
     # 묶음 → 보드 세션 배분(가장 긴 것부터 가장 덜 찬 세션에): 예상 시간 = 행렬 끝점 1.9h(실측 9.4절), 그 밖 0.8h(추정, 0단계 결과로 고침)
-    n_sess = int(os.environ.get('FT_SESSIONS', '5'))
+    n_sess = int(os.environ.get('FT_SESSIONS', '999'))
     load = [0.0] * n_sess
     assign = []
     meas = {}
