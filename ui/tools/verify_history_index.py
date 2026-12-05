@@ -5,6 +5,8 @@
 2. 기록이 새로 붙으면 그 줄만 읽어 반영한다.
 3. 다른 대회·대회 표시 없는 기록·불완전한 마지막 줄은 섞이지 않는다.
 4. 두 번째 요청부터는 파일 전체를 다시 읽지 않아 빠르다.
+5. 결과 응답의 핸드 번호(_hero_hand_numbers)도 같은 색인을 써서, 핸드가 끝나 기록이
+   한 줄 붙어도 파일 전체를 다시 읽지 않는다(예전 방식과 결과가 같다).
 """
 import json
 import os
@@ -32,7 +34,7 @@ def verify():
         from types import SimpleNamespace
         arch = os.path.join(tmp, 'archive.jsonl')
         tree = ast.parse((ROOT / 'ui/server/ui_server.py').read_text(encoding='utf-8'))
-        names = ('_history_row', '_history_index', '_public_history')
+        names = ('_history_row', '_history_index', '_public_history', '_hero_hand_numbers')
         fns = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in names]
         ns = {'json': json, 'os': os, 'threading': threading,
               '_SP': SimpleNamespace(resolve_read=lambda kind: {'path': arch}),
@@ -85,6 +87,31 @@ def verify():
         fourth = U._public_history()
         assert fourth[0]['hand_no'] == 3002 and len(fourth) == 2002, 'completed line picked up'
         assert fourth == reference(), 'still equal to a full re-read'
+
+        def old_numbers(tid):
+            numbers = set()
+            with open(arch, encoding='utf-8') as fp:
+                for line in fp:
+                    try:
+                        r = json.loads(line)
+                        if r.get('tournament_id') != tid or not isinstance(r.get('result'), dict):
+                            continue
+                        n = int(r['hand_no'])
+                        if n > 0:
+                            numbers.add(n)
+                    except (ValueError, TypeError, KeyError, AttributeError):
+                        continue
+            return {n: i + 1 for i, n in enumerate(sorted(numbers))}
+
+        for tid in ('T1', 'T0', None):
+            assert U._hero_hand_numbers({'tournament_id': tid}) == old_numbers(tid), tid
+        with open(arch, 'a', encoding='utf-8') as f:
+            f.write(json.dumps(rec('T1', 3003)) + '\n')               # 핸드 하나가 끝남
+        t3 = time.perf_counter()
+        nums = U._hero_hand_numbers({'tournament_id': 'T1'})
+        t4 = time.perf_counter()
+        assert nums == old_numbers('T1') and nums[3003] == len(nums), 'new hand numbered'
+        print('PASS hand numbers after a hand ends: %.1f ms (no full re-read)' % ((t4 - t3) * 1000))
         print('PASS history index: %d hands, first %.0f ms, cached %.0f ms, appends incremental' % (
             len(first), (t1 - t0) * 1000, (t2 - t1) * 1000))
 

@@ -1604,19 +1604,16 @@ def _hero_hand_numbers(st):
     cache = globals().get('_HERO_HAND_NUMBER_CACHE')
     if cache and cache[0] == key:
         return cache[1]
+    # 핸드가 끝날 때마다 기록 파일이 바뀌므로, 예전처럼 파일 전체를 다시 해석하면
+    # 결과 응답이 그만큼(큰 기록에서 10초 이상) 늦었다. 지난 핸드 목록과 같은 증분 색인을 쓴다.
     numbers = set()
-    with open(fn, encoding='utf-8') as fp:
-        for line in fp:
-            try:
-                rec = json.loads(line)
-                if (rec.get('tournament_id') != tid
-                        or not isinstance(rec.get('result'), dict)):
-                    continue
-                number = int(rec['hand_no'])
-                if number > 0:
-                    numbers.add(number)
-            except (ValueError, TypeError, KeyError, AttributeError):
-                continue
+    for raw in (_history_index(fn).get(tid) or {}):
+        try:
+            number = int(raw)
+        except (ValueError, TypeError):
+            continue
+        if number > 0:
+            numbers.add(number)
     out = {number: i+1 for i, number in enumerate(sorted(numbers))}
     globals()['_HERO_HAND_NUMBER_CACHE'] = (key, out)
     return out
