@@ -588,6 +588,25 @@ def _bot_time_log(event):
         pass
 
 
+ACTED_AT_MAX_LAG = 3.0
+
+
+def _acted_at(body):
+    """봇 예정표 시작 = HERO 가 누른 시각(클라이언트가 서버 시계로 보낸 acted_at_ms).
+
+    요청 처리 앞부분(상태 읽기·잠금 대기)만큼 서버 시작이 늦으면, 클릭 때 돌기 시작한 예측 링이
+    bot_turn 도착 때 처음으로 되돌아간다. 값이 없거나 이상하면 지금, 과거로는 최대 3초까지만 인정.
+    """
+    now = time.time()
+    try:
+        t = float(body.get('acted_at_ms')) / 1000.0
+    except (TypeError, ValueError):
+        return now
+    if not (now - ACTED_AT_MAX_LAG <= t <= now):
+        return now if t > now else now - ACTED_AT_MAX_LAG
+    return t
+
+
 class _BotSchedule:
     """사람 테이블 봇 액션의 절대 예정 시각. 엔진은 즉시 계산하고 화면 재생만 이 시각을 따른다.
 
@@ -2202,9 +2221,14 @@ class H(BaseHTTPRequestHandler):
             # 숨은 상대 hole / profiles / reads / intents 는 포함하지 않는다.
             # 목록과 **출처 metadata** 를 함께 준다. 'hands' 키는 그대로라
             # 기존 클라이언트가 깨지지 않는다.
+            _ht0 = time.time()
             _h = {'hands': _public_history()}
             _h.update(_archive_status())
-            return self._send(200, _h)
+            _ht1 = time.time()
+            self._send(200, _h)
+            print('[지난핸드] t=%d 핸드 %d개 계산 %.2f초 전송 %.2f초' % (
+                int(_ht0 * 1000), len(_h['hands']), _ht1 - _ht0, time.time() - _ht1), flush=True)
+            return None
         if path == '/play/':
             self.send_response(302)
             self.send_header('Location', '/play')
@@ -2457,7 +2481,7 @@ class H(BaseHTTPRequestHandler):
                     if TIMING_ON and a is not None and _st.get('ui_action_token') == body.get('token'):
                         _settle_hero_bank(_st, time.time(), timed_out=timed_out)
                         L.save(_st)
-                    _sched = _BotSchedule(time.time()) if TIMING_ON else None
+                    _sched = _BotSchedule(_acted_at(body)) if TIMING_ON else None
 
                     # 일반 /api/step 은 기존 호환 경로. 실제 플레이 액션만
                     # 스트림 경로를 쓰며, 1.5초 모션 템포는 프론트가 그대로 유지한다.

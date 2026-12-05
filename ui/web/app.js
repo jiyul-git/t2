@@ -4173,7 +4173,9 @@ async function callStepStream(body, msg) {
     if (predicted !== null && predicted !== seat) clearSeatClock(predicted);
     predicted = null;
   };
-  if (ss && heroEntry) predictRing(base.hero_seat, serverNow());
+  // HERO 가 누른 시각. 예측 링과 서버 예정표(acted_at_ms)가 같은 시작을 써야 링이 처음으로 튀지 않는다.
+  const actedAtMs = Math.round(serverNow());
+  if (ss && heroEntry) predictRing(base.hero_seat, actedAtMs);
 
   let queue = [];
   let playing = false;
@@ -4386,7 +4388,7 @@ async function callStepStream(body, msg) {
   const controller = new AbortController();
   S.abortStream = () => controller.abort();
   const requestId = crypto.randomUUID();
-  const requestBody = Object.assign({}, body, {request_id: requestId});
+  const requestBody = Object.assign({}, body, {request_id: requestId, acted_at_ms: actedAtMs});
   let progressTimer = null, progressCursor = 0, streamError = null, progressStopped = false;
   let computingHint = false;
   const computingTimer = setTimeout(() => {
