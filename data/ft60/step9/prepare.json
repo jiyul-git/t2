@@ -1,0 +1,18 @@
+{
+ "step": 9,
+ "hu_terminals": 365,
+ "session_load_h": [
+  36.0,
+  36.0,
+  36.0,
+  36.0,
+  36.0
+ ],
+ "picked": 40,
+ "picked_share_of_hu_mass": 0.9192925674766829,
+ "hu_mass": 0.40076190665909506,
+ "bundles": 80,
+ "matrix_terms": 40,
+ "ck_sha256": "390b36cc99977dbbec871c1d32633f1c2ec7b0425c30e977b964866f62d74f4a",
+ "dump_sha256": "a19b3d65249a2157b0632a7ff8544d1ea5ac1e02021749aca4d0ee9353538b45"
+}
