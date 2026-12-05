@@ -1369,8 +1369,9 @@ def _step(action=None, amount=0, on_bot_action=None):
     finally:
         _dt = time.monotonic() - _t0
         if _dt >= 0.5:
-            print('[처리시간] action=%s 전체 %.2f초 (엔진 %.2f초, 앞뒤 정리 %.2f초)' % (
-                action, _dt, _mark['engine'], _dt - _mark['engine']), flush=True)
+            print('[처리시간] t=%d action=%s 전체 %.2f초 (엔진 %.2f초, 앞뒤 정리 %.2f초)' % (
+                int(time.time() * 1000), action, _dt, _mark['engine'], _dt - _mark['engine']),
+                flush=True)
     return r
 
 
@@ -2410,6 +2411,9 @@ class H(BaseHTTPRequestHandler):
                     # 일반 /api/step 은 기존 호환 경로. 실제 플레이 액션만
                     # 스트림 경로를 쓰며, 1.5초 모션 템포는 프론트가 그대로 유지한다.
                     if stream:
+                        # 결과 지연 진단(로그만, 동작 무관): 요청 수락 → 엔진 끝 → 응답 생성 → 전송 시각.
+                        _diag_t0 = int(time.time() * 1000)
+                        print('[스트림] t=%d 시작 action=%s' % (_diag_t0, a), flush=True)
                         request_id = _step_progress_open(body.get('request_id'))
                         alive = [self._stream_start()]
                         def _publish(message):
@@ -2475,6 +2479,7 @@ class H(BaseHTTPRequestHandler):
                             return
                         finally:
                             _stream_gate_close(stream_id)
+                        _diag_t1 = int(time.time() * 1000)
                         if _sched is not None and a is not None:
                             _sched.save()
                         v = r.get('view') or {}
@@ -2490,9 +2495,21 @@ class H(BaseHTTPRequestHandler):
                             _last['auto_action'] = a
                             _last['auto_folded'] = a == 'fold'
                         message = {'type': 'final', 'payload': _last}
+                        _diag_t2 = int(time.time() * 1000)
                         _step_progress_emit(request_id, message)
                         if alive[0]:
                             self._stream_line(message)
+                        _diag_t3 = int(time.time() * 1000)
+                        try:
+                            _diag_end = (int(_sched.cursor * 1000) - _diag_t3) if _sched is not None else 0
+                            print('[스트림] t=%d 끝 action=%s done=%s 봇행동=%d 엔진까지 %.2f초 응답생성 %.2f초 '
+                                  '전송 %.2f초 전체 %.2f초 마지막예정%+d' % (
+                                      _diag_t3, a, bool(r.get('done')), seq[0],
+                                      (_diag_t1 - _diag_t0) / 1000.0, (_diag_t2 - _diag_t1) / 1000.0,
+                                      (_diag_t3 - _diag_t2) / 1000.0, (_diag_t3 - _diag_t0) / 1000.0,
+                                      _diag_end), flush=True)
+                        except Exception:
+                            pass
                         return
 
                     r = _step_sched(a, amt) if a is not None else _step_sched()
