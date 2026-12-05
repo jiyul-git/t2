@@ -169,7 +169,7 @@
       "format": "png"
     },
     "table_scene": {
-      "description": "테이블 장면 베이스(한옥 주막 방 + 마호가니 테이블 + 의자 8개). 생성 원본을 그대로 픽셀 격자에 맞춰 줄이는 정규화 전용 카테고리 — 팔레트 양자화는 하지 않는다(장면의 명암 계단을 살린다).",
+      "description": "테이블 장면 베이스(한옥 주막 방 + 화면을 채우는 마호가니 테이블 + 의자 8개, 6시 내 자리에는 의자 없음). 생성 원본을 그대로 픽셀 격자에 맞춰 줄이는 정규화 전용 카테고리 — 팔레트 양자화는 하지 않는다(장면의 명암 계단을 살린다). room.png 를 바꾸면 ui/tools/make_table_mask.py 로 table_mask.png 도 다시 뽑아야 한다.",
       "mode": "normalize",
       "prompt_prefix": "{style_prefix}. {subject}.",
       "prompt_suffix": "{style_suffix}",
@@ -608,7 +608,7 @@
     {
       "category": "table_scene",
       "target": "table_room",
-      "subject": "Korean hanok tavern poker room: paper lanterns, hanji lattice windows, celadon bottles and jars, a large mahogany poker table with jade felt and eight wooden chairs, warm lantern light",
+      "subject": "Korean hanok tavern poker room: paper lanterns, hanji lattice windows, celadon bottles and jars, a very large mahogany poker table with jade felt filling the frame, eight empty wooden chairs spread wide around it and no chair on the near side closest to the viewer, warm lantern light",
       "source": "ui/tools/sources/table_scene_tavern.png",
       "dest": "ui/web/assets/pixel/table/room.png",
       "native_width": 393,

@@ -28,23 +28,24 @@
 - 로비의 프로필 캐릭터 고르기(`assets/portraits`, `t2profile_avatar`)는 남아
   있지만 테이블에는 쓰이지 않는다(테이블 히어로는 항상 선비 뒷모습).
 
-## 레이아웃 불변 규칙
+## 레이아웃 규칙 (2026-12-05 6차 기준)
 
-좌석·이름패·홀카드·칩·액션바 좌표는 한 픽셀도 바꾸지 않는다(`style.css`).
+좌석 좌표는 장면 그림의 의자에서 잰다(`app.js SEAT_ANCHORS`, 표는
+`TABLE_SCENE_20261205.md`). 좌석 하나는 **허리 점 하나**로만 위치를 잡는다.
 
-- 캐릭터는 `.avatar`(54×56) 상자 안에서 `position:absolute`로 위아래로 삐져나온다.
-  `left:50%; margin-left:-36px; bottom:-27px; width:72px; height:78px`.
-- 그림 아래끝 27px은 이름패(`.meta`, z-index 2) 뒤로 들어가 숨는다 →
-  하반신·의자가 테이블(이름패) 앞에 가려진 "앉은" 모습이 된다.
-- 그래서 `.avatar.botavatar`는 `.backs`(z 0) 뒤, `.meta`는 위(z 2), `.seatno`는 4.
-- 자리별 원근(먼 자리 0.88, 위 0.94, 옆 1, 가까운 자리 1.08)은
-  `transform: scale()`이라 상자 크기를 바꾸지 않는다.
-- 히어로는 `#heroavatar`(58×55, flex 자리 불변) 안에서 `84×96`으로 얹는다.
-
-검증: 이전 커밋 빌드와 새 빌드를 같은 seed 로 띄워 `.pod .avatar / .backs /
-.seatno / .meta / #board / #potline / #pot / #hero / #heroinfo / #herocards /
-#actionbar / #topbar / #tablewrap / #felt / #chips` 좌표를 비교해 393×852,
-360×640 모두 0px 차이를 확인했다.
+- `.pod` 는 `left/top` = 허리 %, `margin-top: -var(--sh)` → **상자의 아래 끝이 허리**다.
+- 캐릭터 그림 아래(허리 아래)는 `table_mask.png` 마스크가 지운다 —
+  테이블 레일이 허리를 가로지르는 것처럼 보인다. 마스크 좌표는
+  `placeSeatMasks()` 가 `--mkx/--mky/--mkw/--mkh` 로 심는다.
+- 스프라이트 아래 11px 은 `linear-gradient` 마스크로 부드럽게 지운다(허리 칼자국 제거).
+- 이름패(`.meta`, z 2)는 `top: calc(var(--sh) + var(--pdy))` — 허리 바로 아래.
+  화면 밖으로 나가면 `--pnx` 로 패만 안쪽으로 민다(좌석 좌표는 그대로).
+- 홀카드(`.backs`)는 `--cdx/--cdy`(이름패 옆/아래, 테이블 안쪽)에 놓는다.
+- `.seatno`(액션 시계)는 이름패 위, `.dealer`(D)는 이름패 오른쪽.
+- 자리별 원근은 `--pscale2`(먼 자리 0.93, 위 0.97, 옆 1, 가까운 자리 1.04)로
+  **안쪽 그림에만** 건다 — 마스크 좌표가 어긋나지 않게.
+- 히어로는 `#heroavatar` 안에서 `104×148` 로 얹고, 그 뒤에 등받이 없는 방석 +
+  나무 앞테(`#hero::before/::after`)가 깔린다. 6시에는 의자가 없다.
 
 ## 다시 만들기 (pixel_ui_gen.py)
 

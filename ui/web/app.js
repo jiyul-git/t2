@@ -515,28 +515,38 @@ function boardWinCard(code) {
  * 이미 그려져 있으므로 좌표도 그 그림에서 잰 의자 위치를 쓴다.
  * 값은 장면 그림 기준 %(x=가로, y=세로)이고, 그 점이 캐릭터의 허리(그림에서 테이블
  * 레일에 가려지는 높이)다. n=9(9인 테이블)에서는 8명이 그림의 의자에 그대로 앉고,
- * 인원이 줄면 그 둘레를 따라 균등하게 보간한다. */
+ * 인원이 줄면 그 둘레를 따라 균등하게 보간한다.
+ *
+ * 2026-12-05 6차(지율님 피드백): 6시(맨 아래) 의자를 그림에서 없애고 내 자리는
+ * 하단 바가 맡는다. 상대 8명은 12시 좌우 두 자리부터 양옆을 따라 8개 의자에
+ * 1:1로 앉는다(아래 SEAT_ANCHORS). 좌석 캐릭터의 허리 아래는 table_mask.png 로
+ * 지워서 테이블 레일이 허리를 가로지르는 것처럼 보이게 한다. */
 const SEAT_ANCHORS = [
-  {x: 85.5, y: 56.6},   // 1 오른쪽 아래
-  {x: 92.0, y: 47.6},   // 2 오른쪽
-  {x: 79.0, y: 40.2},   // 3 위 오른쪽
-  {x: 50.0, y: 33.2},   // 4 맨 위
-  {x: 21.0, y: 40.2},   // 5 위 왼쪽
-  {x: 8.0,  y: 47.6},   // 6 왼쪽
-  {x: 14.5, y: 56.6},   // 7 아래 왼쪽
-  {x: 49.9, y: 74.0}    // 8 아래(가장 가까운) 자리
+  {x: 86.0, y: 68.0},   // 1 오른쪽 아래(4:40)
+  {x: 91.0, y: 52.0},   // 2 오른쪽(3:20)
+  {x: 85.0, y: 38.0},   // 3 위 오른쪽(2:00)
+  {x: 58.5, y: 34.0},   // 4 12시 오른쪽(12:40)
+  {x: 35.5, y: 34.0},   // 5 12시 왼쪽(11:20)
+  {x: 11.5, y: 38.0},   // 6 위 왼쪽(10:00)
+  {x: 9.0,  y: 52.0},   // 7 왼쪽(8:40)
+  {x: 12.0, y: 68.0}    // 8 왼쪽 아래(7:20)
 ];
+/* 내 자리(6시) — 그림에 의자가 없다. 칩·카드 기준점으로만 쓴다. */
+const HERO_ANCHOR = {x: 50.0, y: 88.0};
+/* 테이블(펠트) 중심 — 칩이 모이는 점. room.png 펠트 상자의 가운데. */
+const TABLE_CY = 56;
 /* 보간용: 같은 의자들을 화면 각도(0=오른쪽, 90=아래) 순서로 이어 붙인 목록. */
 const SEAT_RING = [
-  {a: 90,  x: 49.9, y: 74.0},
-  {a: 152, x: 14.5, y: 56.6},
-  {a: 190, x: 8.0,  y: 47.6},
-  {a: 224, x: 21.0, y: 40.2},
-  {a: 270, x: 50.0, y: 33.2},
-  {a: 320, x: 79.0, y: 40.2},
-  {a: 350, x: 92.0, y: 47.6},
-  {a: 385, x: 85.5, y: 56.6},
-  {a: 450, x: 49.9, y: 74.0}
+  {a: 90,  x: HERO_ANCHOR.x, y: HERO_ANCHOR.y},
+  {a: 130, x: 12.0, y: 68.0},   // 8 왼쪽 아래
+  {a: 170, x: 9.0,  y: 52.0},   // 7 왼쪽
+  {a: 210, x: 11.5, y: 38.0},   // 6 위 왼쪽
+  {a: 250, x: 35.5, y: 34.0},   // 5 12시 왼쪽
+  {a: 290, x: 58.5, y: 34.0},   // 4 12시 오른쪽
+  {a: 330, x: 85.0, y: 38.0},   // 3 위 오른쪽
+  {a: 370, x: 91.0, y: 52.0},   // 2 오른쪽
+  {a: 410, x: 86.0, y: 68.0},   // 1 오른쪽 아래
+  {a: 450, x: HERO_ANCHOR.x, y: HERO_ANCHOR.y}
 ];
 function ringPoint(deg) {
   let d = ((deg % 360) + 360) % 360;
@@ -558,13 +568,13 @@ function slotPos(slot, heroSlot, n, rfx, rfy) {
   const off = (((slot - heroSlot) % total) + total) % total;
   let p;
   if (total === 9) {
-    p = off === 0 ? {x: 49.9, y: 80.2} : SEAT_ANCHORS[(off + 7) % 8];
+    p = off === 0 ? HERO_ANCHOR : SEAT_ANCHORS[(off + 7) % 8];
   } else {
     const deg = 90 - off * (360 / total);
     p = ringPoint(deg);
   }
   const kx = rfx == null ? 1 : rfx, ky = rfy == null ? 1 : rfy;
-  return {x: 50 + (p.x - 50) * kx, y: 52 + (p.y - 52) * ky};
+  return {x: 50 + (p.x - 50) * kx, y: TABLE_CY + (p.y - TABLE_CY) * ky};
 }
 
 /* 좌석 자리. 2026-12-05 장면에서는 의자 위치가 이미 비대칭이라 양옆 보정을 쓰지 않는다. */
@@ -678,7 +688,14 @@ function renderSeats(v) {
     const dx = Math.round(dp.x - (p.x / 100 * W));
     const dy = Math.round(dp.y - (p.y / 100 * H));   // 44 = slotPos 의 세로 중심
     // 가까운(아래) 자리가 앞에 오도록 y 로 깊이를 준다 — 캐릭터·이름패가 겹칠 때 자연스럽다.
-    const style = `left:${p.x}%;top:${p.y}%;--dx:${dx}px;--dy:${dy}px;z-index:${Math.round(p.y)}`;
+    // --cdx/--cdy: 홀카드를 테이블 안쪽(레일 바로 안)으로 밀어 두는 방향·거리.
+    const cin = cardInset(p);
+    // 이름패를 허리에서 얼마나 내릴지: 엽자리(3시·9시)는 허리 잘린 선을 패가 덮게
+    // 살짝 올리고, 위·아래 자리는 패를 허리 바로 밑(펠트 쪽)에 앉킨다.
+    const side = Math.abs(p.x - 50) > 25;
+    const style = `left:${p.x}%;top:${p.y}%;--dx:${dx}px;--dy:${dy}px;` +
+      `--cdx:${cin.x}px;--cdy:${cin.y}px;--pdy:${side ? 3 : 2}px;` +
+      `z-index:${Math.round(p.y)}`;
     if (!d) {
       const deadSB = String(v.sb_seat) === String(slot);
       const deadBTN = String(v.button_seat) === String(slot);
@@ -748,26 +765,62 @@ function renderSeats(v) {
     }
   });
   fitSeatsInView(box);
+  placeSeatMasks(box);
   // renderSeats 가 좌석을 통째로 다시 그리면 링도 지워진다 — 다음 0.1초 주기를 기다리지 않고 바로 되살린다
   // (봇 차례 알림으로 링이 다른 이벤트 재생과 겹쳐 돌 때 깜빡이지 않게).
   Object.values(SEAT_PAINT).forEach((f) => f());
   PokerVisuals.scheduleGaze();
 }
 
-/* 3시·9시 좌석이 화면 밖으로 잘리지 않게, 렌더 후 실제 폭(스택 박스 포함)을 재서 안쪽으로 민다. */
+/* 이름패가 화면 밖으로 나가지 않게 패만 안쪽으로 민다. 좌석(캐릭터) 좌표는 장면의
+ * 의자 그대로 둔다 — 예전엔 좌석까지 밀어서 9시·3시 자리가 한 줄로 몰렸다. */
 function fitSeatsInView(box) {
   const vw = document.documentElement.clientWidth || window.innerWidth;
+  const k = parseFloat(getComputedStyle(document.documentElement)
+    .getPropertyValue('--seat-scale')) || 1;
   box.querySelectorAll('.pod').forEach((pod) => {
-    pod.style.translate = '';
-    let l = Infinity, r = -Infinity;
-    [pod].concat(Array.from(pod.querySelectorAll('.meta, .avatar, .memo'))).forEach((el) => {
-      const b = el.getBoundingClientRect();
-      if (b.width) { l = Math.min(l, b.left); r = Math.max(r, b.right); }
-    });
-    const pad = 4;
-    const shift = l < pad ? pad - l : (r > vw - pad ? (vw - pad) - r : 0);
-    if (shift) pod.style.translate = Math.round(shift) + 'px 0';
+    pod.style.setProperty('--pnx', '0px');
+    const meta = pod.querySelector('.meta');
+    if (!meta) return;
+    const b = meta.getBoundingClientRect();
+    if (!b.width) return;
+    let shift = 0;
+    if (b.left < 3) shift = 3 - b.left;
+    else if (b.right > vw - 3) shift = (vw - 3) - b.right;
+    // --pnx 는 좌석 로컬 픽셀이라 화면 픽셀로 나눠 준다.
+    if (shift) pod.style.setProperty('--pnx', (shift / k).toFixed(1) + 'px');
   });
+  placeSeatMasks(box);
+}
+
+/* 좌석 캐릭터의 허리 아래를 테이블로 가리는 마스크(table_mask.png).
+ * 마스크는 테이블 장면 좌표라서, 캐릭터 박스가 장면의 어느 위치에 있는지를
+ * mask-position 으로 넘겨 준다. 좌석은 --seat-scale 로 통째로 확대·축소되므로
+ * 마스크 좌표도 그 배율로 나눠 로컬 픽셀로 바꾼다. */
+function placeSeatMasks(box) {
+  const wrap = $('#tablewrap');
+  if (!wrap || !box) return;
+  const wr = wrap.getBoundingClientRect();
+  if (!wr.width || !wr.height) return;
+  const k = parseFloat(getComputedStyle(document.documentElement)
+    .getPropertyValue('--seat-scale')) || 1;
+  box.querySelectorAll('.pod .avatar.botavatar').forEach((av) => {
+    const r = av.getBoundingClientRect();
+    av.style.setProperty('--mkx', (-(r.left - wr.left) / k).toFixed(1) + 'px');
+    av.style.setProperty('--mky', (-(r.top - wr.top) / k).toFixed(1) + 'px');
+    av.style.setProperty('--mkw', (wr.width / k).toFixed(1) + 'px');
+    av.style.setProperty('--mkh', (wr.height / k).toFixed(1) + 'px');
+  });
+}
+
+/* 홀카드 자리. 얼굴·몸을 가리지 않게 이름패 옆/아래로 내리고, 테이블 안쪽(레일
+ * 바로 안)으로 놓는다. 양엽(3시·9시) 자리은 패 옆 안쪽으로, 위·아래 자리은 패
+ * 아래(펠트 쪽)로 내린다. */
+function cardInset(p) {
+  if (Math.abs(p.x - 50) > 25) {
+    return {x: (p.x < 50 ? 1 : -1) * 44, y: -34};   // 양엽: 패 바깥쪽 옆, 쪼끔 위
+  }
+  return {x: 0, y: 44};                              // 위·아래: 패 아래 펠트 위
 }
 
 /* ---------------- 좌석 앞 칩 ---------------- */
@@ -777,8 +830,8 @@ function chipPosition(v, seat) {
   const a = slotPos(seat, v.hero_seat, n, 1, 1);
   // 2026-12-05 장면: 칩은 각 자리에서 테이블 가운데(50,56) 쪽으로 조금 들어온
   // 펠트 위에 놓는다. 위·아래 자리는 세로로, 옆 자리는 가로로 더 당긴다.
-  const t = Math.abs(a.y - 52) > 12 ? 0.42 : 0.5;
-  const p = {x: a.x + (50 - a.x) * 0.38, y: a.y + (52 - a.y) * t};
+  const t = Math.abs(a.y - TABLE_CY) > 12 ? 0.42 : 0.5;
+  const p = {x: a.x + (50 - a.x) * 0.38, y: a.y + (TABLE_CY - a.y) * t};
   return {p, side};
 }
 
