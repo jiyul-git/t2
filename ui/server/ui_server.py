@@ -1627,6 +1627,127 @@ def _display_hand_response(response, st):
     return out
 
 
+# 지난 핸드 목록 캐시. 기록 파일은 끝에 붙기만 하므로 새로 붙은 줄만 읽어
+# 대회별로 정리해 둔다(예전에는 요청마다 파일 전체와 상태 파일 전체를 다시 해석했다).
+_HISTORY_INDEX = {'path': None, 'ino': None, 'offset': 0, 'rows': {}}
+_HISTORY_INDEX_LOCK = threading.Lock()
+_STATE_TID_CACHE = {'key': None, 'tid': None}
+
+
+def _current_tournament_id():
+    """상태 파일이 바뀌었을 때만 다시 읽는다(수 MB 를 요청마다 해석하지 않는다)."""
+    try:
+        stat = os.stat(L.ST)
+        key = (L.ST, stat.st_mtime_ns, stat.st_size)
+    except OSError:
+        key = None
+    if key is not None and _STATE_TID_CACHE['key'] == key:
+        return _STATE_TID_CACHE['tid']
+    tid = (L.load() or {}).get('tournament_id')
+    _STATE_TID_CACHE.update(key=key, tid=tid)
+    return tid
+
+
+def _history_row(h):
+    """아카이브 한 줄 → 공개 가능한 지난 핸드 한 줄(안 되면 None)."""
+    r = h.get('result') or {}
+    hand_no = h.get('hand_no')
+    if hand_no is None or not isinstance(r, dict):
+        return None
+    hero = h.get('hero')
+
+    # 실제 공개된 카드만 상대 카드로 전달한다.
+    raw_shown = r.get('shown_hole') or {}
+    shown = {}
+
+    if isinstance(raw_shown, dict):
+        for seat, cards in raw_shown.items():
+            if isinstance(cards, (list, tuple)):
+                shown[str(seat)] = list(cards)
+
+    # hero_hole 이 결과에 없을 때만 내부 hole 에서
+    # 'hero 자신의 카드만' 복구한다.
+    hero_hole = r.get('hero_hole') or []
+
+    if not hero_hole and hero is not None:
+        raw_hole = h.get('hole') or {}
+
+        if isinstance(raw_hole, dict):
+            hero_hole = (
+                raw_hole.get(str(hero))
+                or raw_hole.get(hero)
+                or []
+            )
+
+    return {
+        'type': 'result',
+        'hand_no': hand_no,
+        'hash': r.get('hash') or h.get('hash'),
+
+        'hero_seat': hero,
+        'hero_hole': list(hero_hole or []),
+
+        'board': list(r.get('board') or []),
+        'pot': r.get('pot') or 0,
+        'pots': r.get('pots') or [],
+
+        'how': r.get('how'),
+        'showdown': bool(r.get('showdown')),
+        'allin_show': bool(r.get('allin_show')),
+
+        'shown': shown,
+        'show_order': r.get('show_order') or [],
+        'mucked': r.get('mucked') or [],
+
+        'winners': r.get('winners') or [],
+        'main_winners': r.get('main_winners') or [],
+        'best_five': r.get('best_five') or {},
+
+        'pos': r.get('pos') or h.get('pos') or {},
+        'seat_pid': h.get('seat_pid') or {},
+        'stacks': r.get('stacks') or {},
+
+        # UI 상세 기록에서 사용하는 필드
+        'log': h.get('full_log') or [],
+        'notes': h.get('notes') or []
+    }
+
+
+def _history_index(fn):
+    """기록 파일에서 새로 붙은 줄만 읽어 {대회: {핸드번호: 줄}} 을 갱신한다."""
+    with _HISTORY_INDEX_LOCK:
+        idx = _HISTORY_INDEX
+        try:
+            stat = os.stat(fn)
+        except OSError:
+            return {}
+        if idx['path'] != fn or idx['ino'] != stat.st_ino or stat.st_size < idx['offset']:
+            idx.update(path=fn, ino=stat.st_ino, offset=0, rows={})
+        if stat.st_size > idx['offset']:
+            with open(fn, 'rb') as f:
+                f.seek(idx['offset'])
+                chunk = f.read()
+            # 줄바꿈으로 끝난 줄까지만 '읽음'으로 넘긴다. 끝의 줄바꿈 없는 줄은
+            # 해석되면 보여 주되 다음 요청에서 다시 읽는다(쓰는 중일 수 있다).
+            end = chunk.rfind(b'\n') + 1
+            for raw in chunk.splitlines():
+                line = raw.strip()
+                if not line:
+                    continue
+                try:
+                    h = json.loads(line)
+                except Exception:
+                    continue
+                row = _history_row(h)
+                if row is None:
+                    continue
+                # 대회 표시 없는 옛 기록은 None 칸에 둔다(대회 밖 단독 게임용).
+                # 같은 핸드를 다시 쓴 기록(재시도)은 나중 줄이 이긴다.
+                idx['rows'].setdefault(h.get('tournament_id'), {})[row['hand_no']] = row
+            idx['offset'] += end
+        return idx['rows']
+
+
 def _public_history():
     """현재 토너먼트의 완료 핸드를 UI용으로 안전하게 반환한다.
 
@@ -1635,105 +1756,19 @@ def _public_history():
     - 상대 카드는 실제 shown_hole 만 허용
     - archive 의 top-level/result hole 전체는 절대 반환하지 않는다
     """
-    # 엔진 상태의 namespace 를 그대로 따른다. UI 전용 아카이브를 만들지
-    # 않는다. 예전에는 접미사 없는 이름을 고정으로 읽어서, T2_LIVE_STATE 를
-    # 쓰는 세션을 띄우면 **다른 상태의 아카이브**를 보고 있었다.
-    # 엔진 상태의 namespace 를 그대로 따른다. 옛 공유 `_alt` 는 **쓰지
-    # 않는다** — 과거에는 모든 custom state 가 그 한 파일에 썼으므로 다른
-    # 세션의 핸드가 섞여 있을 수 있다. 현재 핸드 기록에 섞어 보여주면
-    # 화면상 구분이 불가능해진다.
+    # 엔진 상태의 namespace 를 그대로 따른다(옛 공유 `_alt` 는 쓰지 않는다 —
+    # 다른 세션의 핸드가 섞여 있을 수 있다).
     _r = _SP.resolve_read('archive')
     fn = _r['path']
-
     if not fn:
         return []
-
     try:
-        current_tournament = (L.load() or {}).get('tournament_id')
+        current_tournament = _current_tournament_id()
     except RuntimeError:
         return []
-    out = []
-
-    with open(fn, encoding='utf-8') as f:
-        for line in f:
-            line = line.strip()
-            if not line:
-                continue
-
-            try:
-                h = json.loads(line)
-            except Exception:
-                # 쓰는 순간의 마지막 불완전 행 등은 건너뛴다.
-                continue
-
-            # Scheduled games share an engine sidecar. Never attribute another
-            # event (or an untagged legacy record) to the current tournament.
-            if h.get('tournament_id') != current_tournament:
-                continue
-
-            r = h.get('result') or {}
-            hand_no = h.get('hand_no')
-
-            if hand_no is None or not isinstance(r, dict):
-                continue
-
-            hero = h.get('hero')
-
-            # 실제 공개된 카드만 상대 카드로 전달한다.
-            raw_shown = r.get('shown_hole') or {}
-            shown = {}
-
-            if isinstance(raw_shown, dict):
-                for seat, cards in raw_shown.items():
-                    if isinstance(cards, (list, tuple)):
-                        shown[str(seat)] = list(cards)
-
-            # hero_hole 이 결과에 없을 때만 내부 hole 에서
-            # 'hero 자신의 카드만' 복구한다.
-            hero_hole = r.get('hero_hole') or []
-
-            if not hero_hole and hero is not None:
-                raw_hole = h.get('hole') or {}
-
-                if isinstance(raw_hole, dict):
-                    hero_hole = (
-                        raw_hole.get(str(hero))
-                        or raw_hole.get(hero)
-                        or []
-                    )
-
-            out.append({
-                'type': 'result',
-                'hand_no': hand_no,
-                'hash': r.get('hash') or h.get('hash'),
-
-                'hero_seat': hero,
-                'hero_hole': list(hero_hole or []),
-
-                'board': list(r.get('board') or []),
-                'pot': r.get('pot') or 0,
-                'pots': r.get('pots') or [],
-
-                'how': r.get('how'),
-                'showdown': bool(r.get('showdown')),
-                'allin_show': bool(r.get('allin_show')),
-
-                'shown': shown,
-                'show_order': r.get('show_order') or [],
-                'mucked': r.get('mucked') or [],
-
-                'winners': r.get('winners') or [],
-                'main_winners': r.get('main_winners') or [],
-                'best_five': r.get('best_five') or {},
-
-                'pos': r.get('pos') or h.get('pos') or {},
-                'seat_pid': h.get('seat_pid') or {},
-                'stacks': r.get('stacks') or {},
-
-                # UI 상세 기록에서 사용하는 필드
-                'log': h.get('full_log') or [],
-                'notes': h.get('notes') or []
-            })
+    # Scheduled games share an engine sidecar. Never attribute another
+    # event (or an untagged legacy record) to the current tournament.
+    rows = _history_index(fn).get(current_tournament) or {}
 
     def hand_key(x):
         try:
@@ -1741,6 +1776,7 @@ def _public_history():
         except Exception:
             return -1
 
+    out = [dict(row) for row in rows.values()]
     out.sort(key=hand_key, reverse=True)
     ordinals = {number: i+1 for i, number in enumerate(sorted({
         hand_key(row) for row in out}))}
