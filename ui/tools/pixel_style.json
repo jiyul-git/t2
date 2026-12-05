@@ -608,7 +608,7 @@
     {
       "category": "table_scene",
       "target": "table_room",
-      "subject": "The Golden Tankard fantasy tavern poker scene (시안 B original), v11: pixel-art tavern back wall with bottle shelves, torches and the 'The Golden Tankard' sign, a slim tapered oval green-felt poker table with one clean carved wooden rail, eight wooden chairs and the same eight seated fantasy characters — five along the top arc, the lute bard, the bearded dwarf and the blonde elf woman around the near rim — warm candle light, and the bottom-centre 6 o'clock seat left empty for the player",
+      "subject": "The Golden Tankard fantasy tavern poker scene (시안 B original), v12: pixel-art tavern back wall with bottle shelves, torches and the 'The Golden Tankard' sign, a compact oval green-felt poker table with one clean carved wooden rail, eight wooden chairs and the same eight seated fantasy characters — five along the top arc, the lute bard at 9 o'clock on the left, the bearded dwarf at 7-8 o'clock and the blonde elf woman at 4-5 o'clock around the near rim — warm candle light, and the bottom-centre 6 o'clock seat left empty for the player",
       "source": "ui/tools/sources/table_scene_golden_tankard.png",
       "dest": "ui/web/assets/pixel/table/room.png",
       "native_width": 941,

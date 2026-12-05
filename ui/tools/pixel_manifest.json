@@ -183,18 +183,18 @@
   "ui/web/assets/pixel/table/room.png": {
    "category": "table_scene",
    "dither": "none",
-   "generation_prompt": "Pixel-art edit of this 16-bit fantasy tavern poker scene (v10). Keep the tavern wall, shelves, bottles, torches, the hanging sign, the lighting, the perspective and the five far-arc characters pixel for pixel. Slim the green felt and its carved wooden rail inward on the left and right by about 7 percent of the image width from below the side seats down to the near rim, so the table is one smooth natural oval that tapers toward the bottom, with a single continuous rail of even thickness. Move the lute bard, the bearded dwarf and the blonde elf woman inward with the new rim, same pose and size, and leave the 6 o'clock bottom-centre seat empty. Remove the soft light blotch in the upper centre of the felt and the two dark rectangular shadow stains in front of the side seats. Then clean the rail: remove the leftover and stretched cup-holder rings so the felt is uniform green and the rail is clean carved wood.",
+   "generation_prompt": "Pixel-art edit of this 16-bit fantasy tavern poker scene (v12). The green felt table is already correct: do not change its size, shape, position or colour. Keep the tavern wall, shelves, bottles, torches, the hanging sign and the five far-side characters exactly as they are. Move only two near-side characters: the blonde lute bard in the green feathered hat from the lower left up along the left edge to the 9 o'clock seat just below the dark elf, and the bearded dwarf with the beer mug from the bottom left into the place she left, at 7 to 8 o'clock. Keep the blonde elf woman on the right at 4 to 5 o'clock, keep the 6 o'clock bottom-centre seat completely empty, fill the floor where the dwarf sat with the same dark plank floor, and keep the carved wooden rail continuous. The green felt stays perfectly uniform: no shadows, no light blotches, no stains.",
    "mode": "normalize",
    "native_width": 941,
-   "origin": "ui/web/assets/pixel/table/room.png (v10 장면)",
+   "origin": "ui/web/assets/pixel/table/room.png (v11 장면 — 테이블 아래를 줄이고 하단 세 명을 9시·7~8시·4~5시로 옮김)",
    "palette_size": 53,
-   "prompt": "16-bit SNES-era pixel art, crisp limited palette, chunky square pixels, bold dark ink outlines, flat cel shading, warm wood and jade green with gold accents, no gradients, no blur, no anti-aliasing, no text. The Golden Tankard fantasy tavern poker scene, v11: slim tapered oval green felt table with one clean carved wooden rail, eight seated fantasy characters around it (five on the far arc, the lute bard, the bearded dwarf and the blonde elf woman on the near rim), bottom-centre 6 o'clock seat empty. No text, no watermark, no signature, no border.",
-   "sha256": "6efac910b843434180112493731442dbcb49cb26a0b4f3184f960a7523659222",
+   "prompt": "16-bit SNES-era pixel art, crisp limited palette, chunky square pixels, bold dark ink outlines, flat cel shading, warm wood and jade green with gold accents, no gradients, no blur, no anti-aliasing, no text. The Golden Tankard fantasy tavern poker scene, v12: compact oval green felt table with one clean carved wooden rail, eight seated fantasy characters around it (five on the far arc, the lute bard at 9 o'clock on the left, the bearded dwarf at 7-8 o'clock, the blonde elf woman at 4-5 o'clock), bottom-centre 6 o'clock seat empty. No text, no watermark, no signature, no border.",
+   "sha256": "7d86e73b51032376f5f0e05e090b21bace589671939263bb916f1dc1847c33f0",
    "size": [
     941,
     1672
    ],
-   "source": ".pixel_tmp/table_room_v11.png"
+   "source": ".pixel_tmp/table_room_v12_base.png"
   },
   "ui/web/assets/portraits/01.png": {
    "category": "portrait",

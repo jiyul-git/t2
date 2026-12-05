@@ -647,17 +647,20 @@ button .sub { color: #d8c7a2; }
   image-rendering: pixelated;
 }
 #feltrail, #feltstuds, #tablewrap::before { display: none; }
+/* 옛 좌석 장식(등불 빛·접지 타원 그림자)은 꺼 둔다. 그림(room.png) 속 캐릭터 위에
+   반투명 얼룩으로 겹쳐 펠트에 밝은/어두운 자국 4개를 만들던 원인이라 v12 에서 제거. */
+.pod::before, .pod::after { display: none; }
 #felt {
   /* 그림 속 펠트 자리(카드·칩 기준점). 겉모습은 그리지 않는다.
-     room.png v11 의 펠트는 x 20.1~78.1%, y 27.5~77.2% 이다. */
-  inset: 27.5% 21.9% 22.8% 20.1%;
+     room.png v12 의 펠트는 x 20.8~77.4%, y 26.5~69.8% 이다. */
+  inset: 26.5% 22.6% 30.2% 20.8%;
   border: 0; border-radius: 50%; background: none; box-shadow: none;
 }
 #felt::before, #felt::after { display: none; }
 #seats, #chips, #board, #potline { z-index: 3; }
-#board { top: 54.0%; gap: 3px; }
+#board { top: 51.7%; gap: 3px; }
 #board .card { --card-w: 24px; --card-h: 34px; font-size: 11px; border-radius: 2px; }
-#potline { top: 41.0%; }
+#potline { top: 40.6%; }
 /* 바깥으로 갈수록 어두워져 시선이 테이블로 모인다. */
 #tablewrap::after {
   content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
@@ -787,11 +790,12 @@ button .sub { color: #d8c7a2; }
    않게 마스크를 타원으로 부드럽게 지운다. */
 .seatveil {
   position: absolute; z-index: 1; pointer-events: none;
-  background: #08050326;
-  -webkit-backdrop-filter: grayscale(.85) brightness(.6) contrast(.96);
-  backdrop-filter: grayscale(.85) brightness(.6) contrast(.96);
-  -webkit-mask-image: radial-gradient(ellipse 58% 54% at 50% 48%, #000 0 44%, #0000 92%);
-  mask-image: radial-gradient(ellipse 58% 54% at 50% 48%, #000 0 44%, #0000 92%);
+  background: #0805031f;
+  -webkit-backdrop-filter: grayscale(.8) brightness(.72) contrast(.96);
+  backdrop-filter: grayscale(.8) brightness(.72) contrast(.96);
+  /* 캐릭터 실루엣 안쪽으로만 죽인다 — 펠트까지 번지면 초록 천에 회색 얼룩이 된다. */
+  -webkit-mask-image: radial-gradient(ellipse 50% 46% at 50% 50%, #000 0 46%, #0000 86%);
+  mask-image: radial-gradient(ellipse 50% 46% at 50% 50%, #000 0 46%, #0000 86%);
 }
 
 /* 말풍선 */
