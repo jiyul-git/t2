@@ -94,7 +94,17 @@ img, .portrait img, #app, .lounge-canvas, .lounge-fallback, .featured-thumb,
   background: linear-gradient(90deg, #6d4a22, #e8c46a 18% 82%, #6d4a22);
   box-shadow: 0 1px 0 #000000aa;
 }
-#lvl { color: var(--px-hanji); font-size: 12px; letter-spacing: 0; }
+/* 상단 바: 시안 B 의 머리 패널처럼 어두운 가죽 + 금테 작은 패 */
+#lvl {
+  display: inline-block; color: var(--px-hanji); font-size: 11px; letter-spacing: 0;
+  background: linear-gradient(#241708, #120b06);
+  border: 1px solid #5d3f1f; border-radius: 1px;
+  box-shadow: inset 0 0 0 1px #c9a24a55, 0 2px 0 #000000aa;
+  padding: 0 7px 1px;
+}
+#fieldline {
+  background: #140d07cc; border: 1px solid #4a3418; padding: 0 6px 1px;
+}
 #lvl .ante { color: var(--dim); }
 #handno { color: var(--px-gold-2); font-size: 10px; }
 #fieldline { color: #d8c7a2; font-size: 11px; }
