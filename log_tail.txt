@@ -1,5 +1,3 @@
-12-01 17:22:40 가져오기 실패 claude/ft30_board_14: fatal: unable to access 'https://github.com/jiyul-git/t2.git/': Could not resolve host: github.com
-12-01 17:26:39 가져오기 실패 claude/ft30_board_15: fatal: unable to access 'https://github.com/jiyul-git/t2.git/': Could not resolve host: github.com
 12-01 17:29:59 가져오기 실패 claude/ft30_board_17: fatal: unable to access 'https://github.com/jiyul-git/t2.git/': Could not resolve host: github.com
 12-01 17:32:39 가져오기 실패 claude/ft30_board_18: error: RPC failed; HTTP 408 curl 22 The requested URL returned error: 408
 fatal: error reading section header 'acknowledgments'
@@ -198,3 +196,5 @@ RuntimeError: ft_solve.sh 실패 rc=1 (로그 /home/user/t2lab/logs/coord_ft100.
 12-06 14:56:41 시작: 스택 60 단계 9 board_17 (새로)
 12-06 14:57:09 ft60 보드 17: 시작/재개 — 남은 묶음 ['s9_t03_A']
 12-06 15:31:10 시작: 스택 60 단계 9 board_18 (새로)
+12-06 15:31:43 ft60 보드 18: 시작/재개 — 남은 묶음 ['s9_t03_B']
+12-06 15:36:19 끝: ('60', 9, 'board_6')
