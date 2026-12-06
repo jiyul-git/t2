@@ -3642,8 +3642,8 @@ class HandRun:
 # ---- 봇 레인지 carry (docs/DECISION_DEPENDENCIES.md) -------------------------------
 
 def _range_carry_enabled():
-    """T2_RANGE_CARRY=1 이면 상대 레인지를 들고 간다(기본: 기존처럼 판단마다 새로 만든다)."""
-    return os.environ.get('T2_RANGE_CARRY', '0').strip() == '1'
+    """상대 레인지를 들고 간다(기본 켬, 사용자 결정 12-06). T2_RANGE_CARRY=0 이면 예전처럼 판단마다 새로 만든다."""
+    return os.environ.get('T2_RANGE_CARRY', '1').strip() != '0'
 
 
 def _range_event_sig(row):
