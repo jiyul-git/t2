@@ -1,0 +1,10 @@
+{
+ "rule": "retry exploitability <=0.6% pot accepted (accepted_above_target), else terminal stays static (ft_judge = lab autopilot rule)",
+ "boards": {
+  "s4_t07_A/Ah9c9s": {
+   "first_pct_pot": 0.9284895276885734,
+   "retry_pct_pot": 0.5635938133457301,
+   "accepted": true
+  }
+ }
+}
