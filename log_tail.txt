@@ -1,6 +1,3 @@
-12-01 19:30:24 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인
-12-01 20:03:22 새 봇 코드 a130e80e78 자체 점검 통과 — 진행 중인 묶음이 끝나는 대로 교체
-12-01 20:03:25 원격 명령 c20 stack → OK 스택 60 설정 {'enabled': True, 'coord_actions': True, 'boards': True}
 12-01 20:03:25 원격 명령 c21 stack → OK 스택 60 설정 {'enabled': True, 'coord_actions': False, 'boards': True}
 12-01 20:03:32 봇을 다시 시작합니다(새 코드 a130e80e78)
 12-01 20:03:35 lab autopilot 시작 (live) 코어 6, 보드 2×워커 3, nice 19, 코드 a130e80e78
@@ -198,3 +195,6 @@ RuntimeError: ft_solve.sh 실패 rc=1 (로그 /home/user/t2lab/logs/coord_ft100.
 12-07 14:29:36 시작: 스택 60 단계 9 board_21 (이어서(내 것))
 12-07 14:29:38 ft60 보드 21: 시작/재개 — 남은 묶음 ['s9_t05_A']
 12-07 14:29:39 시작: 스택 60 단계 9 board_22 (이어서(내 것))
+12-07 14:29:44 ft60 보드 22: 시작/재개 — 남은 묶음 ['s9_t05_B']
+12-07 17:36:43 원격 명령 c26 stack → OK 스택 60 설정 {'enabled': True, 'coord_actions': False, 'boards': True}
+12-07 17:36:43 원격 명령 c27 stack → OK 스택 100 설정 {'coord_actions': False, 'supervise': False, 'enabled': True, 'boards': True}
