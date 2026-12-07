@@ -1,5 +1,5 @@
 {
- "seq": 14,
+ "seq": 15,
  "commands": [
   {
    "id": "c1",
@@ -171,6 +171,22 @@
    "path": "cpu.coord_threads",
    "value": 6,
    "note": "사용자 12-05: 조정 일(트리 풀이·준비)을 6코어로. 연구실 보드 일이 없어 3코어가 놀았음. 지금 도는 9단계 풀이는 끊지 않음(새로 시작하는 일부터). 연구실에서 보드를 같이 돌릴 때는 3으로 되돌림"
+  },
+  {
+   "id": "c26",
+   "cmd": "stack",
+   "stack": "60",
+   "coord_actions": false,
+   "note": "사용자 12-07: 60bb 는 9단계 보드·판정까지만, 10단계 트리 풀이·준비 하지 않음(쓸 만하게 수렴한 것으로 보고 정밀은 나중에). 보드는 계속"
+  },
+  {
+   "id": "c27",
+   "cmd": "stack",
+   "stack": "100",
+   "enabled": true,
+   "boards": true,
+   "coord_actions": false,
+   "note": "사용자 12-07: 뒤처진 100bb 먼저. 2단계 트리는 GitHub Actions(claude/gha_step_100_s2_12070332, 섞기 0.25 표)가 풂 → 연구실은 보드만"
   }
  ]
 }
