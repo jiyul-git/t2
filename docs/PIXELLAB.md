@@ -7,6 +7,7 @@
 - 품질: Pro 128 기사 상반신이 목업 수준에 근접(갑옷 광택·천 주름 좋음). 얼굴은 설명 따라 나이 들어 보일 수 있음.
 - Paperdoll 아이템 칸: HEADWEAR, HAIR, CHEST, PANTS, SHOES, SHOULDERS, BACK, ARMS, HANDS, WAIST. 하나 약 6 generations.
 - 내보내기 zip: `layers/poses/base/<방향>.png`(몸), `layers/layers/<칸>/<이름>/base/<방향>.png`(옷), `paperdoll.json`(칸 순서). 몸과 픽셀 단위로 맞음.
+- Create State: 바탕은 기본이 "Idle" — 다른 상태를 먼저 클릭해 고르면 그 상태가 바탕이 됨. 비용 10~25. 캔버스 키우면 머리 크기는 유지되지만 위치가 아래로 밀리고 손 자세가 바뀔 수 있음(12-06 기사).
 - Create State: "Idle"을 문장으로 고치면 8방향에 같게 적용(앉기, 옷, 자세 등). 캔버스 크기 조절 가능.
 - 생성 도구가 노출을 스스로 거름(패치 요청 → 크롭톱+속바지).
 - 색 바꾸기(Claude, 레이어별 색상 회전): 옷은 자연스러움. 밝은 머리색은 얼룩 → 다듬어야 함. 모양을 새로 그리는 것(부츠 등)은 코드로는 품질 안 나옴.
