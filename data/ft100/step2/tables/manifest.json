@@ -444,5 +444,5 @@
    "carried_over": true
   }
  ],
- "note": "ft60 step 2 tables from step 1"
+ "note": "ft100 step 2 tables from step 1 — 기존 끝점 섞기 0.25(1·2단계 표 평균, 진단 D claude/ft100_diag3 와 같은 표). 사용자 결정 12-07. 이전 0.5 표는 tables_a050"
 }
