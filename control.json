@@ -1,5 +1,5 @@
 {
- "seq": 16,
+ "seq": 17,
  "commands": [
   {
    "id": "c1",
@@ -197,6 +197,13 @@
    "coord_actions": true,
    "supervise": false,
    "note": "사용자 12-08 15:56: 100bb는 GHA 말고 연구실 대기열로 — 연구실 봇이 2단계 트리 풀이(solve)→prepare→collect→next_tables 까지 직접 잡음. supervise(GHA 재가동)는 켜지 않음(같은 풀이를 GHA가 중복 실행하지 않게)"
+  },
+  {
+   "id": "c29",
+   "cmd": "retry",
+   "stack": "100",
+   "unit": "coord_solve",
+   "note": "사용자 12-08: 100bb 2단계 트리 풀이 — 6차 시도가 10초 만에 rc=1로 죽어 720분 대기가 걸림. 12-04에도 1·2차 조기 실패 뒤 3차가 붙었으니 바로 한 번 더 시도"
   }
  ]
 }
