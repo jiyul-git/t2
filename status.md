@@ -1,6 +1,6 @@
-# 연구실 봇 상태: **error** — 2026-12-08T09:28:34Z (live)
+# 연구실 봇 상태: **error** — 2026-12-08T10:01:02Z (live)
 
-- 호스트 DESKTOP-FUUG7O5, 가동 28.3시간, 코드 8763b06cd4, CPU 0/6 코어, 메모리 여유 None GB, 디스크 여유 55.8 GB
+- 호스트 DESKTOP-FUUG7O5, 가동 28.9시간, 코드 8763b06cd4, CPU 0/6 코어, 메모리 여유 None GB, 디스크 여유 55.8 GB
 - 감시 60bb: solve 단계 8 표는 있음, 트리 풀이 없음 → busy (마지막 시작: 2026-12-01T10:29:14Z claude/gha_step_60_s8_12011029)
 - 감시 100bb: solve 단계 2 표는 있음, 트리 풀이 없음 → step (마지막 시작: 2026-11-30T05:46:18Z claude/gha_step_100_s2_11300546)
 - 지금 하는 일: 없음 (대기)
@@ -10,12 +10,11 @@
 - **100bb** 단계 2: solve — 단계 2 표는 있음, 트리 풀이 없음
 
 ## 경고 (status != ok)
-- [error] coord_failed 100|2|coord_solve: coord_failed (실패 6번째, 720분 뒤 다시): RuntimeError: ft_solve.sh 실패 rc=1 (로그 /home/user/t2lab/logs/coord_ft100.log) (x1, 처음 2026-12-08T09:28:31Z)
-- [error] update_failed 959ad19f5c: 봇 코드 업데이트 실패(이전 버전 유지): Command '['/usr/bin/python3', '/home/user/t2lab/releases/959ad19f5c/tools/gto_fulltree/lab_autopilot/autopilot.py', 'selfcheck']' timed out after 900 seconds (x1, 처음 2026-12-08T09:28:34Z)
+- [error] update_failed 959ad19f5c: 봇 코드 업데이트 실패(이전 버전 유지): Command '['/usr/bin/python3', '/home/user/t2lab/releases/959ad19f5c/tools/gto_fulltree/lab_autopilot/autopilot.py', 'selfcheck']' timed out after 900 seconds (x1, 처음 2026-12-08T10:01:02Z)
 
 ## 원격 명령 처리
-- c24 stack: OK 스택 100 설정 {'coord_actions': False, 'supervise': False, 'enabled': False, 'boards': False}
-- c25 config: OK cpu.coord_threads = 6
-- c26 stack: OK 스택 60 설정 {'enabled': True, 'coord_actions': False, 'boards': True}
 - c27 stack: OK 스택 100 설정 {'coord_actions': False, 'supervise': False, 'enabled': True, 'boards': True}
 - c28 stack: OK 스택 100 설정 {'coord_actions': True, 'supervise': False, 'enabled': True, 'boards': True}
+- c29 retry: OK 실패·대기·건너뜀 기록 2개 지움 — 다음 틱에 다시 시도
+- c30 stack: OK 스택 100 설정 {'coord_actions': False, 'supervise': False, 'enabled': False, 'boards': False}
+- c31 stack: OK 스택 30 설정 {'boards': True, 'enabled': True}
