@@ -1,5 +1,5 @@
 {
- "seq": 17,
+ "seq": 18,
  "commands": [
   {
    "id": "c1",
@@ -204,6 +204,24 @@
    "stack": "100",
    "unit": "coord_solve",
    "note": "사용자 12-08: 100bb 2단계 트리 풀이 — 6차 시도가 10초 만에 rc=1로 죽어 720분 대기가 걸림. 12-04에도 1·2차 조기 실패 뒤 3차가 붙었으니 바로 한 번 더 시도"
+  },
+  {
+   "id": "c30",
+   "cmd": "stack",
+   "stack": "100",
+   "enabled": false,
+   "boards": false,
+   "coord_actions": false,
+   "supervise": false,
+   "note": "사용자 12-08 저녁 지시(방향 변경): 100bb는 연구실에서 끄고 GHA(ft-step으로 2단계 트리 풀이, 이어서 ft-pull 100,40)로 넘김"
+  },
+  {
+   "id": "c31",
+   "cmd": "stack",
+   "stack": "30",
+   "enabled": true,
+   "boards": true,
+   "note": "사용자 12-08 저녁 지시: GHA를 100·40으로 돌리므로 30bb 보드 계산을 연구실이 맡음(coord_actions·supervise는 기존 설정 유지)"
   }
  ]
 }
