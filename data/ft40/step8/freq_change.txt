@@ -1,0 +1,9 @@
+0.357 reach 0.090 UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Raise 2|CO:Fold|BTN:Fold
+0.346 reach 0.081 UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Raise 2|HJ:Fold|CO:Fold|BTN:Fold
+0.326 reach 0.081 UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Raise 2|BTN:Fold
+0.305 reach 0.087 UTG:Fold|UTG+1:Fold|UTG+2:Raise 2|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold
+0.298 reach 0.033 UTG:Raise 2|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Call 2
+0.285 reach 0.070 UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Raise 2
+0.276 reach 0.025 UTG:Fold|UTG+1:Fold|UTG+2:Raise 2|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Call 2
+0.269 reach 0.035 UTG:Fold|UTG+1:Raise 2|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Call 2
+FREQ_MAX 0.3570 UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Raise 2|CO:Fold|BTN:Fold
