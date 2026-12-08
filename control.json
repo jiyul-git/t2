@@ -1,5 +1,5 @@
 {
- "seq": 15,
+ "seq": 16,
  "commands": [
   {
    "id": "c1",
@@ -187,6 +187,16 @@
    "boards": true,
    "coord_actions": false,
    "note": "사용자 12-07: 뒤처진 100bb 먼저. 2단계 트리는 GitHub Actions(claude/gha_step_100_s2_12070332, 섞기 0.25 표)가 풂 → 연구실은 보드만"
+  },
+  {
+   "id": "c28",
+   "cmd": "stack",
+   "stack": "100",
+   "enabled": true,
+   "boards": true,
+   "coord_actions": true,
+   "supervise": false,
+   "note": "사용자 12-08 15:56: 100bb는 GHA 말고 연구실 대기열로 — 연구실 봇이 2단계 트리 풀이(solve)→prepare→collect→next_tables 까지 직접 잡음. supervise(GHA 재가동)는 켜지 않음(같은 풀이를 GHA가 중복 실행하지 않게)"
   }
  ]
 }
