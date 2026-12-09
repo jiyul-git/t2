@@ -3,7 +3,7 @@
 #   FT_STACK=60 bash tools/gto_fulltree/ft_step.sh <k>     (k 단계 보드 결과가 다 모였을 때)
 # 순서(마지막에 GitHub Actions 보드 계산 자동 시작): collect k → 판정(연구실 봇 judge, continue 일 때만 진행) → next_tables k → 트리 풀이 k+1(ft_solve.sh) → 덤프 저장 → prepare k+1(균형 패널, 묶음당 작업 하나)
 #       → used_gross 저장 → gha_jobs.txt(k+1) 작성 → 커밋·푸시. 마지막 줄 STEP_READY <k+1> <묶음수> / STEP_HOLD <판정> <이유>(종료코드 2) / STEP_FAIL <이유>.
-# 환경: FT_STACK, FT_WORK(기본 /home/user/gto_ckpt/ft<STACK>c), FT_REPLACE(next_tables 섞지 않기, 기본 0),
+# 환경: FT_JUDGE_ONLY(1이면 collect·판정까지만 하고 멈춤, 사용자 12-07 60bb 9단계), FT_STACK, FT_WORK(기본 /home/user/gto_ckpt/ft<STACK>c), FT_REPLACE(next_tables 섞지 않기, 기본 0),
 #       FT_PREP_ENV(prepare 에 더 줄 환경, 예 "FT_MIN_REACH=0.001").
 set -u
 K=$1; K1=$((K+1)); ST=${FT_STACK:-60}; export FT_STACK=$ST
@@ -24,6 +24,7 @@ if [ ! -f $D/step$K1/tables/manifest.json ]; then
   $PY tools/gto_fulltree/ft_judge.py $AP $ST $K $W/collect_s$K > $W/judge$K.log 2>&1 || fail "judge: $(tail -2 $W/judge$K.log | tr '\n' ' ' | cut -c1-200)"
   commit "step$K judge"
   JS=$(tail -1 $W/judge$K.log | awk '{print $2}')
+  [ "${FT_JUDGE_ONLY:-0}" = 1 ] && { echo "STEP_HOLD judge_only $JS (FT_JUDGE_ONLY=1: 판정까지만, 다음 단계 없음)"; exit 2; }
   [ "$JS" = continue ] || { echo "STEP_HOLD $JS $(grep '^reasons' $W/judge$K.log | cut -c1-250)"; exit 2; }
 fi
 # 2) next_tables k
