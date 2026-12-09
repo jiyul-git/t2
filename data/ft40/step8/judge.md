@@ -1,4 +1,4 @@
-# ft40 단계 8 자동 판정 (lab autopilot)
+# ft40 단계 8 자동 판정 (ft_judge = lab autopilot 기준)
 
 상태: **continue**
 
