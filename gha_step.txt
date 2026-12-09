@@ -1,1 +1,1 @@
-40 7 claude/ft40_gha_base FT_CFG=/home/user/calc/data/gto_spot/plan_a/cfg_p40_v1.json
+40 8 claude/ft40_gha_base FT_CFG=/home/user/calc/data/gto_spot/plan_a/cfg_p40_v1.json FT_PREP_ENV=FT_MIN_REACH=1e-3
