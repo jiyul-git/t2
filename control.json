@@ -1,5 +1,5 @@
 {
- "seq": 18,
+ "seq": 19,
  "commands": [
   {
    "id": "c1",
@@ -222,6 +222,15 @@
    "enabled": true,
    "boards": true,
    "note": "사용자 12-08 저녁 지시: GHA를 100·40으로 돌리므로 30bb 보드 계산을 연구실이 맡음(coord_actions·supervise는 기존 설정 유지)"
+  },
+  {
+   "id": "c32",
+   "cmd": "stack",
+   "stack": "30",
+   "enabled": true,
+   "boards": true,
+   "coord_actions": true,
+   "note": "사용자 12-09: 30bb 7단계 트리 풀이(solve)→prepare 를 연구실이 직접. 표는 있고 트리 풀이가 없어 연구실이 놀고 있었음"
   }
  ]
 }
