@@ -1,14 +1,3 @@
-Traceback (most recent call last):
-  File "/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py", line 755, in run
-    self.result = self.fn(self)
-  File "/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py", line 1297, in job_coord
-    self.do_solve(S, k, sc, W, g, L, paths)
-  File "/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py", line 1385, in do_solve
-    raise RuntimeError('ft_solve.sh 실패 rc=%s (로그 %s)' % (rc, L))
-RuntimeError: ft_solve.sh 실패 rc=1 (로그 /home/user/t2lab/logs/coord_ft100.log)
-12-04 12:40:44 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인
-12-04 13:10:48 실패(4번째) ('100', 2, 'coord_solve'): error RuntimeError: ft_solve.sh 실패 rc=1 (로그 /home/user/t2lab/logs/coord_ft100.log) — 180분 뒤 다시
-12-04 13:12:03 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인
 12-04 13:43:18 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인
 12-04 13:59:01 lab autopilot 시작 (live) 코어 6, 보드 2×워커 3, nice 19, 코드 8763b06cd4
 12-04 14:04:53 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인
@@ -198,3 +187,14 @@ RuntimeError: coord 작업 폴더 병합 충돌
 12-09 12:19:15 실패(2번째) ('30', 7, 'coord_solve'): error RuntimeError: coord 작업 폴더 병합 충돌 — 15분 뒤 다시
 12-09 12:19:54 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인
 12-09 12:50:55 시작: 스택 30 단계 7 coord_solve (단계 7 표는 있음, 트리 풀이 없음)
+12-09 12:50:55 일 실패 ('30', 7, 'coord_solve')
+Traceback (most recent call last):
+  File "/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py", line 755, in run
+    self.result = self.fn(self)
+  File "/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py", line 1284, in job_coord
+    W, g = self.coord_wt(S, sc)
+  File "/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py", line 1260, in coord_wt
+    raise RuntimeError('coord 작업 폴더 병합 충돌')
+RuntimeError: coord 작업 폴더 병합 충돌
+12-09 12:50:58 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인
+12-09 13:21:03 실패(3번째) ('30', 7, 'coord_solve'): error RuntimeError: coord 작업 폴더 병합 충돌 — 60분 뒤 다시
