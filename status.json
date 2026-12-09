@@ -1,10 +1,10 @@
 {
  "schema": "lab_status_v1",
  "status": "error",
- "time": "2026-12-09T21:51:24Z",
+ "time": "2026-12-09T21:56:33Z",
  "host": "DESKTOP-FUUG7O5",
  "owner": "t2-lab",
- "uptime_h": 64.7,
+ "uptime_h": 64.8,
  "mode": "live",
  "code_release": "8763b06cd4",
  "code_sha": "8763b06cd",
@@ -18,7 +18,7 @@
  },
  "cpu": {
   "budget": 6,
-  "in_use": 6,
+  "in_use": 0,
   "load": [
    0.5185546875,
    0.57763671875,
@@ -26,22 +26,12 @@
   ]
  },
  "mem_avail_gb": null,
- "disk_free_gb": 55.2,
+ "disk_free_gb": 55.1,
  "paused": {
   "all": false,
   "stacks": []
  },
- "jobs": [
-  {
-   "stack": "30",
-   "step": 7,
-   "unit": "coord_prepare",
-   "started": "2026-12-09T21:51:24Z",
-   "progress": "",
-   "cpu_idle_min": 0,
-   "file_idle_min": 0
-  }
- ],
+ "jobs": [],
  "stacks": {
   "30": {
    "phase": "prepare",
@@ -1012,8 +1002,8 @@
    "severity": "error",
    "key": "959ad19f5c",
    "msg": "봇 코드 업데이트 실패(이전 버전 유지): Command '['/usr/bin/python3', '/home/user/t2lab/releases/959ad19f5c/tools/gto_fulltree/lab_autopilot/autopilot.py', 'selfcheck']' timed out after 900 seconds",
-   "since": "2026-12-09T21:51:24Z",
-   "last": "2026-12-09T21:51:24Z",
+   "since": "2026-12-09T21:56:33Z",
+   "last": "2026-12-09T21:56:33Z",
    "count": 1,
    "ctx": {}
   }
@@ -1259,6 +1249,7 @@
   ]
  },
  "blocked": {
-  "30|7|coord_solve": "2026-12-10T03:51:03Z"
+  "30|7|coord_solve": "2026-12-10T03:51:03Z",
+  "30|7|coord_prepare": "2026-12-10T03:56:30Z"
  }
 }
