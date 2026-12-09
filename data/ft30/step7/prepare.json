@@ -1,0 +1,33 @@
+{
+ "step": 7,
+ "hu_terminals": 192,
+ "session_load_h": [
+  8.6,
+  8.6,
+  8.8,
+  8.8,
+  8.6,
+  8.6,
+  8.3,
+  8.3,
+  8.6,
+  8.6,
+  8.1,
+  8.1,
+  8.4,
+  8.4,
+  8.3,
+  8.3,
+  8.2,
+  8.2,
+  8.4,
+  8.4
+ ],
+ "picked": 45,
+ "picked_share_of_hu_mass": 0.9933821565987185,
+ "hu_mass": 0.423599275517852,
+ "bundles": 90,
+ "matrix_terms": 45,
+ "ck_sha256": "e3fb27d90ca1e0fd19d84469fe8f2858657b44427796acc1b6b8ba729afba579",
+ "dump_sha256": "be8e5222127f5bb048056d5eeeaba2e1053951db7d6e7cf237d6043f9226035e"
+}
