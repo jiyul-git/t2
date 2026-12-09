@@ -1,5 +1,5 @@
 {
- "seq": 19,
+ "seq": 20,
  "commands": [
   {
    "id": "c1",
@@ -231,6 +231,13 @@
    "boards": true,
    "coord_actions": true,
    "note": "사용자 12-09: 30bb 7단계 트리 풀이(solve)→prepare 를 연구실이 직접. 표는 있고 트리 풀이가 없어 연구실이 놀고 있었음"
+  },
+  {
+   "id": "c33",
+   "cmd": "retry",
+   "stack": "30",
+   "unit": "coord_solve",
+   "note": "사용자 12-09: 30bb 7단계 트리 — 병합 충돌 원인(4dc127cc 의 step6 collect 파일 추가)을 조정 브랜치에서 되돌림. 720분 대기 풀고 바로 다시 시도"
   }
  ]
 }
