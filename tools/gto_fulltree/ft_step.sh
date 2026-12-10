@@ -13,7 +13,8 @@ PY=python3; fail() { echo "STEP_FAIL $*"; exit 1; }
 bash tools/gto_fulltree/ft_preflight.sh $ST $K1 coord_solve --long || fail "preflight"
 commit() { git add -A "$D" && { git diff --cached --quiet || git commit -q -m "ft$ST $1"; } && git push -q origin HEAD:"$BR" || fail "push $1"; }
 # 1) collect k
-if [ ! -f $D/step$K/collect/report.json ] || ! grep -q '"complete": true' $D/step$K/collect/report.json; then
+# K=-1: 0단계 시작(0단계 표가 이미 있을 때 — 60o20, 사용자 12-10). collect·판정·next_tables 없이 트리 풀이 0 부터
+if [ "$K" -ge 0 ] && { [ ! -f $D/step$K/collect/report.json ] || ! grep -q '"complete": true' $D/step$K/collect/report.json; }; then
   FT_PANEL_SET=bal $PY tools/gto_fulltree/ft60.py collect $K > $W/collect$K.log 2>&1 || fail "collect: $(tail -1 $W/collect$K.log)"
   grep -q '"complete": true' $D/step$K/collect/report.json || fail "collect incomplete: $(tail -1 $W/collect$K.log | cut -c1-120)"
   commit "step$K collect"

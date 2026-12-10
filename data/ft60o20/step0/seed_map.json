@@ -1,0 +1,332 @@
+[
+ {
+  "file": "node50.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Raise 2.5|SB:Fold|BB:Call 2.5",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Raise 2|SB:Fold|BB:Call 2"
+ },
+ {
+  "file": "node183.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Raise 2.5|BTN:Fold|SB:Fold|BB:Call 2.5",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Raise 2|BTN:Fold|SB:Fold|BB:Call 2"
+ },
+ {
+  "file": "node844.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Raise 2.5|CO:Fold|BTN:Fold|SB:Fold|BB:Call 2.5",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Raise 2|CO:Fold|BTN:Fold|SB:Fold|BB:Call 2"
+ },
+ {
+  "file": "node3905.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Raise 2.5|HJ:Fold|CO:Fold|BTN:Fold|SB:Fold|BB:Call 2.5",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Raise 2|HJ:Fold|CO:Fold|BTN:Fold|SB:Fold|BB:Call 2"
+ },
+ {
+  "file": "node10.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Limp 1|BB:Check",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Limp 1|BB:Check"
+ },
+ {
+  "file": "node75667.json",
+  "line25": "UTG:Fold|UTG+1:Raise 2.5|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Fold|BB:Call 2.5",
+  "line20": "UTG:Fold|UTG+1:Raise 2|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Fold|BB:Call 2"
+ },
+ {
+  "file": "node17454.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Raise 2.5|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Fold|BB:Call 2.5",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Raise 2|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Fold|BB:Call 2"
+ },
+ {
+  "file": "node320768.json",
+  "line25": "UTG:Raise 2.5|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Fold|BB:Call 2.5",
+  "line20": "UTG:Raise 2|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Fold|BB:Call 2"
+ },
+ {
+  "file": "node31.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Raise 3|BB:Call 3",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Raise 3|BB:Call 3"
+ },
+ {
+  "file": "node13.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Limp 1|BB:Raise 3.5|SB:Call 3.5",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Limp 1|BB:Raise 3.5|SB:Call 3.5"
+ },
+ {
+  "file": "node3922.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Raise 2.5|HJ:Fold|CO:Fold|BTN:Fold|SB:Call 2.5|BB:Fold",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Raise 2|HJ:Fold|CO:Fold|BTN:Fold|SB:Call 2|BB:Fold"
+ },
+ {
+  "file": "node67.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Raise 2.5|SB:Call 2.5|BB:Fold",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Raise 2|SB:Call 2|BB:Fold"
+ },
+ {
+  "file": "node861.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Raise 2.5|CO:Fold|BTN:Fold|SB:Call 2.5|BB:Fold",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Raise 2|CO:Fold|BTN:Fold|SB:Call 2|BB:Fold"
+ },
+ {
+  "file": "node260.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Raise 2.5|BTN:Fold|SB:3-bet 8.8|BB:Fold|CO:Call 8.8",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Raise 2|BTN:Fold|SB:3-bet 7|BB:Fold|CO:Call 7"
+ },
+ {
+  "file": "node200.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Raise 2.5|BTN:Fold|SB:Call 2.5|BB:Fold",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Raise 2|BTN:Fold|SB:Call 2|BB:Fold"
+ },
+ {
+  "file": "node75684.json",
+  "line25": "UTG:Fold|UTG+1:Raise 2.5|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Call 2.5|BB:Fold",
+  "line20": "UTG:Fold|UTG+1:Raise 2|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Call 2|BB:Fold"
+ },
+ {
+  "file": "node59.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Raise 2.5|SB:Fold|BB:3-bet 10|BTN:Call 10",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Raise 2|SB:Fold|BB:3-bet 8|BTN:Call 8"
+ },
+ {
+  "file": "node744.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Raise 2.5|BTN:3-bet 7.5|SB:Fold|BB:Fold|CO:Call 7.5",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Raise 2|BTN:3-bet 6|SB:Fold|BB:Fold|CO:Call 6"
+ },
+ {
+  "file": "node17471.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Raise 2.5|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Call 2.5|BB:Fold",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Raise 2|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Call 2|BB:Fold"
+ },
+ {
+  "file": "node151.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Raise 2.5|SB:3-bet 10|BB:Fold|BTN:Call 10",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Raise 2|SB:3-bet 8|BB:Fold|BTN:Call 8"
+ },
+ {
+  "file": "node320785.json",
+  "line25": "UTG:Raise 2.5|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Call 2.5|BB:Fold",
+  "line20": "UTG:Raise 2|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Call 2|BB:Fold"
+ },
+ {
+  "file": "node192.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Raise 2.5|BTN:Fold|SB:Fold|BB:3-bet 10|CO:Call 10",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Raise 2|BTN:Fold|SB:Fold|BB:3-bet 8|CO:Call 8"
+ },
+ {
+  "file": "node320899.json",
+  "line25": "UTG:Raise 2.5|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Call 2.5|SB:Fold|BB:Fold",
+  "line20": "UTG:Raise 2|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Call 2|SB:Fold|BB:Fold"
+ },
+ {
+  "file": "node1405.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Raise 2.5|CO:Fold|BTN:3-bet 7.5|SB:Fold|BB:Fold|HJ:Call 7.5",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Raise 2|CO:Fold|BTN:3-bet 6|SB:Fold|BB:Fold|HJ:Call 6"
+ },
+ {
+  "file": "node75798.json",
+  "line25": "UTG:Fold|UTG+1:Raise 2.5|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Call 2.5|SB:Fold|BB:Fold",
+  "line20": "UTG:Fold|UTG+1:Raise 2|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Call 2|SB:Fold|BB:Fold"
+ },
+ {
+  "file": "node945.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Raise 2.5|CO:Fold|BTN:Fold|SB:3-bet 10|BB:Fold|HJ:Call 10",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Raise 2|CO:Fold|BTN:Fold|SB:3-bet 8|BB:Fold|HJ:Call 8"
+ },
+ {
+  "file": "node4466.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Raise 2.5|HJ:Fold|CO:Fold|BTN:3-bet 7.5|SB:Fold|BB:Fold|LJ:Call 7.5",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Raise 2|HJ:Fold|CO:Fold|BTN:3-bet 6|SB:Fold|BB:Fold|LJ:Call 6"
+ },
+ {
+  "file": "node6658.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Raise 2.5|HJ:Fold|CO:3-bet 7.5|BTN:Fold|SB:Fold|BB:Fold|LJ:Call 7.5",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Raise 2|HJ:Fold|CO:3-bet 6|BTN:Fold|SB:Fold|BB:Fold|LJ:Call 6"
+ },
+ {
+  "file": "node17585.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Raise 2.5|LJ:Fold|HJ:Fold|CO:Fold|BTN:Call 2.5|SB:Fold|BB:Fold",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Raise 2|LJ:Fold|HJ:Fold|CO:Fold|BTN:Call 2|SB:Fold|BB:Fold"
+ },
+ {
+  "file": "node3597.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Raise 2.5|CO:3-bet 7.5|BTN:Fold|SB:Fold|BB:Fold|HJ:Call 7.5",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Raise 2|CO:3-bet 6|BTN:Fold|SB:Fold|BB:Fold|HJ:Call 6"
+ },
+ {
+  "file": "node4006.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Raise 2.5|HJ:Fold|CO:Fold|BTN:Fold|SB:3-bet 10|BB:Fold|LJ:Call 10",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Raise 2|HJ:Fold|CO:Fold|BTN:Fold|SB:3-bet 8|BB:Fold|LJ:Call 8"
+ },
+ {
+  "file": "node16514.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Raise 2.5|HJ:3-bet 7.5|CO:Fold|BTN:Fold|SB:Fold|BB:Fold|LJ:Call 7.5",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Raise 2|HJ:3-bet 6|CO:Fold|BTN:Fold|SB:Fold|BB:Fold|LJ:Call 6"
+ },
+ {
+  "file": "node18015.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Raise 2.5|LJ:Fold|HJ:Fold|CO:Fold|BTN:3-bet 7.5|SB:Fold|BB:Fold|UTG+2:Call 7.5",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Raise 2|LJ:Fold|HJ:Fold|CO:Fold|BTN:3-bet 6|SB:Fold|BB:Fold|UTG+2:Call 6"
+ },
+ {
+  "file": "node20207.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Raise 2.5|LJ:Fold|HJ:Fold|CO:3-bet 7.5|BTN:Fold|SB:Fold|BB:Fold|UTG+2:Call 7.5",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Raise 2|LJ:Fold|HJ:Fold|CO:3-bet 6|BTN:Fold|SB:Fold|BB:Fold|UTG+2:Call 6"
+ },
+ {
+  "file": "node76228.json",
+  "line25": "UTG:Fold|UTG+1:Raise 2.5|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:3-bet 7.5|SB:Fold|BB:Fold|UTG+1:Call 7.5",
+  "line20": "UTG:Fold|UTG+1:Raise 2|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:3-bet 6|SB:Fold|BB:Fold|UTG+1:Call 6"
+ },
+ {
+  "file": "node72815.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Raise 2.5|LJ:3-bet 7.5|HJ:Fold|CO:Fold|BTN:Fold|SB:Fold|BB:Fold|UTG+2:Call 7.5",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Raise 2|LJ:3-bet 6|HJ:Fold|CO:Fold|BTN:Fold|SB:Fold|BB:Fold|UTG+2:Call 6"
+ },
+ {
+  "file": "node30063.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Raise 2.5|LJ:Fold|HJ:3-bet 7.5|CO:Fold|BTN:Fold|SB:Fold|BB:Fold|UTG+2:Call 7.5",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Raise 2|LJ:Fold|HJ:3-bet 6|CO:Fold|BTN:Fold|SB:Fold|BB:Fold|UTG+2:Call 6"
+ },
+ {
+  "file": "node131028.json",
+  "line25": "UTG:Fold|UTG+1:Raise 2.5|UTG+2:Fold|LJ:3-bet 7.5|HJ:Fold|CO:Fold|BTN:Fold|SB:Fold|BB:Fold|UTG+1:Call 7.5",
+  "line20": "UTG:Fold|UTG+1:Raise 2|UTG+2:Fold|LJ:3-bet 6|HJ:Fold|CO:Fold|BTN:Fold|SB:Fold|BB:Fold|UTG+1:Call 6"
+ },
+ {
+  "file": "node3914.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Raise 2.5|HJ:Fold|CO:Fold|BTN:Fold|SB:Fold|BB:3-bet 10|LJ:Call 10",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Raise 2|HJ:Fold|CO:Fold|BTN:Fold|SB:Fold|BB:3-bet 8|LJ:Call 8"
+ },
+ {
+  "file": "node376129.json",
+  "line25": "UTG:Raise 2.5|UTG+1:Fold|UTG+2:Fold|LJ:3-bet 7.5|HJ:Fold|CO:Fold|BTN:Fold|SB:Fold|BB:Fold|UTG:Call 7.5",
+  "line20": "UTG:Raise 2|UTG+1:Fold|UTG+2:Fold|LJ:3-bet 6|HJ:Fold|CO:Fold|BTN:Fold|SB:Fold|BB:Fold|UTG:Call 6"
+ },
+ {
+  "file": "node68.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Raise 2.5|SB:Call 2.5|BB:Call 2.5",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Raise 2|SB:Call 2|BB:Call 2"
+ },
+ {
+  "file": "node201.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Raise 2.5|BTN:Fold|SB:Call 2.5|BB:Call 2.5",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Raise 2|BTN:Fold|SB:Call 2|BB:Call 2"
+ },
+ {
+  "file": "node862.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Raise 2.5|CO:Fold|BTN:Fold|SB:Call 2.5|BB:Call 2.5",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Raise 2|CO:Fold|BTN:Fold|SB:Call 2|BB:Call 2"
+ },
+ {
+  "file": "node3923.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Raise 2.5|HJ:Fold|CO:Fold|BTN:Fold|SB:Call 2.5|BB:Call 2.5",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Raise 2|HJ:Fold|CO:Fold|BTN:Fold|SB:Call 2|BB:Call 2"
+ },
+ {
+  "file": "node17472.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Raise 2.5|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Call 2.5|BB:Call 2.5",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Raise 2|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Call 2|BB:Call 2"
+ },
+ {
+  "file": "node75685.json",
+  "line25": "UTG:Fold|UTG+1:Raise 2.5|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Call 2.5|BB:Call 2.5",
+  "line20": "UTG:Fold|UTG+1:Raise 2|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Call 2|BB:Call 2"
+ },
+ {
+  "file": "node320786.json",
+  "line25": "UTG:Raise 2.5|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Call 2.5|BB:Call 2.5",
+  "line20": "UTG:Raise 2|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Call 2|BB:Call 2"
+ },
+ {
+  "file": "node320900.json",
+  "line25": "UTG:Raise 2.5|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Call 2.5|SB:Fold|BB:Call 2.5",
+  "line20": "UTG:Raise 2|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Call 2|SB:Fold|BB:Call 2"
+ },
+ {
+  "file": "node17586.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Raise 2.5|LJ:Fold|HJ:Fold|CO:Fold|BTN:Call 2.5|SB:Fold|BB:Call 2.5",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Raise 2|LJ:Fold|HJ:Fold|CO:Fold|BTN:Call 2|SB:Fold|BB:Call 2"
+ },
+ {
+  "file": "node75799.json",
+  "line25": "UTG:Fold|UTG+1:Raise 2.5|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Call 2.5|SB:Fold|BB:Call 2.5",
+  "line20": "UTG:Fold|UTG+1:Raise 2|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Call 2|SB:Fold|BB:Call 2"
+ },
+ {
+  "file": "node321329.json",
+  "line25": "UTG:Raise 2.5|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:3-bet 7.5|SB:Fold|BB:Fold|UTG:Call 7.5",
+  "line20": "UTG:Raise 2|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:3-bet 6|SB:Fold|BB:Fold|UTG:Call 6"
+ },
+ {
+  "file": "node323521.json",
+  "line25": "UTG:Raise 2.5|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:3-bet 7.5|BTN:Fold|SB:Fold|BB:Fold|UTG:Call 7.5",
+  "line20": "UTG:Raise 2|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:3-bet 6|BTN:Fold|SB:Fold|BB:Fold|UTG:Call 6"
+ },
+ {
+  "file": "node557249.json",
+  "line25": "UTG:Raise 2.5|UTG+1:Fold|UTG+2:3-bet 7.5|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Fold|BB:Fold|UTG:Call 7.5",
+  "line20": "UTG:Raise 2|UTG+1:Fold|UTG+2:3-bet 6|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Fold|BB:Fold|UTG:Call 6"
+ },
+ {
+  "file": "node853.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Raise 2.5|CO:Fold|BTN:Fold|SB:Fold|BB:3-bet 10|HJ:Call 10",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Raise 2|CO:Fold|BTN:Fold|SB:Fold|BB:3-bet 8|HJ:Call 8"
+ },
+ {
+  "file": "node312148.json",
+  "line25": "UTG:Fold|UTG+1:Raise 2.5|UTG+2:3-bet 7.5|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Fold|BB:Fold|UTG+1:Call 7.5",
+  "line20": "UTG:Fold|UTG+1:Raise 2|UTG+2:3-bet 6|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Fold|BB:Fold|UTG+1:Call 6"
+ },
+ {
+  "file": "node1312321.json",
+  "line25": "UTG:Raise 2.5|UTG+1:3-bet 7.5|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Fold|BB:Fold|UTG:Call 7.5",
+  "line20": "UTG:Raise 2|UTG+1:3-bet 6|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Fold|BB:Fold|UTG:Call 6"
+ },
+ {
+  "file": "node40.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Raise 3|BB:3-bet 12|SB:Call 12",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Raise 3|BB:3-bet 12|SB:Call 12"
+ },
+ {
+  "file": "node333377.json",
+  "line25": "UTG:Raise 2.5|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:3-bet 7.5|CO:Fold|BTN:Fold|SB:Fold|BB:Fold|UTG:Call 7.5",
+  "line20": "UTG:Raise 2|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:3-bet 6|CO:Fold|BTN:Fold|SB:Fold|BB:Fold|UTG:Call 6"
+ },
+ {
+  "file": "node88276.json",
+  "line25": "UTG:Fold|UTG+1:Raise 2.5|UTG+2:Fold|LJ:Fold|HJ:3-bet 7.5|CO:Fold|BTN:Fold|SB:Fold|BB:Fold|UTG+1:Call 7.5",
+  "line20": "UTG:Fold|UTG+1:Raise 2|UTG+2:Fold|LJ:Fold|HJ:3-bet 6|CO:Fold|BTN:Fold|SB:Fold|BB:Fold|UTG+1:Call 6"
+ },
+ {
+  "file": "node78420.json",
+  "line25": "UTG:Fold|UTG+1:Raise 2.5|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:3-bet 7.5|BTN:Fold|SB:Fold|BB:Fold|UTG+1:Call 7.5",
+  "line20": "UTG:Fold|UTG+1:Raise 2|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:3-bet 6|BTN:Fold|SB:Fold|BB:Fold|UTG+1:Call 6"
+ },
+ {
+  "file": "node3908.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Raise 2.5|HJ:Fold|CO:Fold|BTN:Fold|SB:Fold|BB:3-bet 8.8|LJ:Call 8.8",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Raise 2|HJ:Fold|CO:Fold|BTN:Fold|SB:Fold|BB:3-bet 7|LJ:Call 7"
+ },
+ {
+  "file": "node847.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Raise 2.5|CO:Fold|BTN:Fold|SB:Fold|BB:3-bet 8.8|HJ:Call 8.8",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Raise 2|CO:Fold|BTN:Fold|SB:Fold|BB:3-bet 7|HJ:Call 7"
+ },
+ {
+  "file": "node320869.json",
+  "line25": "UTG:Raise 2.5|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:3-bet 10|BB:Fold|UTG:Call 10",
+  "line20": "UTG:Raise 2|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:3-bet 8|BB:Fold|UTG:Call 8"
+ },
+ {
+  "file": "node284.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Raise 2.5|BTN:Fold|SB:3-bet 10|BB:Fold|CO:Call 10",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Raise 2|BTN:Fold|SB:3-bet 8|BB:Fold|CO:Call 8"
+ },
+ {
+  "file": "node17555.json",
+  "line25": "UTG:Fold|UTG+1:Fold|UTG+2:Raise 2.5|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:3-bet 10|BB:Fold|UTG+2:Call 10",
+  "line20": "UTG:Fold|UTG+1:Fold|UTG+2:Raise 2|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:3-bet 8|BB:Fold|UTG+2:Call 8"
+ },
+ {
+  "file": "node75768.json",
+  "line25": "UTG:Fold|UTG+1:Raise 2.5|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:3-bet 10|BB:Fold|UTG+1:Call 10",
+  "line20": "UTG:Fold|UTG+1:Raise 2|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:3-bet 8|BB:Fold|UTG+1:Call 8"
+ }
+]
