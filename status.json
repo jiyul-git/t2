@@ -1,10 +1,10 @@
 {
  "schema": "lab_status_v1",
- "status": "error",
- "time": "2026-12-10T04:50:11Z",
+ "status": "warn",
+ "time": "2026-12-10T05:19:01Z",
  "host": "DESKTOP-FUUG7O5",
  "owner": "t2-lab",
- "uptime_h": 71.7,
+ "uptime_h": 0.0,
  "mode": "live",
  "code_release": "8763b06cd4",
  "code_sha": "8763b06cd",
@@ -18,7 +18,7 @@
  },
  "cpu": {
   "budget": 6,
-  "in_use": 6,
+  "in_use": 0,
   "load": [
    0.5185546875,
    0.57763671875,
@@ -26,1369 +26,229 @@
   ]
  },
  "mem_avail_gb": null,
- "disk_free_gb": 53.7,
+ "disk_free_gb": 53.6,
  "paused": {
   "all": false,
   "stacks": []
  },
- "jobs": [
-  {
-   "stack": "30",
-   "step": 7,
-   "unit": "board_1",
-   "started": "2026-12-09T22:27:07Z",
-   "progress": "1/4 묶음",
-   "cpu_idle_min": 0,
-   "file_idle_min": 3
-  },
-  {
-   "stack": "30",
-   "step": 7,
-   "unit": "board_2",
-   "started": "2026-12-09T22:27:10Z",
-   "progress": "1/4 묶음",
-   "cpu_idle_min": 0,
-   "file_idle_min": 1
-  }
- ],
- "stacks": {
-  "30": {
-   "phase": "boards",
-   "why": "보드 번호 0/30 끝",
-   "step": 7,
-   "coord_tip_age_h": 13.1,
-   "stall_streak": 0,
-   "boards": {
-    "1": {
-     "done": false,
-     "bundles": {
-      "s7_t09_A": "done",
-      "s7_t27_A": "partial",
-      "s7_t30_A": "none",
-      "s7_t39_A": "none"
-     },
-     "tip_age_h": 0.0,
-     "claim": "t2-lab"
-    },
-    "2": {
-     "done": false,
-     "bundles": {
-      "s7_t09_B": "done",
-      "s7_t27_B": "partial",
-      "s7_t30_B": "none",
-      "s7_t39_B": "none"
-     },
-     "tip_age_h": 0.1,
-     "claim": "t2-lab"
-    },
-    "3": {
-     "done": false,
-     "bundles": {
-      "s7_t06_A": "none",
-      "s7_t12_A": "none",
-      "s7_t13_A": "none",
-      "s7_t22_A": "none"
-     },
-     "tip_age_h": 63.6,
-     "claim": null
-    },
-    "4": {
-     "done": false,
-     "bundles": {
-      "s7_t06_B": "none",
-      "s7_t12_B": "none",
-      "s7_t13_B": "none",
-      "s7_t22_B": "none"
-     },
-     "tip_age_h": 63.3,
-     "claim": null
-    },
-    "5": {
-     "done": false,
-     "bundles": {
-      "s7_t02_A": "none",
-      "s7_t08_A": "none",
-      "s7_t20_A": "none",
-      "s7_t28_A": "none",
-      "s7_t43_A": "none"
-     },
-     "tip_age_h": 63.5,
-     "claim": null
-    },
-    "6": {
-     "done": false,
-     "bundles": {
-      "s7_t02_B": "none",
-      "s7_t08_B": "none",
-      "s7_t20_B": "none",
-      "s7_t28_B": "none",
-      "s7_t43_B": "none"
-     },
-     "tip_age_h": 62.7,
-     "claim": null
-    },
-    "7": {
-     "done": false,
-     "bundles": {
-      "s7_t00_A": "none",
-      "s7_t10_A": "none",
-      "s7_t26_A": "none",
-      "s7_t37_A": "none",
-      "s7_t44_A": "none"
-     },
-     "tip_age_h": 63.9,
-     "claim": null
-    },
-    "8": {
-     "done": false,
-     "bundles": {
-      "s7_t00_B": "none",
-      "s7_t10_B": "none",
-      "s7_t26_B": "none",
-      "s7_t37_B": "none",
-      "s7_t44_B": "none"
-     },
-     "tip_age_h": 62.1,
-     "claim": null
-    },
-    "9": {
-     "done": false,
-     "bundles": {
-      "s7_t04_A": "none",
-      "s7_t05_A": "none",
-      "s7_t14_A": "none",
-      "s7_t18_A": "none",
-      "s7_t38_A": "none"
-     },
-     "tip_age_h": 61.1,
-     "claim": null
-    },
-    "10": {
-     "done": false,
-     "bundles": {
-      "s7_t04_B": "none",
-      "s7_t05_B": "none",
-      "s7_t14_B": "none",
-      "s7_t18_B": "none",
-      "s7_t38_B": "none"
-     },
-     "tip_age_h": 63.0,
-     "claim": null
-    },
-    "11": {
-     "done": false,
-     "bundles": {
-      "s7_t07_A": "none",
-      "s7_t11_A": "none",
-      "s7_t33_A": "none",
-      "s7_t34_A": "none"
-     },
-     "tip_age_h": 61.6,
-     "claim": null
-    },
-    "12": {
-     "done": false,
-     "bundles": {
-      "s7_t07_B": "none",
-      "s7_t11_B": "none",
-      "s7_t33_B": "none",
-      "s7_t34_B": "none"
-     },
-     "tip_age_h": 62.5,
-     "claim": null
-    },
-    "13": {
-     "done": false,
-     "bundles": {
-      "s7_t16_A": "none",
-      "s7_t21_A": "none",
-      "s7_t24_A": "none",
-      "s7_t35_A": "none"
-     },
-     "tip_age_h": 62.8,
-     "claim": null
-    },
-    "14": {
-     "done": false,
-     "bundles": {
-      "s7_t16_B": "none",
-      "s7_t21_B": "none",
-      "s7_t24_B": "none",
-      "s7_t35_B": "none"
-     },
-     "tip_age_h": 61.1,
-     "claim": null
-    },
-    "15": {
-     "done": false,
-     "bundles": {
-      "s7_t25_A": "none",
-      "s7_t32_A": "none",
-      "s7_t36_A": "none",
-      "s7_t40_A": "none",
-      "s7_t42_A": "none"
-     },
-     "tip_age_h": 60.2,
-     "claim": null
-    },
-    "16": {
-     "done": false,
-     "bundles": {
-      "s7_t25_B": "none",
-      "s7_t32_B": "none",
-      "s7_t36_B": "none",
-      "s7_t40_B": "none",
-      "s7_t42_B": "none"
-     },
-     "tip_age_h": 56.5,
-     "claim": null
-    },
-    "17": {
-     "done": false,
-     "bundles": {
-      "s7_t01_A": "none",
-      "s7_t19_A": "none",
-      "s7_t23_A": "none",
-      "s7_t29_A": "none",
-      "s7_t31_A": "none"
-     },
-     "tip_age_h": 61.7,
-     "claim": null
-    },
-    "18": {
-     "done": false,
-     "bundles": {
-      "s7_t01_B": "none",
-      "s7_t19_B": "none",
-      "s7_t23_B": "none",
-      "s7_t29_B": "none",
-      "s7_t31_B": "none"
-     },
-     "tip_age_h": 60.6,
-     "claim": null
-    },
-    "19": {
-     "done": false,
-     "bundles": {
-      "s7_t03_A": "none",
-      "s7_t15_A": "none",
-      "s7_t17_A": "none",
-      "s7_t41_A": "none"
-     },
-     "tip_age_h": 57.5,
-     "claim": null
-    },
-    "20": {
-     "done": false,
-     "bundles": {
-      "s7_t03_B": "none",
-      "s7_t15_B": "none",
-      "s7_t17_B": "none",
-      "s7_t41_B": "none"
-     },
-     "tip_age_h": 57.5,
-     "claim": null
-    },
-    "21": {
-     "done": false,
-     "bundles": {
-      "s7_w00_A": "none"
-     },
-     "tip_age_h": 60.3,
-     "claim": null
-    },
-    "22": {
-     "done": false,
-     "bundles": {
-      "s7_w01_A": "none"
-     },
-     "tip_age_h": 58.9,
-     "claim": null
-    },
-    "23": {
-     "done": false,
-     "bundles": {
-      "s7_w02_A": "none"
-     },
-     "tip_age_h": 60.1,
-     "claim": null
-    },
-    "24": {
-     "done": false,
-     "bundles": {
-      "s7_w03_A": "none"
-     },
-     "tip_age_h": 56.7,
-     "claim": null
-    },
-    "25": {
-     "done": false,
-     "bundles": {
-      "s7_w04_A": "none"
-     },
-     "tip_age_h": 58.6,
-     "claim": null
-    },
-    "26": {
-     "done": false,
-     "bundles": {
-      "s7_w05_A": "none"
-     },
-     "tip_age_h": 59.3,
-     "claim": null
-    },
-    "27": {
-     "done": false,
-     "bundles": {
-      "s7_w06_A": "none"
-     },
-     "tip_age_h": 56.3,
-     "claim": null
-    },
-    "28": {
-     "done": false,
-     "bundles": {
-      "s7_w07_A": "none"
-     },
-     "tip_age_h": 57.3,
-     "claim": null
-    },
-    "29": {
-     "done": false,
-     "bundles": {
-      "s7_w08_A": "none"
-     },
-     "tip_age_h": 59.2,
-     "claim": null
-    },
-    "30": {
-     "done": false,
-     "bundles": {
-      "s7_w09_A": "none"
-     },
-     "tip_age_h": 56.4,
-     "claim": null
-    }
-   }
-  },
-  "40": {
-   "phase": "collect",
-   "why": "묶음 전부 끝 → collect",
-   "step": 6,
-   "coord_tip_age_h": 183.3,
-   "stall_streak": 0,
-   "boards": {
-    "1": {
-     "done": true,
-     "bundles": {
-      "s6_t00_A": "done",
-      "s6_t10_A": "done",
-      "s6_t20_A": "done",
-      "s6_t30_A": "done"
-     },
-     "tip_age_h": 0.1,
-     "claim": null
-    },
-    "2": {
-     "done": true,
-     "bundles": {
-      "s6_t00_B": "done",
-      "s6_t10_B": "done",
-      "s6_t20_B": "done",
-      "s6_t30_B": "done"
-     },
-     "tip_age_h": 0.4,
-     "claim": null
-    },
-    "3": {
-     "done": true,
-     "bundles": {
-      "s6_t01_A": "done",
-      "s6_t11_A": "done",
-      "s6_t21_A": "done",
-      "s6_t31_A": "done"
-     },
-     "tip_age_h": 0.0,
-     "claim": null
-    },
-    "4": {
-     "done": true,
-     "bundles": {
-      "s6_t01_B": "done",
-      "s6_t11_B": "done",
-      "s6_t21_B": "done",
-      "s6_t31_B": "done"
-     },
-     "tip_age_h": 0.2,
-     "claim": null
-    },
-    "5": {
-     "done": true,
-     "bundles": {
-      "s6_t02_A": "done",
-      "s6_t12_A": "done",
-      "s6_t22_A": "done",
-      "s6_t32_A": "done"
-     },
-     "tip_age_h": 0.3,
-     "claim": null
-    },
-    "6": {
-     "done": true,
-     "bundles": {
-      "s6_t02_B": "done",
-      "s6_t12_B": "done",
-      "s6_t22_B": "done",
-      "s6_t32_B": "done"
-     },
-     "tip_age_h": 0.2,
-     "claim": null
-    },
-    "7": {
-     "done": true,
-     "bundles": {
-      "s6_t03_A": "done",
-      "s6_t13_A": "done",
-      "s6_t23_A": "done",
-      "s6_t33_A": "done"
-     },
-     "tip_age_h": 0.3,
-     "claim": null
-    },
-    "8": {
-     "done": true,
-     "bundles": {
-      "s6_t03_B": "done",
-      "s6_t13_B": "done",
-      "s6_t23_B": "done",
-      "s6_t33_B": "done"
-     },
-     "tip_age_h": 0.3,
-     "claim": null
-    },
-    "9": {
-     "done": true,
-     "bundles": {
-      "s6_t04_A": "done",
-      "s6_t14_A": "done",
-      "s6_t24_A": "done",
-      "s6_t34_A": "done"
-     },
-     "tip_age_h": 1.4,
-     "claim": null
-    },
-    "10": {
-     "done": true,
-     "bundles": {
-      "s6_t04_B": "done",
-      "s6_t14_B": "done",
-      "s6_t24_B": "done",
-      "s6_t34_B": "done"
-     },
-     "tip_age_h": 0.0,
-     "claim": null
-    },
-    "11": {
-     "done": true,
-     "bundles": {
-      "s6_t05_A": "done",
-      "s6_t15_A": "done",
-      "s6_t25_A": "done"
-     },
-     "tip_age_h": 0.1,
-     "claim": null
-    },
-    "12": {
-     "done": true,
-     "bundles": {
-      "s6_t05_B": "done",
-      "s6_t15_B": "done",
-      "s6_t25_B": "done"
-     },
-     "tip_age_h": 0.4,
-     "claim": null
-    },
-    "13": {
-     "done": true,
-     "bundles": {
-      "s6_t06_A": "done",
-      "s6_t16_A": "done",
-      "s6_t26_A": "done"
-     },
-     "tip_age_h": 0.1,
-     "claim": null
-    },
-    "14": {
-     "done": true,
-     "bundles": {
-      "s6_t06_B": "done",
-      "s6_t16_B": "done",
-      "s6_t26_B": "done"
-     },
-     "tip_age_h": 0.2,
-     "claim": null
-    },
-    "15": {
-     "done": true,
-     "bundles": {
-      "s6_t07_A": "done",
-      "s6_t17_A": "done",
-      "s6_t27_A": "done"
-     },
-     "tip_age_h": 0.5,
-     "claim": null
-    },
-    "16": {
-     "done": true,
-     "bundles": {
-      "s6_t07_B": "done",
-      "s6_t17_B": "done",
-      "s6_t27_B": "done"
-     },
-     "tip_age_h": 0.5,
-     "claim": null
-    },
-    "17": {
-     "done": true,
-     "bundles": {
-      "s6_t08_A": "done",
-      "s6_t18_A": "done",
-      "s6_t28_A": "done"
-     },
-     "tip_age_h": 0.4,
-     "claim": null
-    },
-    "18": {
-     "done": true,
-     "bundles": {
-      "s6_t08_B": "done",
-      "s6_t18_B": "done",
-      "s6_t28_B": "done"
-     },
-     "tip_age_h": 0.5,
-     "claim": null
-    },
-    "19": {
-     "done": true,
-     "bundles": {
-      "s6_t09_A": "done",
-      "s6_t19_A": "done",
-      "s6_t29_A": "done"
-     },
-     "tip_age_h": 0.3,
-     "claim": null
-    },
-    "20": {
-     "done": true,
-     "bundles": {
-      "s6_t09_B": "done",
-      "s6_t19_B": "done",
-      "s6_t29_B": "done"
-     },
-     "tip_age_h": 0.1,
-     "claim": null
-    }
-   }
-  },
-  "60": {
-   "phase": "collect",
-   "why": "묶음 전부 끝 → collect",
-   "step": 9,
-   "coord_tip_age_h": 66.3,
-   "stall_streak": 0,
-   "boards": {
-    "1": {
-     "done": true,
-     "bundles": {
-      "s9_t00_A": "done"
-     },
-     "tip_age_h": 121.2,
-     "claim": null
-    },
-    "2": {
-     "done": true,
-     "bundles": {
-      "s9_t00_B": "done"
-     },
-     "tip_age_h": 121.2,
-     "claim": null
-    },
-    "3": {
-     "done": true,
-     "bundles": {
-      "s9_t01_A": "done"
-     },
-     "tip_age_h": 112.8,
-     "claim": null
-    },
-    "4": {
-     "done": true,
-     "bundles": {
-      "s9_t01_B": "done"
-     },
-     "tip_age_h": 112.6,
-     "claim": null
-    },
-    "5": {
-     "done": true,
-     "bundles": {
-      "s9_t02_A": "done"
-     },
-     "tip_age_h": 104.5,
-     "claim": null
-    },
-    "6": {
-     "done": true,
-     "bundles": {
-      "s9_w00_A": "done"
-     },
-     "tip_age_h": 94.3,
-     "claim": null
-    },
-    "7": {
-     "done": true,
-     "bundles": {
-      "s9_w01_A": "done"
-     },
-     "tip_age_h": 122.2,
-     "claim": null
-    },
-    "8": {
-     "done": true,
-     "bundles": {
-      "s9_w02_A": "done"
-     },
-     "tip_age_h": 119.4,
-     "claim": null
-    },
-    "9": {
-     "done": true,
-     "bundles": {
-      "s9_w03_A": "done"
-     },
-     "tip_age_h": 119.8,
-     "claim": null
-    },
-    "10": {
-     "done": true,
-     "bundles": {
-      "s9_w04_A": "done"
-     },
-     "tip_age_h": 120.2,
-     "claim": null
-    },
-    "11": {
-     "done": true,
-     "bundles": {
-      "s9_w05_A": "done"
-     },
-     "tip_age_h": 118.2,
-     "claim": null
-    },
-    "12": {
-     "done": true,
-     "bundles": {
-      "s9_w06_A": "done"
-     },
-     "tip_age_h": 119.5,
-     "claim": "worker-cloud-b07"
-    },
-    "13": {
-     "done": true,
-     "bundles": {
-      "s9_w07_A": "done"
-     },
-     "tip_age_h": 119.1,
-     "claim": null
-    },
-    "14": {
-     "done": true,
-     "bundles": {
-      "s9_w08_A": "done"
-     },
-     "tip_age_h": 122.6,
-     "claim": null
-    },
-    "15": {
-     "done": true,
-     "bundles": {
-      "s9_w09_A": "done"
-     },
-     "tip_age_h": 121.6,
-     "claim": null
-    },
-    "16": {
-     "done": true,
-     "bundles": {
-      "s9_t02_B": "done"
-     },
-     "tip_age_h": 95.0,
-     "claim": null
-    },
-    "17": {
-     "done": true,
-     "bundles": {
-      "s9_t03_A": "done"
-     },
-     "tip_age_h": 86.7,
-     "claim": null
-    },
-    "18": {
-     "done": true,
-     "bundles": {
-      "s9_t03_B": "done"
-     },
-     "tip_age_h": 86.2,
-     "claim": null
-    },
-    "19": {
-     "done": true,
-     "bundles": {
-      "s9_t04_A": "done"
-     },
-     "tip_age_h": 77.2,
-     "claim": null
-    },
-    "20": {
-     "done": true,
-     "bundles": {
-      "s9_t04_B": "done"
-     },
-     "tip_age_h": 76.9,
-     "claim": null
-    },
-    "21": {
-     "done": true,
-     "bundles": {
-      "s9_t05_A": "done"
-     },
-     "tip_age_h": 68.2,
-     "claim": null
-    },
-    "22": {
-     "done": true,
-     "bundles": {
-      "s9_t05_B": "done"
-     },
-     "tip_age_h": 67.9,
-     "claim": null
-    },
-    "23": {
-     "done": true,
-     "bundles": {
-      "s9_t06_A": "done"
-     },
-     "tip_age_h": 53.4,
-     "claim": null
-    },
-    "24": {
-     "done": true,
-     "bundles": {
-      "s9_t06_B": "done"
-     },
-     "tip_age_h": 54.4,
-     "claim": null
-    },
-    "25": {
-     "done": true,
-     "bundles": {
-      "s9_t07_A": "done"
-     },
-     "tip_age_h": 64.5,
-     "claim": null
-    },
-    "26": {
-     "done": true,
-     "bundles": {
-      "s9_t07_B": "done"
-     },
-     "tip_age_h": 61.2,
-     "claim": null
-    },
-    "27": {
-     "done": true,
-     "bundles": {
-      "s9_t08_A": "done"
-     },
-     "tip_age_h": 65.9,
-     "claim": null
-    },
-    "28": {
-     "done": true,
-     "bundles": {
-      "s9_t08_B": "done"
-     },
-     "tip_age_h": 65.5,
-     "claim": null
-    },
-    "29": {
-     "done": true,
-     "bundles": {
-      "s9_t09_A": "done"
-     },
-     "tip_age_h": 65.7,
-     "claim": null
-    },
-    "30": {
-     "done": true,
-     "bundles": {
-      "s9_t09_B": "done"
-     },
-     "tip_age_h": 66.0,
-     "claim": null
-    },
-    "31": {
-     "done": true,
-     "bundles": {
-      "s9_t10_A": "done"
-     },
-     "tip_age_h": 68.8,
-     "claim": null
-    },
-    "32": {
-     "done": true,
-     "bundles": {
-      "s9_t10_B": "done"
-     },
-     "tip_age_h": 69.4,
-     "claim": null
-    },
-    "33": {
-     "done": true,
-     "bundles": {
-      "s9_t11_A": "done"
-     },
-     "tip_age_h": 63.9,
-     "claim": null
-    },
-    "34": {
-     "done": true,
-     "bundles": {
-      "s9_t11_B": "done"
-     },
-     "tip_age_h": 67.6,
-     "claim": "worker-cloud-b03"
-    },
-    "35": {
-     "done": true,
-     "bundles": {
-      "s9_t12_A": "done"
-     },
-     "tip_age_h": 70.2,
-     "claim": null
-    },
-    "36": {
-     "done": true,
-     "bundles": {
-      "s9_t12_B": "done"
-     },
-     "tip_age_h": 70.1,
-     "claim": null
-    },
-    "37": {
-     "done": true,
-     "bundles": {
-      "s9_t13_A": "done"
-     },
-     "tip_age_h": 14.9,
-     "claim": null
-    },
-    "38": {
-     "done": true,
-     "bundles": {
-      "s9_t13_B": "done"
-     },
-     "tip_age_h": 69.9,
-     "claim": null
-    },
-    "39": {
-     "done": true,
-     "bundles": {
-      "s9_t14_A": "done"
-     },
-     "tip_age_h": 71.8,
-     "claim": null
-    },
-    "40": {
-     "done": true,
-     "bundles": {
-      "s9_t14_B": "done"
-     },
-     "tip_age_h": 71.7,
-     "claim": null
-    },
-    "41": {
-     "done": true,
-     "bundles": {
-      "s9_t15_A": "done"
-     },
-     "tip_age_h": 72.4,
-     "claim": null
-    },
-    "42": {
-     "done": true,
-     "bundles": {
-      "s9_t15_B": "done"
-     },
-     "tip_age_h": 71.7,
-     "claim": null
-    },
-    "43": {
-     "done": true,
-     "bundles": {
-      "s9_t16_A": "done"
-     },
-     "tip_age_h": 72.0,
-     "claim": null
-    },
-    "44": {
-     "done": true,
-     "bundles": {
-      "s9_t16_B": "done"
-     },
-     "tip_age_h": 72.5,
-     "claim": null
-    },
-    "45": {
-     "done": true,
-     "bundles": {
-      "s9_t17_A": "done"
-     },
-     "tip_age_h": 74.1,
-     "claim": null
-    },
-    "46": {
-     "done": true,
-     "bundles": {
-      "s9_t17_B": "done"
-     },
-     "tip_age_h": 74.8,
-     "claim": null
-    },
-    "47": {
-     "done": true,
-     "bundles": {
-      "s9_t18_A": "done"
-     },
-     "tip_age_h": 73.9,
-     "claim": null
-    },
-    "48": {
-     "done": true,
-     "bundles": {
-      "s9_t18_B": "done"
-     },
-     "tip_age_h": 73.4,
-     "claim": null
-    },
-    "49": {
-     "done": true,
-     "bundles": {
-      "s9_t19_A": "done"
-     },
-     "tip_age_h": 74.6,
-     "claim": null
-    },
-    "50": {
-     "done": true,
-     "bundles": {
-      "s9_t19_B": "done"
-     },
-     "tip_age_h": 74.9,
-     "claim": null
-    },
-    "51": {
-     "done": true,
-     "bundles": {
-      "s9_t20_A": "done"
-     },
-     "tip_age_h": 75.6,
-     "claim": null
-    },
-    "52": {
-     "done": true,
-     "bundles": {
-      "s9_t20_B": "done"
-     },
-     "tip_age_h": 76.0,
-     "claim": null
-    },
-    "53": {
-     "done": true,
-     "bundles": {
-      "s9_t21_A": "done"
-     },
-     "tip_age_h": 77.0,
-     "claim": null
-    },
-    "54": {
-     "done": true,
-     "bundles": {
-      "s9_t21_B": "done"
-     },
-     "tip_age_h": 12.5,
-     "claim": null
-    },
-    "55": {
-     "done": true,
-     "bundles": {
-      "s9_t22_A": "done"
-     },
-     "tip_age_h": 79.6,
-     "claim": null
-    },
-    "56": {
-     "done": true,
-     "bundles": {
-      "s9_t22_B": "done"
-     },
-     "tip_age_h": 79.2,
-     "claim": null
-    },
-    "57": {
-     "done": true,
-     "bundles": {
-      "s9_t23_A": "done"
-     },
-     "tip_age_h": 79.4,
-     "claim": null
-    },
-    "58": {
-     "done": true,
-     "bundles": {
-      "s9_t23_B": "done"
-     },
-     "tip_age_h": 79.6,
-     "claim": null
-    },
-    "59": {
-     "done": true,
-     "bundles": {
-      "s9_t24_A": "done"
-     },
-     "tip_age_h": 78.0,
-     "claim": null
-    },
-    "60": {
-     "done": true,
-     "bundles": {
-      "s9_t24_B": "done"
-     },
-     "tip_age_h": 78.5,
-     "claim": null
-    },
-    "61": {
-     "done": true,
-     "bundles": {
-      "s9_t25_A": "done"
-     },
-     "tip_age_h": 0.1,
-     "claim": null
-    },
-    "62": {
-     "done": true,
-     "bundles": {
-      "s9_t25_B": "done"
-     },
-     "tip_age_h": 72.7,
-     "claim": null
-    },
-    "63": {
-     "done": true,
-     "bundles": {
-      "s9_t26_A": "done"
-     },
-     "tip_age_h": 111.8,
-     "claim": null
-    },
-    "64": {
-     "done": true,
-     "bundles": {
-      "s9_t26_B": "done"
-     },
-     "tip_age_h": 112.5,
-     "claim": null
-    },
-    "65": {
-     "done": true,
-     "bundles": {
-      "s9_t27_A": "done"
-     },
-     "tip_age_h": 112.5,
-     "claim": null
-    },
-    "66": {
-     "done": true,
-     "bundles": {
-      "s9_t27_B": "done"
-     },
-     "tip_age_h": 113.3,
-     "claim": null
-    },
-    "67": {
-     "done": true,
-     "bundles": {
-      "s9_t28_A": "done"
-     },
-     "tip_age_h": 113.5,
-     "claim": null
-    },
-    "68": {
-     "done": true,
-     "bundles": {
-      "s9_t28_B": "done"
-     },
-     "tip_age_h": 114.2,
-     "claim": null
-    },
-    "69": {
-     "done": true,
-     "bundles": {
-      "s9_t29_A": "done"
-     },
-     "tip_age_h": 112.1,
-     "claim": null
-    },
-    "70": {
-     "done": true,
-     "bundles": {
-      "s9_t29_B": "done"
-     },
-     "tip_age_h": 113.2,
-     "claim": null
-    },
-    "71": {
-     "done": true,
-     "bundles": {
-      "s9_t30_A": "done"
-     },
-     "tip_age_h": 114.8,
-     "claim": null
-    },
-    "72": {
-     "done": true,
-     "bundles": {
-      "s9_t30_B": "done"
-     },
-     "tip_age_h": 114.5,
-     "claim": null
-    },
-    "73": {
-     "done": true,
-     "bundles": {
-      "s9_t31_A": "done"
-     },
-     "tip_age_h": 111.9,
-     "claim": null
-    },
-    "74": {
-     "done": true,
-     "bundles": {
-      "s9_t31_B": "done"
-     },
-     "tip_age_h": 79.4,
-     "claim": null
-    },
-    "75": {
-     "done": true,
-     "bundles": {
-      "s9_t32_A": "done"
-     },
-     "tip_age_h": 116.0,
-     "claim": null
-    },
-    "76": {
-     "done": true,
-     "bundles": {
-      "s9_t32_B": "done"
-     },
-     "tip_age_h": 116.6,
-     "claim": null
-    },
-    "77": {
-     "done": true,
-     "bundles": {
-      "s9_t33_A": "done"
-     },
-     "tip_age_h": 116.7,
-     "claim": null
-    },
-    "78": {
-     "done": true,
-     "bundles": {
-      "s9_t33_B": "done"
-     },
-     "tip_age_h": 116.4,
-     "claim": null
-    },
-    "79": {
-     "done": true,
-     "bundles": {
-      "s9_t34_A": "done"
-     },
-     "tip_age_h": 116.4,
-     "claim": null
-    },
-    "80": {
-     "done": true,
-     "bundles": {
-      "s9_t34_B": "done"
-     },
-     "tip_age_h": 117.0,
-     "claim": null
-    },
-    "81": {
-     "done": true,
-     "bundles": {
-      "s9_t35_A": "done"
-     },
-     "tip_age_h": 117.4,
-     "claim": null
-    },
-    "82": {
-     "done": true,
-     "bundles": {
-      "s9_t35_B": "done"
-     },
-     "tip_age_h": 117.6,
-     "claim": null
-    },
-    "83": {
-     "done": true,
-     "bundles": {
-      "s9_t36_A": "done"
-     },
-     "tip_age_h": 117.5,
-     "claim": null
-    },
-    "84": {
-     "done": true,
-     "bundles": {
-      "s9_t36_B": "done"
-     },
-     "tip_age_h": 119.3,
-     "claim": null
-    },
-    "85": {
-     "done": true,
-     "bundles": {
-      "s9_t37_A": "done"
-     },
-     "tip_age_h": 119.3,
-     "claim": null
-    },
-    "86": {
-     "done": true,
-     "bundles": {
-      "s9_t37_B": "done"
-     },
-     "tip_age_h": 119.9,
-     "claim": null
-    },
-    "87": {
-     "done": true,
-     "bundles": {
-      "s9_t38_A": "done"
-     },
-     "tip_age_h": 120.1,
-     "claim": null
-    },
-    "88": {
-     "done": true,
-     "bundles": {
-      "s9_t38_B": "done"
-     },
-     "tip_age_h": 121.7,
-     "claim": null
-    },
-    "89": {
-     "done": true,
-     "bundles": {
-      "s9_t39_A": "done"
-     },
-     "tip_age_h": 124.2,
-     "claim": null
-    },
-    "90": {
-     "done": true,
-     "bundles": {
-      "s9_t39_B": "done"
-     },
-     "tip_age_h": 127.0,
-     "claim": null
-    }
-   }
-  },
-  "100": {
-   "phase": "solve",
-   "why": "단계 2 표는 있음, 트리 풀이 없음",
-   "step": 2,
-   "coord_tip_age_h": 73.3,
-   "stall_streak": 0
-  }
- },
+ "jobs": [],
+ "stacks": {},
  "alerts": [
   {
-   "code": "update_failed",
-   "severity": "error",
-   "key": "959ad19f5c",
-   "msg": "봇 코드 업데이트 실패(이전 버전 유지): Command '['/usr/bin/python3', '/home/user/t2lab/releases/959ad19f5c/tools/gto_fulltree/lab_autopilot/autopilot.py', 'selfcheck']' timed out after 900 seconds",
-   "since": "2026-12-10T04:50:11Z",
-   "last": "2026-12-10T04:50:11Z",
+   "code": "bot_restarted",
+   "severity": "warn",
+   "key": "bot",
+   "msg": "봇이 비정상 종료 후 다시 시작됨(이전 실행이 끝났다는 기록 없음) — 로그 확인",
+   "since": "2026-12-10T05:19:01Z",
+   "last": "2026-12-10T05:19:01Z",
    "count": 1,
-   "ctx": {}
+   "ctx": {},
+   "log_file": "main.log",
+   "log_tail": [
+    "12-07 09:02:36 시작: 스택 60 단계 9 board_22 (새로)",
+    "12-07 09:02:56 ft60 보드 22: 시작/재개 — 남은 묶음 ['s9_t05_B']",
+    "12-07 14:09:02 lab autopilot 시작 (live) 코어 6, 보드 2×워커 3, nice 19, 코드 8763b06cd4",
+    "12-07 14:09:02 이전 실행이 남긴 계산 정리: pgid 23248",
+    "12-07 14:09:02 이전 실행이 남긴 계산 정리: pgid 26040",
+    "12-07 14:29:36 시작: 스택 60 단계 9 board_21 (이어서(내 것))",
+    "12-07 14:29:38 ft60 보드 21: 시작/재개 — 남은 묶음 ['s9_t05_A']",
+    "12-07 14:29:39 시작: 스택 60 단계 9 board_22 (이어서(내 것))",
+    "12-07 14:29:44 ft60 보드 22: 시작/재개 — 남은 묶음 ['s9_t05_B']",
+    "12-07 17:36:43 원격 명령 c26 stack → OK 스택 60 설정 {'enabled': True, 'coord_actions': False, 'boards': True}",
+    "12-07 17:36:43 원격 명령 c27 stack → OK 스택 100 설정 {'coord_actions': False, 'supervise': False, 'enabled': True, 'boards': True}",
+    "12-07 17:41:58 끝: ('60', 9, 'board_21')",
+    "12-07 17:42:06 시작: 스택 60 단계 9 board_21 (이어서(내 것))",
+    "12-07 17:47:10 끝: ('60', 9, 'board_21')",
+    "12-07 17:48:27 시작: 스택 60 단계 9 board_23 (새로)",
+    "12-07 17:48:53 ft60 보드 23: 시작/재개 — 남은 묶음 ['s9_t06_A']",
+    "12-07 17:58:39 끝: ('60', 9, 'board_22')",
+    "12-07 17:59:57 시작: 스택 60 단계 9 board_24 (새로)",
+    "12-07 18:00:22 ft60 보드 24: 시작/재개 — 남은 묶음 ['s9_t06_B']",
+    "12-08 07:27:24 끝: ('60', 9, 'board_24')",
+    "12-08 07:27:29 시작: 스택 60 단계 9 board_24 (이어서(내 것))",
+    "12-08 07:32:33 끝: ('60', 9, 'board_24')",
+    "12-08 08:29:30 끝: ('60', 9, 'board_23')",
+    "12-08 08:30:51 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-08 09:02:40 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-08 09:34:12 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-08 10:04:58 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-08 10:35:26 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-08 11:05:56 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-08 11:36:26 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-08 12:07:01 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-08 12:37:25 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-08 13:08:08 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-08 13:39:33 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-08 14:11:00 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-08 14:42:19 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-08 15:14:13 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-08 15:45:49 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-08 16:17:17 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-08 16:48:42 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-08 17:20:07 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-08 17:51:30 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-08 18:23:12 원격 명령 c28 stack → OK 스택 100 설정 {'coord_actions': True, 'supervise': False, 'enabled': True, 'boards': True}",
+    "12-08 18:23:23 시작: 스택 100 단계 2 coord_solve (단계 2 표는 있음, 트리 풀이 없음)",
+    "12-08 18:23:33 일 실패 ('100', 2, 'coord_solve')",
+    "Traceback (most recent call last):",
+    "  File \"/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py\", line 755, in run",
+    "    self.result = self.fn(self)",
+    "  File \"/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py\", line 1297, in job_coord",
+    "    self.do_solve(S, k, sc, W, g, L, paths)",
+    "  File \"/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py\", line 1385, in do_solve",
+    "    raise RuntimeError('ft_solve.sh 실패 rc=%s (로그 %s)' % (rc, L))",
+    "RuntimeError: ft_solve.sh 실패 rc=1 (로그 /home/user/t2lab/logs/coord_ft100.log)",
+    "12-08 18:28:31 실패(6번째) ('100', 2, 'coord_solve'): error RuntimeError: ft_solve.sh 실패 rc=1 (로그 /home/user/t2lab/logs/coord_ft100.log) — 720분 뒤 다시",
+    "12-08 18:28:37 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-08 19:01:02 원격 명령 c29 retry → OK 실패·대기·건너뜀 기록 2개 지움 — 다음 틱에 다시 시도",
+    "12-08 19:01:02 원격 명령 c30 stack → OK 스택 100 설정 {'coord_actions': False, 'supervise': False, 'enabled': False, 'boards': False}",
+    "12-08 19:01:02 원격 명령 c31 stack → OK 스택 30 설정 {'boards': True, 'enabled': True}",
+    "12-08 19:01:07 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-08 19:33:10 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-08 20:04:34 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-08 20:35:54 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-08 21:07:08 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-08 21:38:29 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-08 22:09:47 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-08 22:41:17 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-08 23:12:30 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-08 23:43:38 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 00:14:46 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 00:45:47 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 01:16:22 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 01:46:55 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 02:17:24 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 02:47:53 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 03:18:23 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 03:48:54 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 04:19:16 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 04:49:38 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 05:20:01 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 05:50:25 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 06:21:47 시작: 스택 30 단계 6 coord_collect (묶음 전부 끝 → collect)",
+    "12-09 06:32:00 끝: ('30', 6, 'coord_collect')",
+    "12-09 06:33:07 시작: 스택 30 단계 6 coord_next_tables (단계 6 판정 continue → 단계 7 표 만들기)",
+    "12-09 06:38:13 끝: ('30', 6, 'coord_next_tables')",
+    "12-09 06:38:19 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 07:09:56 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 07:41:18 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 08:12:38 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 08:43:51 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 09:14:55 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 09:45:46 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 10:16:34 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 10:47:27 시작: 스택 30 단계 7 coord_solve (단계 7 표는 있음, 트리 풀이 없음)",
+    "12-09 10:47:28 일 실패 ('30', 7, 'coord_solve')",
+    "Traceback (most recent call last):",
+    "  File \"/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py\", line 755, in run",
+    "    self.result = self.fn(self)",
+    "  File \"/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py\", line 1284, in job_coord",
+    "    W, g = self.coord_wt(S, sc)",
+    "  File \"/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py\", line 1260, in coord_wt",
+    "    raise RuntimeError('coord 작업 폴더 병합 충돌')",
+    "RuntimeError: coord 작업 폴더 병합 충돌",
+    "12-09 10:47:30 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 11:17:34 실패(1번째) ('30', 7, 'coord_solve'): error RuntimeError: coord 작업 폴더 병합 충돌 — 5분 뒤 다시",
+    "12-09 11:18:21 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 11:49:07 시작: 스택 30 단계 7 coord_solve (단계 7 표는 있음, 트리 풀이 없음)",
+    "12-09 11:49:07 일 실패 ('30', 7, 'coord_solve')",
+    "Traceback (most recent call last):",
+    "  File \"/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py\", line 755, in run",
+    "    self.result = self.fn(self)",
+    "  File \"/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py\", line 1284, in job_coord",
+    "    W, g = self.coord_wt(S, sc)",
+    "  File \"/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py\", line 1260, in coord_wt",
+    "    raise RuntimeError('coord 작업 폴더 병합 충돌')",
+    "RuntimeError: coord 작업 폴더 병합 충돌",
+    "12-09 11:49:10 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 12:19:15 실패(2번째) ('30', 7, 'coord_solve'): error RuntimeError: coord 작업 폴더 병합 충돌 — 15분 뒤 다시",
+    "12-09 12:19:54 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 12:50:55 시작: 스택 30 단계 7 coord_solve (단계 7 표는 있음, 트리 풀이 없음)",
+    "12-09 12:50:55 일 실패 ('30', 7, 'coord_solve')",
+    "Traceback (most recent call last):",
+    "  File \"/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py\", line 755, in run",
+    "    self.result = self.fn(self)",
+    "  File \"/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py\", line 1284, in job_coord",
+    "    W, g = self.coord_wt(S, sc)",
+    "  File \"/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py\", line 1260, in coord_wt",
+    "    raise RuntimeError('coord 작업 폴더 병합 충돌')",
+    "RuntimeError: coord 작업 폴더 병합 충돌",
+    "12-09 12:50:58 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 13:21:03 실패(3번째) ('30', 7, 'coord_solve'): error RuntimeError: coord 작업 폴더 병합 충돌 — 60분 뒤 다시",
+    "12-09 13:21:46 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 13:52:34 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 14:23:26 시작: 스택 30 단계 7 coord_solve (단계 7 표는 있음, 트리 풀이 없음)",
+    "12-09 14:23:27 일 실패 ('30', 7, 'coord_solve')",
+    "Traceback (most recent call last):",
+    "  File \"/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py\", line 755, in run",
+    "    self.result = self.fn(self)",
+    "  File \"/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py\", line 1284, in job_coord",
+    "    W, g = self.coord_wt(S, sc)",
+    "  File \"/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py\", line 1260, in coord_wt",
+    "    raise RuntimeError('coord 작업 폴더 병합 충돌')",
+    "RuntimeError: coord 작업 폴더 병합 충돌",
+    "12-09 14:23:29 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 14:53:33 실패(4번째) ('30', 7, 'coord_solve'): error RuntimeError: coord 작업 폴더 병합 충돌 — 180분 뒤 다시",
+    "12-09 14:54:10 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 15:24:54 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 15:55:29 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 16:26:02 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 16:56:35 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 17:26:56 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 17:57:23 시작: 스택 30 단계 7 coord_solve (단계 7 표는 있음, 트리 풀이 없음)",
+    "12-09 17:57:24 일 실패 ('30', 7, 'coord_solve')",
+    "Traceback (most recent call last):",
+    "  File \"/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py\", line 755, in run",
+    "    self.result = self.fn(self)",
+    "  File \"/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py\", line 1284, in job_coord",
+    "    W, g = self.coord_wt(S, sc)",
+    "  File \"/home/user/t2lab/current/tools/gto_fulltree/lab_autopilot/autopilot.py\", line 1260, in coord_wt",
+    "    raise RuntimeError('coord 작업 폴더 병합 충돌')",
+    "RuntimeError: coord 작업 폴더 병합 충돌",
+    "12-09 17:57:26 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 18:27:31 실패(5번째) ('30', 7, 'coord_solve'): error RuntimeError: coord 작업 폴더 병합 충돌 — 720분 뒤 다시",
+    "12-09 18:27:59 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 18:58:25 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 19:28:48 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 19:59:13 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 20:29:39 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 21:00:09 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 21:30:36 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 22:00:57 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 22:31:14 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 23:01:53 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-09 23:32:17 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-10 00:02:44 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-10 00:33:13 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-10 01:03:49 원격 명령 c32 stack → OK 스택 30 설정 {'boards': True, 'enabled': True, 'coord_actions': True}",
+    "12-10 01:03:49 원격 명령 c33 retry → OK 실패·대기·건너뜀 기록 3개 지움 — 다음 틱에 다시 시도",
+    "12-10 01:03:54 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-10 01:34:23 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-10 02:04:47 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-10 02:35:08 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-10 03:05:30 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-10 03:35:52 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-10 04:06:14 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-10 04:36:38 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-10 05:07:08 시작: 스택 30 단계 7 coord_solve (단계 7 표는 있음, 트리 풀이 없음)",
+    "12-10 06:51:03 끝: ('30', 7, 'coord_solve')",
+    "12-10 06:51:24 시작: 스택 30 단계 7 coord_prepare (단계 7 풀이는 있음, prepare 없음)",
+    "12-10 06:56:30 끝: ('30', 7, 'coord_prepare')",
+    "12-10 06:56:36 할 일 없음(모두 끝났거나 다른 쪽이 잡음) — 30분 뒤 다시 확인",
+    "12-10 07:27:07 시작: 스택 30 단계 7 board_1 (이어서(내 것))",
+    "12-10 07:27:10 시작: 스택 30 단계 7 board_2 (이어서(내 것))",
+    "12-10 07:28:14 ft30 보드 2: 시작/재개 — 남은 묶음 ['s7_t09_B', 's7_t27_B', 's7_t30_B', 's7_t39_B']",
+    "12-10 07:28:15 ft30 보드 1: 시작/재개 — 남은 묶음 ['s7_t09_A', 's7_t27_A', 's7_t30_A', 's7_t39_A']",
+    "12-10 07:48:37 원격 명령 c34 priority → OK 우선순위 ['60', '30', '100', '40']",
+    "12-10 12:59:37 ft30 보드 1: 시작/재개 — 남은 묶음 ['s7_t27_A', 's7_t30_A', 's7_t39_A']",
+    "12-10 13:13:26 ft30 보드 2: 시작/재개 — 남은 묶음 ['s7_t27_B', 's7_t30_B', 's7_t39_B']",
+    "12-10 14:19:01 lab autopilot 시작 (live) 코어 6, 보드 2×워커 3, nice 19, 코드 8763b06cd4",
+    "12-10 14:19:01 이전 실행이 남긴 계산 정리: pgid 6222",
+    "12-10 14:19:01 이전 실행이 남긴 계산 정리: pgid 7616"
+   ]
   }
  ],
- "recent_errors": [
-  {
-   "t": "2026-12-08T09:28:31Z",
-   "key": "100|2|coord_solve",
-   "result": "error",
-   "err": "RuntimeError: ft_solve.sh 실패 rc=1 (로그 /home/user/t2lab/logs/coord_ft100.log)",
-   "fails": 6,
-   "retry_in_min": 720
-  },
-  {
-   "t": "2026-12-09T02:17:34Z",
-   "key": "30|7|coord_solve",
-   "result": "error",
-   "err": "RuntimeError: coord 작업 폴더 병합 충돌",
-   "fails": 1,
-   "retry_in_min": 5
-  },
-  {
-   "t": "2026-12-09T03:19:15Z",
-   "key": "30|7|coord_solve",
-   "result": "error",
-   "err": "RuntimeError: coord 작업 폴더 병합 충돌",
-   "fails": 2,
-   "retry_in_min": 15
-  },
-  {
-   "t": "2026-12-09T04:21:03Z",
-   "key": "30|7|coord_solve",
-   "result": "error",
-   "err": "RuntimeError: coord 작업 폴더 병합 충돌",
-   "fails": 3,
-   "retry_in_min": 60
-  },
-  {
-   "t": "2026-12-09T05:53:33Z",
-   "key": "30|7|coord_solve",
-   "result": "error",
-   "err": "RuntimeError: coord 작업 폴더 병합 충돌",
-   "fails": 4,
-   "retry_in_min": 180
-  },
-  {
-   "t": "2026-12-09T09:27:31Z",
-   "key": "30|7|coord_solve",
-   "result": "error",
-   "err": "RuntimeError: coord 작업 폴더 병합 충돌",
-   "fails": 5,
-   "retry_in_min": 720
-  }
- ],
+ "recent_errors": [],
  "control": {
   "applied": {
    "c20": {
