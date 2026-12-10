@@ -14,7 +14,8 @@
   40,
   44,
   48,
-  52
+  52,
+  56
  ],
  "boards_done": [
   "4s3c3d",
@@ -32,10 +33,13 @@
   "AcAd3h",
   "AcAhJd",
   "AcKhJd",
+  "AcTd6d",
   "Ad7d4d",
+  "Ad7d4h",
   "Ad8d7d",
   "AdJs9h",
   "AdQd6d",
+  "AdQs9s",
   "Ah5c3d",
   "Ah9c9s",
   "AhAs3d",
@@ -47,6 +51,7 @@
   "AsKc8s",
   "AsKhKs",
   "AsQs4d",
+  "AsTs2h",
   "Jc5c4c",
   "JcJs9h",
   "Kc7d5h",
