@@ -12,8 +12,8 @@ W=${FT_WORK:-/home/user/gto_ckpt/ft${ST}c}; mkdir -p $W; export FT_WORK=$W; D=da
 PY=python3; fail() { echo "STEP_FAIL $*"; exit 1; }
 bash tools/gto_fulltree/ft_preflight.sh $ST $K1 coord_solve --long || fail "preflight"
 commit() { git add -A "$D" && { git diff --cached --quiet || git commit -q -m "ft$ST $1"; } && git push -q origin HEAD:"$BR" || fail "push $1"; }
-# 1) collect k
-if [ ! -f $D/step$K/collect/report.json ] || ! grep -q '"complete": true' $D/step$K/collect/report.json; then
+# 1) collect k (3인 묶음 섞기 ft_3way.mix 가 $W/collect_s$K 작업 폴더를 읽는다 — 다른 세션(봇)이 collect 만 끝내고 이어서 넘기지 않았으면 report.json 은 있는데 작업 폴더가 없어 next_tables 가 죽는다. 그때는 다시 모은다(결과는 같다). 12-10 실제)
+if [ ! -f $D/step$K/collect/report.json ] || ! grep -q '"complete": true' $D/step$K/collect/report.json || [ ! -d $W/collect_s$K ]; then
   FT_PANEL_SET=bal $PY tools/gto_fulltree/ft60.py collect $K > $W/collect$K.log 2>&1 || fail "collect: $(tail -1 $W/collect$K.log)"
   grep -q '"complete": true' $D/step$K/collect/report.json || fail "collect incomplete: $(tail -1 $W/collect$K.log | cut -c1-120)"
   commit "step$K collect"
