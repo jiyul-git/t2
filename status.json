@@ -1,10 +1,10 @@
 {
  "schema": "lab_status_v1",
  "status": "error",
- "time": "2026-12-10T13:36:30Z",
+ "time": "2026-12-10T19:40:16Z",
  "host": "DESKTOP-FUUG7O5",
  "owner": "t2-lab",
- "uptime_h": 8.3,
+ "uptime_h": 14.4,
  "mode": "live",
  "code_release": "8763b06cd4",
  "code_sha": "8763b06cd",
@@ -26,7 +26,7 @@
   ]
  },
  "mem_avail_gb": null,
- "disk_free_gb": 53.1,
+ "disk_free_gb": 52.2,
  "paused": {
   "all": false,
   "stacks": []
@@ -39,15 +39,15 @@
    "started": "2026-12-10T13:15:17Z",
    "progress": "0/4 묶음",
    "cpu_idle_min": 6,
-   "file_idle_min": 4
+   "file_idle_min": 1
   },
   {
    "stack": "30",
    "step": 7,
    "unit": "board_4",
    "started": "2026-12-10T13:36:30Z",
-   "progress": "",
-   "cpu_idle_min": 0,
+   "progress": "0/4 묶음",
+   "cpu_idle_min": 11,
    "file_idle_min": 0
   }
  ],
@@ -56,7 +56,7 @@
    "phase": "boards",
    "why": "보드 번호 2/30 끝",
    "step": 7,
-   "coord_tip_age_h": 21.9,
+   "coord_tip_age_h": 1.0,
    "stall_streak": 0,
    "boards": {
     "1": {
@@ -67,7 +67,7 @@
       "s7_t30_A": "done",
       "s7_t39_A": "done"
      },
-     "tip_age_h": 0.4,
+     "tip_age_h": 6.5,
      "claim": null
     },
     "2": {
@@ -78,7 +78,7 @@
       "s7_t30_B": "done",
       "s7_t39_B": "done"
      },
-     "tip_age_h": 0.0,
+     "tip_age_h": 6.1,
      "claim": null
     },
     "3": {
@@ -95,13 +95,13 @@
     "4": {
      "done": false,
      "bundles": {
-      "s7_t06_B": "none",
+      "s7_t06_B": "partial",
       "s7_t12_B": "none",
       "s7_t13_B": "none",
       "s7_t22_B": "none"
      },
-     "tip_age_h": 72.1,
-     "claim": null
+     "tip_age_h": 0.3,
+     "claim": "t2-lab"
     },
     "5": {
      "done": false,
@@ -112,7 +112,7 @@
       "s7_t28_A": "none",
       "s7_t43_A": "none"
      },
-     "tip_age_h": 72.3,
+     "tip_age_h": 78.3,
      "claim": null
     },
     "6": {
@@ -124,7 +124,7 @@
       "s7_t28_B": "none",
       "s7_t43_B": "none"
      },
-     "tip_age_h": 71.5,
+     "tip_age_h": 77.5,
      "claim": null
     },
     "7": {
@@ -136,7 +136,7 @@
       "s7_t37_A": "none",
       "s7_t44_A": "none"
      },
-     "tip_age_h": 72.6,
+     "tip_age_h": 78.7,
      "claim": null
     },
     "8": {
@@ -148,7 +148,7 @@
       "s7_t37_B": "none",
       "s7_t44_B": "none"
      },
-     "tip_age_h": 70.8,
+     "tip_age_h": 76.9,
      "claim": null
     },
     "9": {
@@ -160,7 +160,7 @@
       "s7_t18_A": "none",
       "s7_t38_A": "none"
      },
-     "tip_age_h": 69.8,
+     "tip_age_h": 75.9,
      "claim": null
     },
     "10": {
@@ -172,7 +172,7 @@
       "s7_t18_B": "none",
       "s7_t38_B": "none"
      },
-     "tip_age_h": 71.8,
+     "tip_age_h": 77.9,
      "claim": null
     },
     "11": {
@@ -183,7 +183,7 @@
       "s7_t33_A": "none",
       "s7_t34_A": "none"
      },
-     "tip_age_h": 70.4,
+     "tip_age_h": 76.5,
      "claim": null
     },
     "12": {
@@ -194,7 +194,7 @@
       "s7_t33_B": "none",
       "s7_t34_B": "none"
      },
-     "tip_age_h": 71.3,
+     "tip_age_h": 77.4,
      "claim": null
     },
     "13": {
@@ -205,7 +205,7 @@
       "s7_t24_A": "none",
       "s7_t35_A": "none"
      },
-     "tip_age_h": 71.5,
+     "tip_age_h": 77.6,
      "claim": null
     },
     "14": {
@@ -216,7 +216,7 @@
       "s7_t24_B": "none",
       "s7_t35_B": "none"
      },
-     "tip_age_h": 69.9,
+     "tip_age_h": 75.9,
      "claim": null
     },
     "15": {
@@ -228,7 +228,7 @@
       "s7_t40_A": "none",
       "s7_t42_A": "none"
      },
-     "tip_age_h": 69.0,
+     "tip_age_h": 75.1,
      "claim": null
     },
     "16": {
@@ -240,7 +240,7 @@
       "s7_t40_B": "none",
       "s7_t42_B": "none"
      },
-     "tip_age_h": 65.3,
+     "tip_age_h": 71.3,
      "claim": null
     },
     "17": {
@@ -252,7 +252,7 @@
       "s7_t29_A": "none",
       "s7_t31_A": "none"
      },
-     "tip_age_h": 70.5,
+     "tip_age_h": 76.5,
      "claim": null
     },
     "18": {
@@ -264,7 +264,7 @@
       "s7_t29_B": "none",
       "s7_t31_B": "none"
      },
-     "tip_age_h": 69.4,
+     "tip_age_h": 75.4,
      "claim": null
     },
     "19": {
@@ -275,7 +275,7 @@
       "s7_t17_A": "none",
       "s7_t41_A": "none"
      },
-     "tip_age_h": 66.3,
+     "tip_age_h": 72.3,
      "claim": null
     },
     "20": {
@@ -286,7 +286,7 @@
       "s7_t17_B": "none",
       "s7_t41_B": "none"
      },
-     "tip_age_h": 66.3,
+     "tip_age_h": 72.3,
      "claim": null
     },
     "21": {
@@ -294,7 +294,7 @@
      "bundles": {
       "s7_w00_A": "none"
      },
-     "tip_age_h": 69.0,
+     "tip_age_h": 75.1,
      "claim": null
     },
     "22": {
@@ -302,7 +302,7 @@
      "bundles": {
       "s7_w01_A": "none"
      },
-     "tip_age_h": 67.7,
+     "tip_age_h": 73.7,
      "claim": null
     },
     "23": {
@@ -310,7 +310,7 @@
      "bundles": {
       "s7_w02_A": "none"
      },
-     "tip_age_h": 68.9,
+     "tip_age_h": 74.9,
      "claim": null
     },
     "24": {
@@ -318,7 +318,7 @@
      "bundles": {
       "s7_w03_A": "none"
      },
-     "tip_age_h": 65.5,
+     "tip_age_h": 71.5,
      "claim": null
     },
     "25": {
@@ -326,7 +326,7 @@
      "bundles": {
       "s7_w04_A": "none"
      },
-     "tip_age_h": 67.3,
+     "tip_age_h": 73.4,
      "claim": null
     },
     "26": {
@@ -334,7 +334,7 @@
      "bundles": {
       "s7_w05_A": "none"
      },
-     "tip_age_h": 68.1,
+     "tip_age_h": 74.2,
      "claim": null
     },
     "27": {
@@ -342,7 +342,7 @@
      "bundles": {
       "s7_w06_A": "none"
      },
-     "tip_age_h": 65.1,
+     "tip_age_h": 71.1,
      "claim": null
     },
     "28": {
@@ -350,7 +350,7 @@
      "bundles": {
       "s7_w07_A": "none"
      },
-     "tip_age_h": 66.0,
+     "tip_age_h": 72.1,
      "claim": null
     },
     "29": {
@@ -358,7 +358,7 @@
      "bundles": {
       "s7_w08_A": "none"
      },
-     "tip_age_h": 68.0,
+     "tip_age_h": 74.0,
      "claim": null
     },
     "30": {
@@ -366,7 +366,7 @@
      "bundles": {
       "s7_w09_A": "none"
      },
-     "tip_age_h": 65.2,
+     "tip_age_h": 71.2,
      "claim": null
     }
    }
@@ -375,7 +375,7 @@
    "phase": "collect",
    "why": "묶음 전부 끝 → collect",
    "step": 6,
-   "coord_tip_age_h": 192.1,
+   "coord_tip_age_h": 198.1,
    "stall_streak": 0,
    "boards": {
     "1": {
@@ -386,7 +386,7 @@
       "s6_t20_A": "done",
       "s6_t30_A": "done"
      },
-     "tip_age_h": 8.3,
+     "tip_age_h": 14.3,
      "claim": null
     },
     "2": {
@@ -397,7 +397,7 @@
       "s6_t20_B": "done",
       "s6_t30_B": "done"
      },
-     "tip_age_h": 6.3,
+     "tip_age_h": 12.3,
      "claim": null
     },
     "3": {
@@ -408,7 +408,7 @@
       "s6_t21_A": "done",
       "s6_t31_A": "done"
      },
-     "tip_age_h": 5.4,
+     "tip_age_h": 11.5,
      "claim": null
     },
     "4": {
@@ -419,7 +419,7 @@
       "s6_t21_B": "done",
       "s6_t31_B": "done"
      },
-     "tip_age_h": 6.1,
+     "tip_age_h": 12.2,
      "claim": null
     },
     "5": {
@@ -430,7 +430,7 @@
       "s6_t22_A": "done",
       "s6_t32_A": "done"
      },
-     "tip_age_h": 6.4,
+     "tip_age_h": 12.4,
      "claim": null
     },
     "6": {
@@ -441,7 +441,7 @@
       "s6_t22_B": "done",
       "s6_t32_B": "done"
      },
-     "tip_age_h": 8.0,
+     "tip_age_h": 14.1,
      "claim": null
     },
     "7": {
@@ -452,7 +452,7 @@
       "s6_t23_A": "done",
       "s6_t33_A": "done"
      },
-     "tip_age_h": 8.0,
+     "tip_age_h": 14.1,
      "claim": null
     },
     "8": {
@@ -463,7 +463,7 @@
       "s6_t23_B": "done",
       "s6_t33_B": "done"
      },
-     "tip_age_h": 9.1,
+     "tip_age_h": 15.2,
      "claim": null
     },
     "9": {
@@ -474,7 +474,7 @@
       "s6_t24_A": "done",
       "s6_t34_A": "done"
      },
-     "tip_age_h": 10.2,
+     "tip_age_h": 16.2,
      "claim": null
     },
     "10": {
@@ -485,7 +485,7 @@
       "s6_t24_B": "done",
       "s6_t34_B": "done"
      },
-     "tip_age_h": 8.8,
+     "tip_age_h": 14.9,
      "claim": null
     },
     "11": {
@@ -495,7 +495,7 @@
       "s6_t15_A": "done",
       "s6_t25_A": "done"
      },
-     "tip_age_h": 6.4,
+     "tip_age_h": 12.4,
      "claim": null
     },
     "12": {
@@ -505,7 +505,7 @@
       "s6_t15_B": "done",
       "s6_t25_B": "done"
      },
-     "tip_age_h": 9.1,
+     "tip_age_h": 15.2,
      "claim": null
     },
     "13": {
@@ -515,7 +515,7 @@
       "s6_t16_A": "done",
       "s6_t26_A": "done"
      },
-     "tip_age_h": 8.7,
+     "tip_age_h": 14.7,
      "claim": null
     },
     "14": {
@@ -525,7 +525,7 @@
       "s6_t16_B": "done",
       "s6_t26_B": "done"
      },
-     "tip_age_h": 9.0,
+     "tip_age_h": 15.1,
      "claim": null
     },
     "15": {
@@ -535,7 +535,7 @@
       "s6_t17_A": "done",
       "s6_t27_A": "done"
      },
-     "tip_age_h": 5.9,
+     "tip_age_h": 12.0,
      "claim": null
     },
     "16": {
@@ -545,7 +545,7 @@
       "s6_t17_B": "done",
       "s6_t27_B": "done"
      },
-     "tip_age_h": 9.3,
+     "tip_age_h": 15.3,
      "claim": null
     },
     "17": {
@@ -555,7 +555,7 @@
       "s6_t18_A": "done",
       "s6_t28_A": "done"
      },
-     "tip_age_h": 1.1,
+     "tip_age_h": 3.3,
      "claim": null
     },
     "18": {
@@ -565,7 +565,7 @@
       "s6_t18_B": "done",
       "s6_t28_B": "done"
      },
-     "tip_age_h": 1.4,
+     "tip_age_h": 0.3,
      "claim": null
     },
     "19": {
@@ -575,7 +575,7 @@
       "s6_t19_A": "done",
       "s6_t29_A": "done"
      },
-     "tip_age_h": 6.0,
+     "tip_age_h": 12.0,
      "claim": null
     },
     "20": {
@@ -585,39 +585,970 @@
       "s6_t19_B": "done",
       "s6_t29_B": "done"
      },
-     "tip_age_h": 8.1,
+     "tip_age_h": 14.2,
      "claim": null
     }
    }
   },
   "60": {
-   "phase": "next_tables",
-   "why": "단계 9 판정 continue → 단계 10 표 만들기",
-   "step": 9,
-   "coord_tip_age_h": 0.9,
-   "stall_streak": 0,
-   "verdict": {
-    "step": 9,
-    "status": "continue",
-    "reasons": [
-     "미통과: D≤U 69/80 자리, A·B 복제 80/80 → 다음 표(next_tables)로 다음 단계"
-    ],
-    "warnings": [],
-    "pass_D_le_U": "69/80",
-    "dou_median": 0.5058075322314587,
-    "dM_vs_prev_median": 0.5871789192419103,
-    "needs_confirmation": [
-     "NC-1",
-     "NC-2"
-    ]
-   }
+   "phase": "solve",
+   "why": "단계 10 표는 있음, 트리 풀이 없음",
+   "step": 10,
+   "coord_tip_age_h": 1.0,
+   "stall_streak": 0
   },
   "100": {
-   "phase": "solve",
-   "why": "단계 2 표는 있음, 트리 풀이 없음",
+   "phase": "boards",
+   "why": "보드 번호 0/118 끝",
    "step": 2,
-   "coord_tip_age_h": 82.1,
-   "stall_streak": 0
+   "coord_tip_age_h": 1.0,
+   "stall_streak": 0,
+   "boards": {
+    "1": {
+     "done": false,
+     "bundles": {
+      "s2_t00_A": "partial"
+     },
+     "tip_age_h": 0.7,
+     "claim": "worker-gha-48599914616-11"
+    },
+    "2": {
+     "done": false,
+     "bundles": {
+      "s2_t00_B": "partial"
+     },
+     "tip_age_h": 1.1,
+     "claim": "worker-gha-48599914616-2"
+    },
+    "3": {
+     "done": false,
+     "bundles": {
+      "s2_t01_A": "partial"
+     },
+     "tip_age_h": 0.1,
+     "claim": "worker-gha-48599914616-16"
+    },
+    "4": {
+     "done": false,
+     "bundles": {
+      "s2_t01_B": "partial"
+     },
+     "tip_age_h": 0.3,
+     "claim": "worker-gha-48599914616-19"
+    },
+    "5": {
+     "done": false,
+     "bundles": {
+      "s2_t02_A": "partial"
+     },
+     "tip_age_h": 0.2,
+     "claim": "worker-gha-48599914616-4"
+    },
+    "6": {
+     "done": false,
+     "bundles": {
+      "s2_t02_B": "partial"
+     },
+     "tip_age_h": 0.3,
+     "claim": "worker-gha-48599914616-7"
+    },
+    "7": {
+     "done": false,
+     "bundles": {
+      "s2_t03_A": "partial"
+     },
+     "tip_age_h": 0.2,
+     "claim": "worker-gha-48599914616-18"
+    },
+    "8": {
+     "done": false,
+     "bundles": {
+      "s2_t03_B": "partial"
+     },
+     "tip_age_h": 0.2,
+     "claim": "worker-gha-48599914616-20"
+    },
+    "9": {
+     "done": false,
+     "bundles": {
+      "s2_t04_A": "partial"
+     },
+     "tip_age_h": 0.4,
+     "claim": "worker-gha-48599914616-13"
+    },
+    "10": {
+     "done": false,
+     "bundles": {
+      "s2_t04_B": "partial"
+     },
+     "tip_age_h": 0.1,
+     "claim": "worker-gha-48599914616-12"
+    },
+    "11": {
+     "done": false,
+     "bundles": {
+      "s2_t05_A": "partial"
+     },
+     "tip_age_h": 0.0,
+     "claim": "worker-gha-48599914616-15"
+    },
+    "12": {
+     "done": false,
+     "bundles": {
+      "s2_t05_B": "partial"
+     },
+     "tip_age_h": 0.0,
+     "claim": "worker-gha-48599914616-5"
+    },
+    "13": {
+     "done": false,
+     "bundles": {
+      "s2_t06_A": "partial"
+     },
+     "tip_age_h": 0.0,
+     "claim": "worker-gha-48599914616-14"
+    },
+    "14": {
+     "done": false,
+     "bundles": {
+      "s2_t06_B": "none"
+     },
+     "tip_age_h": 613.3,
+     "claim": "worker-gha-48599914616-9"
+    },
+    "15": {
+     "done": false,
+     "bundles": {
+      "s2_t07_A": "none"
+     },
+     "tip_age_h": 609.5,
+     "claim": null
+    },
+    "16": {
+     "done": false,
+     "bundles": {
+      "s2_t07_B": "none"
+     },
+     "tip_age_h": 614.3,
+     "claim": null
+    },
+    "17": {
+     "done": false,
+     "bundles": {
+      "s2_t08_A": "none"
+     },
+     "tip_age_h": 614.4,
+     "claim": null
+    },
+    "18": {
+     "done": false,
+     "bundles": {
+      "s2_t08_B": "none"
+     },
+     "tip_age_h": 610.3,
+     "claim": null
+    },
+    "19": {
+     "done": false,
+     "bundles": {
+      "s2_t26_A": "none"
+     },
+     "tip_age_h": 610.8,
+     "claim": null
+    },
+    "20": {
+     "done": false,
+     "bundles": {
+      "s2_t26_B": "none"
+     },
+     "tip_age_h": 612.1,
+     "claim": null
+    },
+    "21": {
+     "done": false,
+     "bundles": {
+      "s2_t46_A": "none"
+     },
+     "tip_age_h": 607.8,
+     "claim": null
+    },
+    "22": {
+     "done": false,
+     "bundles": {
+      "s2_t46_B": "none"
+     },
+     "tip_age_h": 609.1,
+     "claim": null
+    },
+    "23": {
+     "done": false,
+     "bundles": {
+      "s2_t09_A": "none"
+     },
+     "tip_age_h": 614.3,
+     "claim": null
+    },
+    "24": {
+     "done": false,
+     "bundles": {
+      "s2_t09_B": "none"
+     },
+     "tip_age_h": 607.0,
+     "claim": null
+    },
+    "25": {
+     "done": false,
+     "bundles": {
+      "s2_t10_A": "none"
+     },
+     "tip_age_h": 609.8,
+     "claim": null
+    },
+    "26": {
+     "done": false,
+     "bundles": {
+      "s2_t10_B": "none"
+     },
+     "tip_age_h": 615.4,
+     "claim": null
+    },
+    "27": {
+     "done": false,
+     "bundles": {
+      "s2_t11_A": "none"
+     },
+     "tip_age_h": 616.8,
+     "claim": null
+    },
+    "28": {
+     "done": false,
+     "bundles": {
+      "s2_t11_B": "none"
+     },
+     "tip_age_h": 609.6,
+     "claim": null
+    },
+    "29": {
+     "done": false,
+     "bundles": {
+      "s2_t12_A": "none"
+     },
+     "tip_age_h": 619.4,
+     "claim": null
+    },
+    "30": {
+     "done": false,
+     "bundles": {
+      "s2_t12_B": "none"
+     },
+     "tip_age_h": 608.0,
+     "claim": null
+    },
+    "31": {
+     "done": false,
+     "bundles": {
+      "s2_t13_A": "none"
+     },
+     "tip_age_h": 614.3,
+     "claim": null
+    },
+    "32": {
+     "done": false,
+     "bundles": {
+      "s2_t13_B": "none"
+     },
+     "tip_age_h": 616.0,
+     "claim": null
+    },
+    "33": {
+     "done": false,
+     "bundles": {
+      "s2_t14_A": "none"
+     },
+     "tip_age_h": 619.9,
+     "claim": null
+    },
+    "34": {
+     "done": false,
+     "bundles": {
+      "s2_t14_B": "none"
+     },
+     "tip_age_h": 619.4,
+     "claim": null
+    },
+    "35": {
+     "done": false,
+     "bundles": {
+      "s2_t15_A": "none"
+     },
+     "tip_age_h": 609.5,
+     "claim": null
+    },
+    "36": {
+     "done": false,
+     "bundles": {
+      "s2_t15_B": "none"
+     },
+     "tip_age_h": 609.2,
+     "claim": null
+    },
+    "37": {
+     "done": false,
+     "bundles": {
+      "s2_t16_A": "none"
+     },
+     "tip_age_h": 615.7,
+     "claim": null
+    },
+    "38": {
+     "done": false,
+     "bundles": {
+      "s2_t16_B": "none"
+     },
+     "tip_age_h": 615.9,
+     "claim": null
+    },
+    "39": {
+     "done": false,
+     "bundles": {
+      "s2_t17_A": "none"
+     },
+     "tip_age_h": 613.6,
+     "claim": null
+    },
+    "40": {
+     "done": false,
+     "bundles": {
+      "s2_t17_B": "none"
+     },
+     "tip_age_h": 615.4,
+     "claim": null
+    },
+    "41": {
+     "done": false,
+     "bundles": {
+      "s2_t18_A": "none"
+     },
+     "tip_age_h": 609.6,
+     "claim": null
+    },
+    "42": {
+     "done": false,
+     "bundles": {
+      "s2_t18_B": "none"
+     },
+     "tip_age_h": 606.7,
+     "claim": null
+    },
+    "43": {
+     "done": false,
+     "bundles": {
+      "s2_t19_A": "none"
+     },
+     "tip_age_h": 608.6,
+     "claim": null
+    },
+    "44": {
+     "done": false,
+     "bundles": {
+      "s2_t19_B": "none"
+     },
+     "tip_age_h": 607.5,
+     "claim": null
+    },
+    "45": {
+     "done": false,
+     "bundles": {
+      "s2_t20_A": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "46": {
+     "done": false,
+     "bundles": {
+      "s2_t20_B": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "47": {
+     "done": false,
+     "bundles": {
+      "s2_t21_A": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "48": {
+     "done": false,
+     "bundles": {
+      "s2_t21_B": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "49": {
+     "done": false,
+     "bundles": {
+      "s2_t22_A": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "50": {
+     "done": false,
+     "bundles": {
+      "s2_t22_B": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "51": {
+     "done": false,
+     "bundles": {
+      "s2_t23_A": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "52": {
+     "done": false,
+     "bundles": {
+      "s2_t23_B": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "53": {
+     "done": false,
+     "bundles": {
+      "s2_t24_A": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "54": {
+     "done": false,
+     "bundles": {
+      "s2_t24_B": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "55": {
+     "done": false,
+     "bundles": {
+      "s2_t25_A": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "56": {
+     "done": false,
+     "bundles": {
+      "s2_t25_B": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "57": {
+     "done": false,
+     "bundles": {
+      "s2_t27_A": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "58": {
+     "done": false,
+     "bundles": {
+      "s2_t27_B": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "59": {
+     "done": false,
+     "bundles": {
+      "s2_t28_A": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "60": {
+     "done": false,
+     "bundles": {
+      "s2_t28_B": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "61": {
+     "done": false,
+     "bundles": {
+      "s2_t29_A": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "62": {
+     "done": false,
+     "bundles": {
+      "s2_t29_B": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "63": {
+     "done": false,
+     "bundles": {
+      "s2_t30_A": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "64": {
+     "done": false,
+     "bundles": {
+      "s2_t30_B": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "65": {
+     "done": false,
+     "bundles": {
+      "s2_t31_A": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "66": {
+     "done": false,
+     "bundles": {
+      "s2_t31_B": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "67": {
+     "done": false,
+     "bundles": {
+      "s2_t32_A": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "68": {
+     "done": false,
+     "bundles": {
+      "s2_t32_B": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "69": {
+     "done": false,
+     "bundles": {
+      "s2_t33_A": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "70": {
+     "done": false,
+     "bundles": {
+      "s2_t33_B": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "71": {
+     "done": false,
+     "bundles": {
+      "s2_t34_A": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "72": {
+     "done": false,
+     "bundles": {
+      "s2_t34_B": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "73": {
+     "done": false,
+     "bundles": {
+      "s2_t35_A": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "74": {
+     "done": false,
+     "bundles": {
+      "s2_t35_B": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "75": {
+     "done": false,
+     "bundles": {
+      "s2_t36_A": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "76": {
+     "done": false,
+     "bundles": {
+      "s2_t36_B": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "77": {
+     "done": false,
+     "bundles": {
+      "s2_t37_A": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "78": {
+     "done": false,
+     "bundles": {
+      "s2_t37_B": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "79": {
+     "done": false,
+     "bundles": {
+      "s2_t38_A": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "80": {
+     "done": false,
+     "bundles": {
+      "s2_t38_B": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "81": {
+     "done": false,
+     "bundles": {
+      "s2_t39_A": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "82": {
+     "done": false,
+     "bundles": {
+      "s2_t39_B": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "83": {
+     "done": false,
+     "bundles": {
+      "s2_t40_A": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "84": {
+     "done": false,
+     "bundles": {
+      "s2_t40_B": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "85": {
+     "done": false,
+     "bundles": {
+      "s2_t41_A": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "86": {
+     "done": false,
+     "bundles": {
+      "s2_t41_B": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "87": {
+     "done": false,
+     "bundles": {
+      "s2_t42_A": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "88": {
+     "done": false,
+     "bundles": {
+      "s2_t42_B": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "89": {
+     "done": false,
+     "bundles": {
+      "s2_t43_A": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "90": {
+     "done": false,
+     "bundles": {
+      "s2_t43_B": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "91": {
+     "done": false,
+     "bundles": {
+      "s2_t44_A": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "92": {
+     "done": false,
+     "bundles": {
+      "s2_t44_B": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "93": {
+     "done": false,
+     "bundles": {
+      "s2_t45_A": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "94": {
+     "done": false,
+     "bundles": {
+      "s2_t45_B": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "95": {
+     "done": false,
+     "bundles": {
+      "s2_t47_A": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "96": {
+     "done": false,
+     "bundles": {
+      "s2_t47_B": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "97": {
+     "done": false,
+     "bundles": {
+      "s2_t48_A": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "98": {
+     "done": false,
+     "bundles": {
+      "s2_t48_B": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "99": {
+     "done": false,
+     "bundles": {
+      "s2_t49_A": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "100": {
+     "done": false,
+     "bundles": {
+      "s2_t49_B": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "101": {
+     "done": false,
+     "bundles": {
+      "s2_t50_A": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "102": {
+     "done": false,
+     "bundles": {
+      "s2_t50_B": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "103": {
+     "done": false,
+     "bundles": {
+      "s2_t51_A": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "104": {
+     "done": false,
+     "bundles": {
+      "s2_t51_B": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "105": {
+     "done": false,
+     "bundles": {
+      "s2_t52_A": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "106": {
+     "done": false,
+     "bundles": {
+      "s2_t52_B": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "107": {
+     "done": false,
+     "bundles": {
+      "s2_t53_A": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "108": {
+     "done": false,
+     "bundles": {
+      "s2_t53_B": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "109": {
+     "done": false,
+     "bundles": {
+      "s2_w00_A": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "110": {
+     "done": false,
+     "bundles": {
+      "s2_w01_A": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "111": {
+     "done": false,
+     "bundles": {
+      "s2_w02_A": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "112": {
+     "done": false,
+     "bundles": {
+      "s2_w03_A": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "113": {
+     "done": false,
+     "bundles": {
+      "s2_w04_A": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "114": {
+     "done": false,
+     "bundles": {
+      "s2_w05_A": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "115": {
+     "done": false,
+     "bundles": {
+      "s2_w06_A": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "116": {
+     "done": false,
+     "bundles": {
+      "s2_w07_A": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "117": {
+     "done": false,
+     "bundles": {
+      "s2_w08_A": "none"
+     },
+     "tip_age_h": null,
+     "claim": null
+    },
+    "118": {
+     "done": false,
+     "bundles": {
+      "s2_w09_A": "none"
+     },
+     "tip_age_h": null,
+     "claim": "worker-cloud-c01"
+    }
+   }
   }
  },
  "alerts": [
@@ -626,8 +1557,8 @@
    "severity": "error",
    "key": "959ad19f5c",
    "msg": "봇 코드 업데이트 실패(이전 버전 유지): Command '['/usr/bin/python3', '/home/user/t2lab/releases/959ad19f5c/tools/gto_fulltree/lab_autopilot/autopilot.py', 'selfcheck']' timed out after 900 seconds",
-   "since": "2026-12-10T13:36:30Z",
-   "last": "2026-12-10T13:36:30Z",
+   "since": "2026-12-10T19:40:16Z",
+   "last": "2026-12-10T19:40:16Z",
    "count": 1,
    "ctx": {}
   },
@@ -642,7 +1573,6 @@
    "ctx": {},
    "log_file": "main.log",
    "log_tail": [
-    "12-07 17:48:53 ft60 보드 23: 시작/재개 — 남은 묶음 ['s9_t06_A']",
     "12-07 17:58:39 끝: ('60', 9, 'board_22')",
     "12-07 17:59:57 시작: 스택 60 단계 9 board_24 (새로)",
     "12-07 18:00:22 ft60 보드 24: 시작/재개 — 남은 묶음 ['s9_t06_B']",
@@ -841,7 +1771,8 @@
     "12-10 22:15:17 시작: 스택 30 단계 7 board_3 (이어서(내 것))",
     "12-10 22:15:38 ft30 보드 3: 시작/재개 — 남은 묶음 ['s7_t06_A', 's7_t12_A', 's7_t13_A', 's7_t22_A']",
     "12-10 22:36:00 끝: ('30', 7, 'board_2')",
-    "12-10 22:36:30 시작: 스택 30 단계 7 board_4 (이어서(내 것))"
+    "12-10 22:36:30 시작: 스택 30 단계 7 board_4 (이어서(내 것))",
+    "12-10 22:36:50 ft30 보드 4: 시작/재개 — 남은 묶음 ['s7_t06_B', 's7_t12_B', 's7_t13_B', 's7_t22_B']"
    ]
   }
  ],
