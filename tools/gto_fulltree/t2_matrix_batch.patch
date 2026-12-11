@@ -1,0 +1,329 @@
+--- a/vendor/gtopen/crates/solver/examples/t2_cont_panel.rs
++++ b/vendor/gtopen/crates/solver/examples/t2_cont_panel.rs
+@@ -345,6 +345,7 @@
+         if std::env::var("T2_PANEL_MATRIX").ok().as_deref() == Some("1") {
+             let tm = Instant::now();
+             let mut per = Vec::new();
++            let batch = std::env::var("T2_MATRIX_BATCH").ok().as_deref() != Some("0");   // 2026-12-01: batched by default (bit-identical, checked on 3 boards); T2_MATRIX_BATCH=0 = old per-class loop
+             for p in 0..2 {
+                 let opp = &s.spot.hands[1 - p];
+                 let mut m: Vec<Vec<Option<f64>>> = vec![vec![None; NUM_CLASSES]; NUM_CLASSES];
+@@ -352,6 +353,8 @@
+                 let opp_pos = if p == 0 { pos[ip_i] } else { pos[oop_i] };
+                 let only_j: Option<Vec<usize>> = term["matrix_opp_classes"][opp_pos].as_array()
+                     .map(|v| v.iter().filter_map(|x| x.as_u64().map(|y| y as usize)).collect());
++                let mut js: Vec<usize> = Vec::new();
++                let mut ws: Vec<Vec<f32>> = Vec::new();
+                 for j in 0..NUM_CLASSES {
+                     if let Some(o) = &only_j {
+                         if !o.contains(&j) {
+@@ -362,10 +365,26 @@
+                     if w.iter().all(|&x| x == 0.0) {
+                         continue;
+                     }
+-                    let c = s.traverse_avg(0, p, &w, Dealt::default());
+-                    let v = class_values_vs(&s, p, &c, &w);
+-                    for h in 0..NUM_CLASSES {
+-                        m[h][j] = v[h];
++                    if !batch {
++                        let c = s.traverse_avg(0, p, &w, Dealt::default());
++                        let v = class_values_vs(&s, p, &c, &w);
++                        for h in 0..NUM_CLASSES {
++                            m[h][j] = v[h];
++                        }
++                    }
++                    js.push(j);
++                    ws.push(w);
++                }
++                if batch {
++                    let nh = s.spot.hands[p].len();
++                    let cols: Vec<mx::Col> = ws.iter().map(|w| w.iter().enumerate().filter(|&(_, &x)| x != 0.0).map(|(k, &x)| (k as u32, x)).collect()).collect();
++                    let mut outb = vec![0f32; cols.len() * nh];
++                    mx::Ctx::new(&s, p).walk(0, &cols, Dealt::default(), &mut outb);
++                    for (q, (&j, w)) in js.iter().zip(&ws).enumerate() {
++                        let v = class_values_vs(&s, p, &outb[q * nh..(q + 1) * nh], w);
++                        for h in 0..NUM_CLASSES {
++                            m[h][j] = v[h];
++                        }
+                     }
+                 }
+                 per.push(serde_json::json!({"position": if p == 0 { pos[oop_i] } else { pos[ip_i] }, "matrix": m}));
+@@ -402,3 +421,278 @@
+     }
+     Ok(())
+ }
++
++// ---- batched matrix evaluation (default; T2_MATRIX_BATCH=0 for the old loop, 2026-12-01): one walk of the tree evaluates every opponent class
++// column at once. Same arithmetic, same order, per column as Solver::traverse_avg with an indicator reach (the strategy
++// normalisation is shared across columns; zero opponent combos are skipped, adding +0.0 never changes an f64/f32 sum).
++mod mx {
++    use solver::game::Dealt;
++    use solver::tree::{KIND_ACTION, KIND_CHANCE, KIND_TERM_FOLD, KIND_TERM_SHOWDOWN, SENTINEL};
++    use solver::Solver;
++    use std::cell::RefCell;
++    use std::collections::HashMap;
++
++    /// one opponent column: (opponent hand index ascending, reach)
++    pub type Col = Vec<(u32, f32)>;
++
++    pub struct Ctx<'a> {
++        pub s: &'a Solver,
++        pub p: usize,
++        nh: usize,
++        nh_o: usize,
++        pos: RefCell<HashMap<usize, Vec<u32>>>,
++        dense: RefCell<Vec<f32>>,
++    }
++
++    impl<'a> Ctx<'a> {
++        pub fn new(s: &'a Solver, p: usize) -> Self {
++            let nh = s.spot.hands[p].len();
++            let nh_o = s.spot.hands[1 - p].len();
++            Ctx { s, p, nh, nh_o, pos: RefCell::new(HashMap::new()), dense: RefCell::new(vec![0f32; nh_o]) }
++        }
++
++        /// out: cols.len() * nh, zeroed by the caller; column c at out[c*nh..(c+1)*nh]
++        pub fn walk(&self, node_idx: u32, cols: &[Col], dealt: Dealt, out: &mut [f32]) {
++            let nh = self.nh;
++            let active: Vec<usize> = (0..cols.len()).filter(|&c| !cols[c].iter().all(|&(_, r)| r <= 0.0)).collect();
++            if active.is_empty() {
++                return;
++            }
++            let spot = &*self.s.spot;
++            let p = self.p;
++            let node = &spot.tree.nodes[node_idx as usize];
++            match node.kind {
++                KIND_TERM_FOLD => {
++                    let amount = if node.player as usize == p { node.t_lose } else { node.t_win } as f32;
++                    let hands_opp = &spot.hands[1 - p];
++                    let mut dense = self.dense.borrow_mut();
++                    for &c in &active {
++                        let col = &cols[c];
++                        let mut t = 0f64;
++                        let mut s = [0f64; 52];
++                        for &(j, r) in col {
++                            dense[j as usize] = r;
++                            let h = &hands_opp[j as usize];
++                            let r = r as f64;
++                            t += r;
++                            s[h.c1 as usize] += r;
++                            s[h.c2 as usize] += r;
++                        }
++                        let o = &mut out[c * nh..(c + 1) * nh];
++                        for (i, h) in spot.hands[p].iter().enumerate() {
++                            let same = spot.same_combo[p][i];
++                            let same_r = if same != SENTINEL { dense[same as usize] } else { 0.0 };
++                            let valid = (t - s[h.c1 as usize] - s[h.c2 as usize]) as f32 + same_r;
++                            o[i] = amount * valid;
++                        }
++                        for &(j, _) in col {
++                            dense[j as usize] = 0.0;
++                        }
++                    }
++                }
++                KIND_TERM_SHOWDOWN => {
++                    let eval = spot.river.get(&dealt);
++                    let mine = &eval.sorted[p];
++                    let opps = &eval.sorted[1 - p];
++                    let key = eval as *const _ as usize;
++                    let mut cache = self.pos.borrow_mut();
++                    let pos = cache.entry(key).or_insert_with(|| {
++                        let mut v = vec![u32::MAX; self.nh_o];
++                        for (k, &(_, j)) in opps.iter().enumerate() {
++                            v[j as usize] = k as u32;
++                        }
++                        v
++                    });
++                    let hands_opp = &spot.hands[1 - p];
++                    let (win, lose, tie) = (node.t_win as f32, node.t_lose as f32, node.t_tie as f32);
++                    let mut dense = self.dense.borrow_mut();
++                    let mut sp: Vec<(u32, u32, f32)> = Vec::new();
++                    for &c in &active {
++                        let col = &cols[c];
++                        for &(j, r) in col {
++                            dense[j as usize] = r;
++                        }
++                        sp.clear();
++                        for &(j, r) in col {
++                            let k = pos[j as usize];
++                            if k != u32::MAX {
++                                sp.push((k, j, r));
++                            }
++                        }
++                        sp.sort_unstable_by_key(|x| x.0);
++                        let mut t_all = 0f64;
++                        let mut s_all = [0f64; 52];
++                        for &(_, j, r) in sp.iter() {
++                            let h = &hands_opp[j as usize];
++                            let r = r as f64;
++                            t_all += r;
++                            s_all[h.c1 as usize] += r;
++                            s_all[h.c2 as usize] += r;
++                        }
++                        let o = &mut out[c * nh..(c + 1) * nh];
++                        {
++                            let mut t = 0f64;
++                            let mut s = [0f64; 52];
++                            let mut q = 0usize;
++                            for &(stren, i) in mine {
++                                while q < sp.len() && opps[sp[q].0 as usize].0 < stren {
++                                    let (_, j, r) = sp[q];
++                                    let h = &hands_opp[j as usize];
++                                    let r = r as f64;
++                                    t += r;
++                                    s[h.c1 as usize] += r;
++                                    s[h.c2 as usize] += r;
++                                    q += 1;
++                                }
++                                let h = &spot.hands[p][i as usize];
++                                o[i as usize] = (t - s[h.c1 as usize] - s[h.c2 as usize]) as f32;
++                            }
++                        }
++                        {
++                            let mut t = 0f64;
++                            let mut s = [0f64; 52];
++                            let mut q = sp.len();
++                            for k in (0..mine.len()).rev() {
++                                let (stren, i) = mine[k];
++                                while q > 0 && opps[sp[q - 1].0 as usize].0 > stren {
++                                    q -= 1;
++                                    let (_, j, r) = sp[q];
++                                    let h = &hands_opp[j as usize];
++                                    let r = r as f64;
++                                    t += r;
++                                    s[h.c1 as usize] += r;
++                                    s[h.c2 as usize] += r;
++                                }
++                                let h = &spot.hands[p][i as usize];
++                                let higher = (t - s[h.c1 as usize] - s[h.c2 as usize]) as f32;
++                                let same = spot.same_combo[p][i as usize];
++                                let same_r = if same != SENTINEL { dense[same as usize] } else { 0.0 };
++                                let valid = (t_all - s_all[h.c1 as usize] - s_all[h.c2 as usize]) as f32 + same_r;
++                                let lo = o[i as usize];
++                                let ti = valid - lo - higher;
++                                o[i as usize] = win * lo + lose * higher + tie * ti;
++                            }
++                        }
++                        for &(j, _) in col {
++                            dense[j as usize] = 0.0;
++                        }
++                    }
++                }
++                KIND_CHANCE => {
++                    let divisor = (46 - node.street as i32) as f32;
++                    let mut cards: Vec<u8> = Vec::new();
++                    for c in 0..52u8 {
++                        if spot.tree.children[node.children_start as usize + c as usize] != SENTINEL && !dealt.contains(c) {
++                            cards.push(c);
++                        }
++                    }
++                    let mut rep_of = [255u8; 52];
++                    let mut perm_of = [0usize; 52];
++                    if self.s.use_isomorphism && spot.suit_perms.len() > 1 {
++                        let valid = spot.perms_fixing(&dealt);
++                        for &c in &cards {
++                            let mut rep = c;
++                            let mut k_rep = 0usize;
++                            for &k in &valid {
++                                let pc = solver::cards::permute_card(c, &spot.suit_perms[k]);
++                                if pc < rep {
++                                    rep = pc;
++                                    k_rep = k;
++                                }
++                            }
++                            rep_of[c as usize] = rep;
++                            perm_of[c as usize] = k_rep;
++                        }
++                    } else {
++                        for &c in &cards {
++                            rep_of[c as usize] = c;
++                        }
++                    }
++                    let hands_opp = &spot.hands[1 - p];
++                    let mut by_card: Vec<Option<Vec<f32>>> = vec![None; 52];
++                    for &c in &cards {
++                        if rep_of[c as usize] != c {
++                            continue;
++                        }
++                        let child = spot.tree.children[node.children_start as usize + c as usize];
++                        let cm = 1u64 << c;
++                        let ccols: Vec<Col> = cols.iter().map(|col| col.iter().copied().filter(|&(j, _)| hands_opp[j as usize].mask & cm == 0).collect()).collect();
++                        let mut co = vec![0f32; cols.len() * nh];
++                        self.walk(child, &ccols, dealt.push(c), &mut co);
++                        by_card[c as usize] = Some(co);
++                    }
++                    for &c in &cards {
++                        let rep = rep_of[c as usize];
++                        let co = by_card[rep as usize].as_ref().expect("orbit rep traversed");
++                        let cm = 1u64 << c;
++                        for &col in &active {
++                            let o = &mut out[col * nh..(col + 1) * nh];
++                            let ch = &co[col * nh..(col + 1) * nh];
++                            if c == rep {
++                                for (i, h) in spot.hands[p].iter().enumerate() {
++                                    if h.mask & cm == 0 {
++                                        o[i] += ch[i];
++                                    }
++                                }
++                            } else {
++                                let tbl = &spot.hand_perm[p][perm_of[c as usize]];
++                                for (i, h) in spot.hands[p].iter().enumerate() {
++                                    if h.mask & cm == 0 {
++                                        o[i] += ch[tbl[i] as usize];
++                                    }
++                                }
++                            }
++                        }
++                    }
++                    let inv = 1.0 / divisor;
++                    for &col in &active {
++                        for x in out[col * nh..(col + 1) * nh].iter_mut() {
++                            *x *= inv;
++                        }
++                    }
++                }
++                KIND_ACTION => {
++                    let na = node.num_children as usize;
++                    if node.player as usize == p {
++                        let mut sigma = vec![0f32; na * nh];
++                        self.s.average_strategy_into(node_idx, node, &mut sigma);
++                        let mut vals = vec![0f32; cols.len() * nh];
++                        for a in 0..na {
++                            let child = spot.tree.children[node.children_start as usize + a];
++                            vals.iter_mut().for_each(|x| *x = 0.0);
++                            self.walk(child, cols, dealt, &mut vals);
++                            let sig = &sigma[a * nh..(a + 1) * nh];
++                            for &col in &active {
++                                let o = &mut out[col * nh..(col + 1) * nh];
++                                let v = &vals[col * nh..(col + 1) * nh];
++                                for i in 0..nh {
++                                    o[i] += sig[i] * v[i];
++                                }
++                            }
++                        }
++                    } else {
++                        let nh_o = self.nh_o;
++                        let mut sigma = vec![0f32; na * nh_o];
++                        self.s.average_strategy_into(node_idx, node, &mut sigma);
++                        let mut vals = vec![0f32; cols.len() * nh];
++                        for a in 0..na {
++                            let sig = &sigma[a * nh_o..(a + 1) * nh_o];
++                            let ccols: Vec<Col> = cols.iter().map(|col| col.iter().map(|&(j, r)| (j, r * sig[j as usize])).collect()).collect();
++                            let child = spot.tree.children[node.children_start as usize + a];
++                            vals.iter_mut().for_each(|x| *x = 0.0);
++                            self.walk(child, &ccols, dealt, &mut vals);
++                            for &col in &active {
++                                let o = &mut out[col * nh..(col + 1) * nh];
++                                let v = &vals[col * nh..(col + 1) * nh];
++                                for i in 0..nh {
++                                    o[i] += v[i];
++                                }
++                            }
++                        }
++                    }
++                }
++                _ => unreachable!(),
++            }
++        }
++    }
++}
