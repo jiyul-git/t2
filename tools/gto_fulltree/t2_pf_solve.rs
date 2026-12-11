@@ -23,6 +23,10 @@ fn main() -> Result<(), String> {
     let every: u32 = std::env::var("T2_CHECKPOINT_EVERY").ok().and_then(|v| v.parse().ok()).unwrap_or(10).max(1);
     let eq = Arc::new(EquityTable::build(samples));
     let mut s = if std::path::Path::new(ck).exists() { PreflopSolver::load_game(ck, eq)? } else { PreflopSolver::new(cfg, eq)? };
+    // 12-10: 가지치기로 낡은 평균 전략(100bb gap 0.024 바닥) 제거 — 불러온 횟수가 T2_RESET_AVG_AT 이고 더 풀 때 한 번만 평균 합 0으로.
+    if let Some(at) = std::env::var("T2_RESET_AVG_AT").ok().and_then(|v| v.parse::<u32>().ok()) {
+        if s.iteration == at && iters > at { s.t2_reset_averages(); eprintln!("reset averages at {at}"); }
+    }
     let t0 = std::time::Instant::now();
     while s.iteration < iters {
         s.iterate();
