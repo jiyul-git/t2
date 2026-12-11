@@ -143,6 +143,47 @@ def term_json(e, line, stack, ante):
     return out
 
 
+FREEZE = os.environ.get('FT_FREEZE', '1') == '1'      # 사용자 12-10: 3단계 연속 D<=U 통과 끝점은 보드 계산에서 빼고 표 고정
+FREEZE_RUN = int(os.environ.get('FT_FREEZE_RUN', '3'))
+FREEZE_RANGE = float(os.environ.get('FT_FREEZE_RANGE', '0.10'))   # 양쪽 도착 콤보가 이보다 크게 바뀌면 다시 계산
+
+
+def _combos(tj):
+    """끝점 각 자리의 도착 콤보 수(그 자리 손패 범위 크기)."""
+    return {p['position']: float(sum(f * q for f, q in zip(p['class_keep_fraction'], PRIOR)) * 1326) for p in tj['players']}
+
+
+def _freeze_state(k):
+    """줄 → {'ok': 최근 FREEZE_RUN 단계 연속 통과(고정 포함), 'combos': 마지막으로 계산한 단계의 자리별 도착 콤보}. 직전 단계가 전부 통과면 None(이번은 전부 다시 계산해 확인)."""
+    reps = []
+    for kk in range(k - FREEZE_RUN, k):
+        f = os.path.join(D, 'step%d/collect/report.json' % kk)
+        if kk < 0 or not os.path.exists(f):
+            return {}
+        reps.append(json.load(open(f)))
+    last = reps[-1]
+    if all(s['pass_D_le_U'] for t in last['terminals'].values() for s in t['seats'].values()):
+        return None
+    st = {}
+    for i, r in enumerate(reps):
+        cur = {}
+        for t in r['terminals'].values():
+            cur[t['line']] = (all(s['pass_D_le_U'] for s in t['seats'].values()),
+                              {pos: s['opp_arriving_combos'] for pos, s in t['seats'].items()}, t)
+        for fz in r.get('frozen', []):
+            cur[fz['line']] = (True, fz['combos_last_computed_opp'], fz['entry'])
+        for line, (ok, cmb, ent) in cur.items():
+            if i == 0:
+                st[line] = {'ok': ok, 'opp': cmb, 'entry': ent}
+            elif line in st:
+                st[line]['ok'] = st[line]['ok'] and ok
+                st[line]['opp'], st[line]['entry'] = cmb, ent
+        for line in list(st):
+            if line not in cur:
+                del st[line]
+    return st
+
+
 def prepare(k, ck, dump, n=N_TERMS, sd=None):
     cfg = json.load(open(CFG))
     sd = sd or os.path.join(D, 'step%d' % k)
@@ -150,17 +191,30 @@ def prepare(k, ck, dump, n=N_TERMS, sd=None):
     hu = hu_terminals(dump)
     tot = sum(w for w, _ in hu)
     pick = hu[:n] if MIN_REACH is None else [x for x in hu if x[0] >= MIN_REACH]
+    if os.environ.get('FT_ONLY_SB') == '1':      # 사용자 12-10: SB 갈래(앞 사람 전부 폴드 뒤 SB 행동)만 — 블라인드 싸움 빠른 반복
+        pick = [x for x in hu if [a for a in x[1].split('|') if not a.endswith(':Fold')][0].startswith('SB:')]
     man = os.path.join(sd, 'tables/manifest.json')
     info = export(ck, [l for _, l in pick], os.path.join(WORK, 'step%d_export.jsonl' % k), man if os.path.exists(man) else None, static_matrix=True)
     import numpy as np
     np.savez_compressed(os.path.join(sd, 'static_matrix.npz'), **{'%d__%s' % (e['node'], x['position']): np.array(x['static_matrix'], dtype=np.float32).reshape(169, 169)
                                                                      for e in info for x in e['seats'] if x.get('static_matrix')})
     rows = []
+    fst = _freeze_state(k) if FREEZE else {}
+    frozen = []
     for j, ((w, line), e) in enumerate(zip(pick, info)):
         assert e['kind'] == 'pot_share', line
         tj = term_json(e, line, cfg['stack'], cfg['ante'])
         tf = os.path.join(sd, 'terms', 'term%02d.json' % j)
         json.dump(tj, open(tf, 'w'))
+        f0 = (fst or {}).get(line)
+        if f0 and f0['ok']:
+            cb = _combos(tj)     # 자리 pos 의 opp 콤보 = 상대 자리 콤보
+            now_opp = {pos: next(v for q, v in cb.items() if q != pos) for pos in cb}
+            chg = max(abs(now_opp[pos] - f0['opp'][pos]) / max(f0['opp'][pos], 1e-9) for pos in now_opp if pos in f0['opp'])
+            if chg <= FREEZE_RANGE:
+                frozen.append({'term': j, 'line': line, 'node': e['node'], 'reach': w, 'range_change': chg,
+                               'combos_last_computed_opp': f0['opp'], 'entry': f0['entry']})
+                continue
         for p in 'AB':
             rows.append({'bundle': 's%d_t%02d_%s' % (k, j, p), 'step': k, 'term': j, 'panel': p, 'matrix': 'matrix_opp_classes' in tj,
                          'reach': w, 'node': e['node'], 'line': line, 'term_file': os.path.relpath(tf, REPO), 'term_sha256': sha(tf),
@@ -195,7 +249,8 @@ def prepare(k, ck, dump, n=N_TERMS, sd=None):
         f.write('bundle\tsession\n')
         for bnd, i in sorted(assign, key=lambda x: (x[1], x[0])):
             f.write('%s\t%d\n' % (bnd, i))
-    summ = {'step': k, 'hu_terminals': len(hu), 'session_load_h': [round(x, 1) for x in load], 'picked': len(pick), 'picked_share_of_hu_mass': sum(w for w, _ in pick) / tot,
+    json.dump({'freeze': FREEZE, 'full_recheck': FREEZE and fst is None, 'frozen': frozen}, open(os.path.join(sd, 'frozen.json'), 'w'), indent=1)
+    summ = {'step': k, 'frozen_terms': len(frozen), 'hu_terminals': len(hu), 'session_load_h': [round(x, 1) for x in load], 'picked': len(pick), 'picked_share_of_hu_mass': sum(w for w, _ in pick) / tot,
             'hu_mass': tot, 'bundles': len(rows), 'matrix_terms': sum(1 for r in rows if r['matrix']) // 2,
             'ck_sha256': sha(ck), 'dump_sha256': sha(dump)}
     json.dump(summ, open(os.path.join(sd, 'prepare.json'), 'w'), indent=1)
@@ -264,6 +319,7 @@ if __name__ == '__main__':
 #   D = Σ_h w_h |V_A∪B − V_사용| / W, U = Σ w_h se_h / W (w = 클래스 콤보 × 도착 몫), 복제 |V_A − V_B| ≤ 2√(U_A²+U_B²),
 #   개정 8: 상대가 1콤보 미만으로 오는 자리 면제. 0단계는 통과로 치지 않는다(최소 1회 갱신).
 ALPHA, ALPHA_CYCLE = 0.5, 0.25
+BIAS_REPLACE = os.environ.get('FT_BIAS_REPLACE', '1') == '1'
 COMBOS = [6 if len(c) == 2 else 4 if c[2] == 's' else 12 for c in LAB]
 
 
@@ -487,6 +543,9 @@ def collect(k):
                 dM_prev = None
         rep['terminals'][str(j)] = {'node': node, 'line': tj['line'], 'matrix': matrix, 'sum_check': sumchk, 'dM_vs_prev_step': dM_prev, 'reach': next(float(r['reach']) for r in rows if int(r['term']) == j),
                                     'seats': seats, 'max_D_over_U': max((s['D_over_U'] or 0) for s in seats.values())}
+    ff = os.path.join(sd, 'frozen.json')
+    if os.path.exists(ff):
+        rep['frozen'] = json.load(open(ff))['frozen']      # 고정 끝점: 판정(C4)에 넣지 않음, next_tables 는 이전 표를 그대로 옮김
     complete = not missing
     rep.update({'complete': complete, 'pass_D_le_U144': ok1, 'pass_rep_values': ok2v})
     rep['decision'] = ('incomplete: %d bundles missing' % len(missing) if not complete else
@@ -528,6 +587,14 @@ def next_tables(k):
     hp = os.path.join(D, 'history.json')
     if os.path.exists(hp):
         hist = json.load(open(hp))
+    hsp = os.path.join(D, 'history_signed.json')      # 끝점별 첫 자리 signed(새 값 − 표) 기록 — 치우침 판단용
+    hsig = json.load(open(hsp)) if os.path.exists(hsp) else {}
+    if not hsig and k >= 2:                            # 처음 켤 때: 지난 단계 보고서에서 채운다
+        for kk in range(max(0, k - 3), k):
+            f_ = os.path.join(D, 'step%d/collect/report.json' % kk)
+            if os.path.exists(f_):
+                for t_ in json.load(open(f_))['terminals'].values():
+                    hsig.setdefault(str(t_['node']), []).append(list(t_['seats'].values())[0]['signed'])
     man = {'schema': 't2_hu_continuation_manifest_v1', 'tables': [], 'note': 'ft60 step %d tables from step %d' % (k + 1, k)}
     import numpy as np
     ab_dir = os.path.join(sd, 'collect/tables_AB')
@@ -539,7 +606,12 @@ def next_tables(k):
         h = hist.setdefault(str(node), [])
         h.append(tr['max_D_over_U'])
         cyc = len(h) >= 3 and h[-1] > 1 and (h[-3] - h[-2]) * (h[-2] - h[-1]) < 0
-        a = 1.0 if REPLACE else (ALPHA_CYCLE if cyc else ALPHA)
+        # 사용자 12-10: 새 계산값이 3단계 연속 같은 쪽으로 표를 벗어나고(부호 같음) 지금 D/U > 1 이면 오차가 아니라 표가 늦은 것 → 섞지 않고 새 값으로 교체
+        hs = hsig.setdefault(str(node), [])
+        sg_now = [s_['signed'] for s_ in tr['seats'].values()]
+        hs.append(sg_now[0] if sg_now else 0.0)
+        drift = BIAS_REPLACE and len(hs) >= 3 and (all(x > 0 for x in hs[-3:]) or all(x < 0 for x in hs[-3:])) and (tr['max_D_over_U'] or 0) > 1
+        a = 1.0 if (REPLACE or drift) else (ALPHA_CYCLE if cyc else ALPHA)
         if node in static_nodes:      # 플랍 실패(재시도 후 > 0.6% pot 등)로 정적 유지로 정한 끝점: 표를 만들지 않는다
             done_nodes.add(node)
             continue
@@ -586,7 +658,7 @@ def next_tables(k):
                 dd_ = np.array(op_['class_keep_fraction']) * np.array(PRIOR); dd_ = dd_ / dd_.sum()
                 s_['matrix'] = [round(float(x), 6) for x in mix[pos_].ravel()]
                 s_['gross'] = [float(x) for x in mix[pos_] @ dd_]          # 진단용 접힌 벡터(엔진은 matrix 가 있으면 matrix 를 쓴다)
-            tab['provenance'] = {'kind': 'ft60 step %d -> %d matrix mix (alpha %s%s)' % (k, k + 1, a, '' if old is not None else ', old = static matrix'), 'cycling': cyc,
+            tab['provenance'] = {'kind': 'ft60 step %d -> %d matrix mix (alpha %s%s)' % (k, k + 1, a, '' if old is not None else ', old = static matrix'), 'cycling': cyc, 'drift_replace': drift,
                                  'pair_sum_projection': rep_pj, 'legacy_vector_old_replaced_by_static': legacy_old}
             man['tables'].append({'file': 'node%d.json' % node, 'line': tab['line'], 'alpha': a, 'matrix': True})
         else:
@@ -611,6 +683,7 @@ def next_tables(k):
             man['tables'].append({'file': 'node%d.json' % node, 'line': tab.get('line'), 'carried_over': True})
     json.dump(man, open(os.path.join(nd, 'manifest.json'), 'w'), indent=1)
     json.dump(hist, open(hp, 'w'), indent=1)
+    json.dump(hsig, open(hsp, 'w'), indent=1)
     print(json.dumps({'next_step': k + 1, 'tables': len(man['tables'])}))
 
 
