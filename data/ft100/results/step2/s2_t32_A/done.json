@@ -1,0 +1,17 @@
+{
+ "bundle": "s2_t32_A",
+ "step": 2,
+ "term_sha256": "44ac287115106eb3fde38067adc31b766d06608d7cb4615dd99bd0cf61072c96",
+ "panel_sha256": "f284ce826bc7267c2ebf17d8ee8cbf170d6402d097583e4fe439998746428f8a",
+ "matrix": true,
+ "boards": 72,
+ "flop_failures_after_retry": [],
+ "retried": {},
+ "max_pct_pot": 0.2990726428241482,
+ "mean_pct_pot": 0.25056103247211237,
+ "values_sha256": "62e15b194e5a8c0efb7c1368ab32d662656f25cadc390f86f0c301ba34695c8a",
+ "matrix_sums_sha256": "da726928c2db5cac732318d3a4fb7af2e0709d11378c850ef7a6b63b14b0da00",
+ "session": "gha-48725053388-3",
+ "branch": "claude/ft100_board_67",
+ "wall_min_this_run": 150.6
+}
