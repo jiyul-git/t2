@@ -191,6 +191,8 @@ def prepare(k, ck, dump, n=N_TERMS, sd=None):
     hu = hu_terminals(dump)
     tot = sum(w for w, _ in hu)
     pick = hu[:n] if MIN_REACH is None else [x for x in hu if x[0] >= MIN_REACH]
+    if os.environ.get('FT_ONLY_SB') == '1':      # 사용자 12-10: SB 갈래(앞 사람 전부 폴드 뒤 SB 행동)만 — 블라인드 싸움 빠른 반복
+        pick = [x for x in hu if [a for a in x[1].split('|') if not a.endswith(':Fold')][0].startswith('SB:')]
     man = os.path.join(sd, 'tables/manifest.json')
     info = export(ck, [l for _, l in pick], os.path.join(WORK, 'step%d_export.jsonl' % k), man if os.path.exists(man) else None, static_matrix=True)
     import numpy as np
@@ -317,6 +319,7 @@ if __name__ == '__main__':
 #   D = Σ_h w_h |V_A∪B − V_사용| / W, U = Σ w_h se_h / W (w = 클래스 콤보 × 도착 몫), 복제 |V_A − V_B| ≤ 2√(U_A²+U_B²),
 #   개정 8: 상대가 1콤보 미만으로 오는 자리 면제. 0단계는 통과로 치지 않는다(최소 1회 갱신).
 ALPHA, ALPHA_CYCLE = 0.5, 0.25
+BIAS_REPLACE = os.environ.get('FT_BIAS_REPLACE', '1') == '1'
 COMBOS = [6 if len(c) == 2 else 4 if c[2] == 's' else 12 for c in LAB]
 
 
@@ -584,6 +587,14 @@ def next_tables(k):
     hp = os.path.join(D, 'history.json')
     if os.path.exists(hp):
         hist = json.load(open(hp))
+    hsp = os.path.join(D, 'history_signed.json')      # 끝점별 첫 자리 signed(새 값 − 표) 기록 — 치우침 판단용
+    hsig = json.load(open(hsp)) if os.path.exists(hsp) else {}
+    if not hsig and k >= 2:                            # 처음 켤 때: 지난 단계 보고서에서 채운다
+        for kk in range(max(0, k - 3), k):
+            f_ = os.path.join(D, 'step%d/collect/report.json' % kk)
+            if os.path.exists(f_):
+                for t_ in json.load(open(f_))['terminals'].values():
+                    hsig.setdefault(str(t_['node']), []).append(list(t_['seats'].values())[0]['signed'])
     man = {'schema': 't2_hu_continuation_manifest_v1', 'tables': [], 'note': 'ft60 step %d tables from step %d' % (k + 1, k)}
     import numpy as np
     ab_dir = os.path.join(sd, 'collect/tables_AB')
@@ -595,7 +606,12 @@ def next_tables(k):
         h = hist.setdefault(str(node), [])
         h.append(tr['max_D_over_U'])
         cyc = len(h) >= 3 and h[-1] > 1 and (h[-3] - h[-2]) * (h[-2] - h[-1]) < 0
-        a = 1.0 if REPLACE else (ALPHA_CYCLE if cyc else ALPHA)
+        # 사용자 12-10: 새 계산값이 3단계 연속 같은 쪽으로 표를 벗어나고(부호 같음) 지금 D/U > 1 이면 오차가 아니라 표가 늦은 것 → 섞지 않고 새 값으로 교체
+        hs = hsig.setdefault(str(node), [])
+        sg_now = [s_['signed'] for s_ in tr['seats'].values()]
+        hs.append(sg_now[0] if sg_now else 0.0)
+        drift = BIAS_REPLACE and len(hs) >= 3 and (all(x > 0 for x in hs[-3:]) or all(x < 0 for x in hs[-3:])) and (tr['max_D_over_U'] or 0) > 1
+        a = 1.0 if (REPLACE or drift) else (ALPHA_CYCLE if cyc else ALPHA)
         if node in static_nodes:      # 플랍 실패(재시도 후 > 0.6% pot 등)로 정적 유지로 정한 끝점: 표를 만들지 않는다
             done_nodes.add(node)
             continue
@@ -642,7 +658,7 @@ def next_tables(k):
                 dd_ = np.array(op_['class_keep_fraction']) * np.array(PRIOR); dd_ = dd_ / dd_.sum()
                 s_['matrix'] = [round(float(x), 6) for x in mix[pos_].ravel()]
                 s_['gross'] = [float(x) for x in mix[pos_] @ dd_]          # 진단용 접힌 벡터(엔진은 matrix 가 있으면 matrix 를 쓴다)
-            tab['provenance'] = {'kind': 'ft60 step %d -> %d matrix mix (alpha %s%s)' % (k, k + 1, a, '' if old is not None else ', old = static matrix'), 'cycling': cyc,
+            tab['provenance'] = {'kind': 'ft60 step %d -> %d matrix mix (alpha %s%s)' % (k, k + 1, a, '' if old is not None else ', old = static matrix'), 'cycling': cyc, 'drift_replace': drift,
                                  'pair_sum_projection': rep_pj, 'legacy_vector_old_replaced_by_static': legacy_old}
             man['tables'].append({'file': 'node%d.json' % node, 'line': tab['line'], 'alpha': a, 'matrix': True})
         else:
@@ -667,6 +683,7 @@ def next_tables(k):
             man['tables'].append({'file': 'node%d.json' % node, 'line': tab.get('line'), 'carried_over': True})
     json.dump(man, open(os.path.join(nd, 'manifest.json'), 'w'), indent=1)
     json.dump(hist, open(hp, 'w'), indent=1)
+    json.dump(hsig, open(hsp, 'w'), indent=1)
     print(json.dumps({'next_step': k + 1, 'tables': len(man['tables'])}))
 
 
