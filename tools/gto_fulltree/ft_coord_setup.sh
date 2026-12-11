@@ -18,9 +18,13 @@ fi
 mkdir -p $C/data/gto_spot/plan_a
 for f in $C/data/gto_spot/plan_a/cfg_p*_o25.json; do [ -e "$f" ] && break; git -C $R show origin/chatgpt/terminal-census-v2-20260930:data/gto_spot/plan_a/cfg_p60_o25.json > $C/data/gto_spot/plan_a/cfg_p60_o25.json 2>/dev/null || true; done
 git -C $C apply --check $R/tools/gto_fulltree/t2_cont_panel_strategy.patch 2>/dev/null && git -C $C apply $R/tools/gto_fulltree/t2_cont_panel_strategy.patch || true
+git -C $C apply --check $R/tools/gto_fulltree/t2_matrix_batch.patch 2>/dev/null && git -C $C apply $R/tools/gto_fulltree/t2_matrix_batch.patch || true
+grep -q T2_MATRIX_BATCH $C/vendor/gtopen/crates/solver/examples/t2_cont_panel.rs || { echo "matrix batch patch missing"; exit 1; }
 git -C $C apply --check $R/tools/gto_fulltree/t2_matrix_terminal.patch 2>/dev/null && git -C $C apply $R/tools/gto_fulltree/t2_matrix_terminal.patch || true
 grep -q "fn matrix_for" $C/vendor/gtopen/crates/solver/src/preflop/t2cont.rs || { echo "matrix patch missing"; exit 1; }
 X=$C/vendor/gtopen/crates/solver
+# 12-10: 평균 전략 합 초기화 함수(t2_pf_solve 의 T2_RESET_AVG_AT 용). 파일 끝에 덧붙임, 이미 있으면 건너뜀
+grep -q "fn t2_reset_averages" $X/src/preflop/mod.rs || printf '\nimpl PreflopSolver {\n    pub fn t2_reset_averages(&mut self) {\n        unsafe { for s in self.strat_sum.slice_mut().iter_mut() { *s = 0.0; } }\n    }\n}\n' >> $X/src/preflop/mod.rs
 cp $R/tools/gto_fulltree/t2_pf_solve.rs $R/tools/gto_fulltree/t2_ft_export.rs $X/examples/
 grep -q 'name = "t2_pf_solve"' $X/Cargo.toml || printf '\n[[example]]\nname = "t2_pf_solve"\n' >> $X/Cargo.toml
 grep -q 'name = "t2_ft_export"' $X/Cargo.toml || printf '\n[[example]]\nname = "t2_ft_export"\nrequired-features = ["t2-cont"]\n' >> $X/Cargo.toml
