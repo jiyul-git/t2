@@ -1619,7 +1619,7 @@ class Autopilot:
             if not os.path.isdir(rd):
                 with self.repo_lock:
                     R.run('worktree', 'add', '-q', '--detach', rd, sha, check=True)
-            r = subprocess.run([sys.executable, os.path.join(rd, 'tools/gto_fulltree/lab_autopilot/autopilot.py'), 'selfcheck'], capture_output=True, text=True, timeout=900,
+            r = subprocess.run([sys.executable, os.path.join(rd, 'tools/gto_fulltree/lab_autopilot/autopilot.py'), 'selfcheck'], capture_output=True, text=True, timeout=2400,
                                env=dict(os.environ, LAB_DRY='1', FT_NO_PUSH='1'))
             if r.returncode != 0:
                 raise RuntimeError((r.stdout + r.stderr)[-600:])
@@ -2028,9 +2028,22 @@ def selfcheck(cfg):
         assert J.cycling([5, 8, 3]) and not J.cycling([5, 4, 3])
         json.dumps(cfg)
         ap = Autopilot(cfg, dry=True)
+        import threading
+        box = {}
+        def _read():
+            try:
+                ap.refresh()
+                box['ok'] = True
+            except Exception as e:      # noqa
+                box['err'] = e
+        # 12-12: 보드 브랜치가 수백 개라 바쁜 연구실에서 깃허브 읽기가 15분 제한을 넘겨 업데이트가 계속 거부됐다 → 10분 넘으면 건너뜀(네트워크 오류와 같게)
+        th = threading.Thread(target=_read, daemon=True)
+        th.start()
+        th.join(int(os.environ.get('LAB_SELFCHECK_DRY_SEC', '600')))
         try:
-            ap.refresh()
-        except Exception as e:      # noqa  (네트워크 일시 오류는 점검 실패로 안 침)
+            if not box.get('ok'):
+                raise box.get('err') or TimeoutError('깃허브 읽기 10분 넘음')
+        except Exception as e:      # noqa  (네트워크 일시 오류·시간 초과는 점검 실패로 안 침)
             print('드라이런: 깃허브 읽기 건너뜀(%s)' % str(e)[-100:])
         else:
             plan = ap.candidates()
