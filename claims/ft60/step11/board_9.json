@@ -1,0 +1,10 @@
+{
+ "owner": "worker-cloud-s10",
+ "host": "vm",
+ "stack": "60",
+ "step": 11,
+ "unit": "board_9",
+ "t_claim": "2026-12-12T09:00:45Z",
+ "t_heartbeat": "2026-12-12T09:00:45Z",
+ "note": ""
+}
