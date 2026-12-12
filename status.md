@@ -1,13 +1,9 @@
-# 연구실 봇 상태: **ok** — 2026-12-12T14:16:55Z (live)
+# 연구실 봇 상태: **ok** — 2026-12-12T14:16:58Z (live)
 
-- 호스트 DESKTOP-FUUG7O5, 가동 57.0시간, 코드 8763b06cd4, CPU 0/6 코어, 메모리 여유 None GB, 디스크 여유 47.7 GB
+- 호스트 DESKTOP-FUUG7O5, 가동 0.0시간, 코드 43bfd76758, CPU 0/6 코어, 메모리 여유 None GB, 디스크 여유 47.7 GB
 - 감시 60bb: solve 단계 8 표는 있음, 트리 풀이 없음 → busy (마지막 시작: 2026-12-01T10:29:14Z claude/gha_step_60_s8_12011029)
 - 감시 100bb: solve 단계 2 표는 있음, 트리 풀이 없음 → step (마지막 시작: 2026-11-30T05:46:18Z claude/gha_step_100_s2_11300546)
 - 지금 하는 일: 없음 (대기)
-- **30bb** 단계 7: boards — 보드 번호 6/30 끝
-- **40bb** 단계 6: collect — 묶음 전부 끝 → collect
-- **60bb** 단계 11: collect — 묶음 전부 끝 → collect
-- **100bb** 단계 2: boards — 보드 번호 117/118 끝
 
 ## 원격 명령 처리
 - c30 stack: OK 스택 100 설정 {'coord_actions': False, 'supervise': False, 'enabled': False, 'boards': False}
