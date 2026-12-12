@@ -1,0 +1,15 @@
+{
+ "rule": "retry exploitability <=0.6% pot accepted (accepted_above_target), else terminal stays static (lab autopilot)",
+ "boards": {
+  "s11_t00_A/KhKs6c": {
+   "first_pct_pot": 0.5646589834188652,
+   "retry_pct_pot": 0.3261771128750294,
+   "accepted": true
+  },
+  "s11_t00_A/AcKhJd": {
+   "first_pct_pot": 0.9613130797584288,
+   "retry_pct_pot": 0.3827899878996198,
+   "accepted": true
+  }
+ }
+}

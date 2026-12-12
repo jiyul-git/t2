@@ -1,0 +1,455 @@
+{
+ "step": 11,
+ "bundles_done": 14,
+ "bundles_missing": [],
+ "terminals": {
+  "0": {
+   "node": 10,
+   "line": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Limp 1|BB:Check",
+   "matrix": true,
+   "sum_check": {
+    "pot": 3.0,
+    "cells_both_measured": 0.8399215713735514,
+    "max_abs_pair_sum_minus_pot_measured": 1.3045232414299335e-06,
+    "max_abs_pair_sum_minus_pot_all_cells": 17.24814860415051,
+    "static_filled_cells_mean_abs_residual": 1.1860449032444216
+   },
+   "dM_vs_prev_step": {
+    "SB": 0.32172367078817293,
+    "BB": 0.31516997204890046
+   },
+   "reach": 0.02841756036419118,
+   "seats": {
+    "SB": {
+     "D": 0.045404373679755555,
+     "signed": 0.017524852692552263,
+     "U144": 0.10144840242712772,
+     "U_A": 0.14300924655725694,
+     "U_B": 0.14419585523512551,
+     "D_over_U": 0.4475612488069525,
+     "rep_diff": 0.06335689936244458,
+     "rep_bound": 0.40617281675593986,
+     "pass_D_le_U": true,
+     "pass_D_le_U_strict": true,
+     "pass_rep_value": true,
+     "pass_rep_value_strict": true,
+     "opp_arriving_combos": 721.0394938566697,
+     "exempt": false,
+     "used_was_table": true,
+     "matrix_fill_cells": 0.11834319526627224,
+     "matrix_fill_mass": 0.0,
+     "Dm": 0.15305274541516714,
+     "Dm_over_U": 1.5086757578573777
+    },
+    "BB": {
+     "D": 0.090493291489086,
+     "signed": -0.017524699513206152,
+     "U144": 0.10143511273246816,
+     "U_A": 0.14190430814431249,
+     "U_B": 0.14509955238317865,
+     "D_over_U": 0.8921298458824523,
+     "rep_diff": 0.07019154989194021,
+     "rep_bound": 0.40590990513519026,
+     "pass_D_le_U": true,
+     "pass_D_le_U_strict": true,
+     "pass_rep_value": true,
+     "pass_rep_value_strict": true,
+     "opp_arriving_combos": 765.0166920217122,
+     "exempt": false,
+     "used_was_table": true,
+     "matrix_fill_cells": 0.047337278106508895,
+     "matrix_fill_mass": 0.0,
+     "Dm": 0.15305274801484206,
+     "Dm_over_U": 1.508873445219248
+    }
+   },
+   "max_D_over_U": 0.8921298458824523
+  },
+  "1": {
+   "node": 31,
+   "line": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Raise 3|BB:Call 3",
+   "matrix": true,
+   "sum_check": {
+    "pot": 7.0,
+    "cells_both_measured": 0.8394664052379118,
+    "max_abs_pair_sum_minus_pot_measured": 8.622861855656083e-07,
+    "max_abs_pair_sum_minus_pot_all_cells": 23.040152045677655,
+    "static_filled_cells_mean_abs_residual": 1.4679617480089033
+   },
+   "dM_vs_prev_step": {
+    "SB": 0.8043706003533164,
+    "BB": 0.6516508607434328
+   },
+   "reach": 0.023109581639134614,
+   "seats": {
+    "SB": {
+     "D": 0.4428492999301195,
+     "signed": -0.22148780746435037,
+     "U144": 0.19412538199565854,
+     "U_A": 0.27135875239209223,
+     "U_B": 0.2778592276652712,
+     "D_over_U": 2.281253978112061,
+     "rep_diff": 0.1271211182410573,
+     "rep_bound": 0.7767659181466031,
+     "pass_D_le_U": false,
+     "pass_D_le_U_strict": false,
+     "pass_rep_value": true,
+     "pass_rep_value_strict": true,
+     "opp_arriving_combos": 1040.3007941593387,
+     "exempt": false,
+     "used_was_table": true,
+     "matrix_fill_cells": 0.041420118343195256,
+     "matrix_fill_mass": 0.0,
+     "Dm": 0.6761317221635609,
+     "Dm_over_U": 3.482964026716929
+    },
+    "BB": {
+     "D": 0.4104622140781467,
+     "signed": 0.22148700132810611,
+     "U144": 0.23983944583918837,
+     "U_A": 0.33990392684409726,
+     "U_B": 0.33884621318235764,
+     "D_over_U": 1.711404113038855,
+     "rep_diff": 0.15809010235190468,
+     "rep_bound": 0.9598988189847119,
+     "pass_D_le_U": false,
+     "pass_D_le_U_strict": false,
+     "pass_rep_value": true,
+     "pass_rep_value_strict": true,
+     "opp_arriving_combos": 431.1975924246404,
+     "exempt": false,
+     "used_was_table": true,
+     "matrix_fill_cells": 0.12426035502958577,
+     "matrix_fill_mass": 0.0,
+     "Dm": 0.6761317312014872,
+     "Dm_over_U": 2.819101456958967
+    }
+   },
+   "max_D_over_U": 2.281253978112061
+  },
+  "2": {
+   "node": 13,
+   "line": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Limp 1|BB:Raise 3.5|SB:Call 3.5",
+   "matrix": true,
+   "sum_check": {
+    "pot": 8.0,
+    "cells_both_measured": 0.8224852071005917,
+    "max_abs_pair_sum_minus_pot_measured": 1.6801221001117028e-06,
+    "max_abs_pair_sum_minus_pot_all_cells": 25.1253736417057,
+    "static_filled_cells_mean_abs_residual": 1.5318130899476001
+   },
+   "dM_vs_prev_step": {
+    "SB": 0.9975530237045329,
+    "BB": 0.93963304528103
+   },
+   "reach": 0.01269013572804551,
+   "seats": {
+    "SB": {
+     "D": 0.6136210694224676,
+     "signed": -0.36392898701564674,
+     "U144": 0.2440218562175984,
+     "U_A": 0.34170169848090554,
+     "U_B": 0.3460211082265429,
+     "D_over_U": 2.5146152026451736,
+     "rep_diff": 0.14896934279937854,
+     "rep_bound": 0.9726061033801107,
+     "pass_D_le_U": false,
+     "pass_D_le_U_strict": false,
+     "pass_rep_value": true,
+     "pass_rep_value_strict": true,
+     "opp_arriving_combos": 604.960557315897,
+     "exempt": false,
+     "used_was_table": true,
+     "matrix_fill_cells": 0.0,
+     "matrix_fill_mass": 0.0,
+     "Dm": 0.8504045653961796,
+     "Dm_over_U": 3.484952448840728
+    },
+    "BB": {
+     "D": 0.4639378546749647,
+     "signed": 0.36393002876475583,
+     "U144": 0.2128906042575533,
+     "U_A": 0.305841749322974,
+     "U_B": 0.29814861882803423,
+     "D_over_U": 2.179231236122081,
+     "rep_diff": 0.136225735845971,
+     "rep_bound": 0.8542406558763199,
+     "pass_D_le_U": false,
+     "pass_D_le_U_strict": false,
+     "pass_rep_value": true,
+     "pass_rep_value_strict": true,
+     "opp_arriving_combos": 407.1761954657723,
+     "exempt": false,
+     "used_was_table": true,
+     "matrix_fill_cells": 0.1775147928994083,
+     "matrix_fill_mass": 0.0,
+     "Dm": 0.8504045690465409,
+     "Dm_over_U": 3.9945613006844045
+    }
+   },
+   "max_D_over_U": 2.5146152026451736
+  },
+  "3": {
+   "node": 40,
+   "line": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Raise 3|BB:3-bet 12|SB:Call 12",
+   "matrix": true,
+   "sum_check": {
+    "pot": 25.0,
+    "cells_both_measured": 0.41122509716046357,
+    "max_abs_pair_sum_minus_pot_measured": 4.6100848827279606e-06,
+    "max_abs_pair_sum_minus_pot_all_cells": 30.946399228369707,
+    "static_filled_cells_mean_abs_residual": 2.1077036986790922
+   },
+   "dM_vs_prev_step": {
+    "SB": 2.6006605399681475,
+    "BB": 2.9161690749877476
+   },
+   "reach": 0.0008772263450093022,
+   "seats": {
+    "SB": {
+     "D": 0.885549409072176,
+     "signed": -0.4460017020489229,
+     "U144": 0.6670427604165103,
+     "U_A": 0.9565413299091141,
+     "U_B": 0.9373519075210152,
+     "D_over_U": 1.3275751745198872,
+     "rep_diff": 0.28817124039191727,
+     "rep_bound": 2.678506982897437,
+     "pass_D_le_U": false,
+     "pass_D_le_U_strict": false,
+     "pass_rep_value": true,
+     "pass_rep_value_strict": true,
+     "opp_arriving_combos": 170.54628743493384,
+     "exempt": false,
+     "used_was_table": true,
+     "matrix_fill_cells": 0.20118343195266275,
+     "matrix_fill_mass": 0.0,
+     "Dm": 1.6193986899371127,
+     "Dm_over_U": 2.4277284546584967
+    },
+    "BB": {
+     "D": 0.756891430727662,
+     "signed": 0.4460030936262955,
+     "U144": 0.6351622340256721,
+     "U_A": 0.902114224981122,
+     "U_B": 0.8963391902335677,
+     "D_over_U": 1.19165055820537,
+     "rep_diff": 0.33560453782202787,
+     "rep_bound": 2.5434103238462002,
+     "pass_D_le_U": false,
+     "pass_D_le_U_strict": false,
+     "pass_rep_value": true,
+     "pass_rep_value_strict": true,
+     "opp_arriving_combos": 99.84183901322103,
+     "exempt": false,
+     "used_was_table": true,
+     "matrix_fill_cells": 0.485207100591716,
+     "matrix_fill_mass": 0.0,
+     "Dm": 1.6193986721253228,
+     "Dm_over_U": 2.549582744965076
+    }
+   },
+   "max_D_over_U": 1.3275751745198872
+  },
+  "4": {
+   "node": 34,
+   "line": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Raise 3|BB:3-bet 10.5|SB:Call 10.5",
+   "matrix": true,
+   "sum_check": {
+    "pot": 22.0,
+    "cells_both_measured": 0.17023213472917614,
+    "max_abs_pair_sum_minus_pot_measured": 3.8235752981563564e-06,
+    "max_abs_pair_sum_minus_pot_all_cells": 30.408664975889856,
+    "static_filled_cells_mean_abs_residual": 2.4944712453228806
+   },
+   "dM_vs_prev_step": {
+    "SB": 2.9756351073584204,
+    "BB": 2.5601654711024526
+   },
+   "reach": 0.00015864173330552421,
+   "seats": {
+    "SB": {
+     "D": 1.055362974434816,
+     "signed": -0.4628777238907622,
+     "U144": 0.7309552069510514,
+     "U_A": 1.0379551038000099,
+     "U_B": 1.0340415153631393,
+     "D_over_U": 1.4438134709196875,
+     "rep_diff": 0.39265408610565394,
+     "rep_bound": 2.9302509469320106,
+     "pass_D_le_U": false,
+     "pass_D_le_U_strict": false,
+     "pass_rep_value": true,
+     "pass_rep_value_strict": true,
+     "opp_arriving_combos": 14.534411129965385,
+     "exempt": false,
+     "used_was_table": true,
+     "matrix_fill_cells": 0.7988165680473372,
+     "matrix_fill_mass": 0.0,
+     "Dm": 2.3979054651363363,
+     "Dm_over_U": 3.2805094516508624
+    },
+    "BB": {
+     "D": 1.5741945549470493,
+     "signed": 0.46287546490939463,
+     "U144": 0.5622171835802519,
+     "U_A": 0.7996203612681431,
+     "U_B": 0.7967619114904197,
+     "D_over_U": 2.7999758828473196,
+     "rep_diff": 0.3155750071654851,
+     "rep_bound": 2.257629080036367,
+     "pass_D_le_U": false,
+     "pass_D_le_U_strict": false,
+     "pass_rep_value": true,
+     "pass_rep_value_strict": true,
+     "opp_arriving_combos": 211.86693278759074,
+     "exempt": false,
+     "used_was_table": true,
+     "matrix_fill_cells": 0.15384615384615385,
+     "matrix_fill_mass": 0.0,
+     "Dm": 2.3979054999498253,
+     "Dm_over_U": 4.2650875319742765
+    }
+   },
+   "max_D_over_U": 2.7999758828473196
+  },
+  "5": {
+   "node": 16,
+   "line": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Limp 1|BB:Raise 3.5|SB:3-bet 12.2|BB:Call 12.2",
+   "matrix": true,
+   "sum_check": {
+    "pot": 25.5,
+    "cells_both_measured": 0.3652533174608732,
+    "max_abs_pair_sum_minus_pot_measured": 3.2997296663950237e-06,
+    "max_abs_pair_sum_minus_pot_all_cells": 34.66294601323822,
+    "static_filled_cells_mean_abs_residual": 3.5391846421732445
+   },
+   "dM_vs_prev_step": {
+    "SB": 2.6920920947690714,
+    "BB": 2.563048646364761
+   },
+   "reach": 0.00015571963968947556,
+   "seats": {
+    "SB": {
+     "D": 1.2142574504582828,
+     "signed": 0.6880655426482187,
+     "U144": 0.48133207050288657,
+     "U_A": 0.7010976017295254,
+     "U_B": 0.6624557975709469,
+     "D_over_U": 2.522702152777083,
+     "rep_diff": 0.3513642906385523,
+     "rep_bound": 1.9291298876812328,
+     "pass_D_le_U": false,
+     "pass_D_le_U_strict": false,
+     "pass_rep_value": true,
+     "pass_rep_value_strict": true,
+     "opp_arriving_combos": 223.6141218733498,
+     "exempt": false,
+     "used_was_table": true,
+     "matrix_fill_cells": 0.035502958579881616,
+     "matrix_fill_mass": 0.0,
+     "Dm": 2.2661256642175673,
+     "Dm_over_U": 4.70802965996004
+    },
+    "BB": {
+     "D": 1.2574458715875287,
+     "signed": -0.6880627797313399,
+     "U144": 0.8195394004917383,
+     "U_A": 1.1732699532851034,
+     "U_B": 1.1652588202861243,
+     "D_over_U": 1.5343324199337318,
+     "rep_diff": 0.573016730054226,
+     "rep_bound": 3.3071985132654125,
+     "pass_D_le_U": false,
+     "pass_D_le_U_strict": false,
+     "pass_rep_value": true,
+     "pass_rep_value_strict": true,
+     "opp_arriving_combos": 13.517218539582558,
+     "exempt": false,
+     "used_was_table": true,
+     "matrix_fill_cells": 0.6213017751479291,
+     "matrix_fill_mass": 0.0,
+     "Dm": 2.266125621345849,
+     "Dm_over_U": 2.7651210179597627
+    }
+   },
+   "max_D_over_U": 2.522702152777083
+  },
+  "6": {
+   "node": 22,
+   "line": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Limp 1|BB:Raise 3.5|SB:3-bet 14|BB:Call 14",
+   "matrix": true,
+   "sum_check": {
+    "pot": 29.0,
+    "cells_both_measured": 0.5615349602604951,
+    "max_abs_pair_sum_minus_pot_measured": 9.30163130163919e-06,
+    "max_abs_pair_sum_minus_pot_all_cells": 34.37776007634899,
+    "static_filled_cells_mean_abs_residual": 3.354882562498693
+   },
+   "dM_vs_prev_step": {
+    "SB": 2.492235540454021,
+    "BB": 2.298144602371546
+   },
+   "reach": 0.00011475205753966761,
+   "seats": {
+    "SB": {
+     "D": 1.3098556816982287,
+     "signed": 1.0867974219935557,
+     "U144": 0.6532757699605827,
+     "U_A": 0.9460440265463719,
+     "U_B": 0.9043580911553001,
+     "D_over_U": 2.005057805491948,
+     "rep_diff": 0.404671606656253,
+     "rep_bound": 2.617527732194737,
+     "pass_D_le_U": false,
+     "pass_D_le_U_strict": false,
+     "pass_rep_value": true,
+     "pass_rep_value_strict": true,
+     "opp_arriving_combos": 163.09340420295297,
+     "exempt": false,
+     "used_was_table": true,
+     "matrix_fill_cells": 0.041420118343195256,
+     "matrix_fill_mass": 0.0,
+     "Dm": 2.337246892429218,
+     "Dm_over_U": 3.5777339370328134
+    },
+    "BB": {
+     "D": 1.428884151648263,
+     "signed": -1.0867948313917346,
+     "U144": 0.9325915443013084,
+     "U_A": 1.3504073094316102,
+     "U_B": 1.3112798541189692,
+     "D_over_U": 1.532165030210277,
+     "rep_diff": 0.5437105458654738,
+     "rep_bound": 3.764600779463653,
+     "pass_D_le_U": false,
+     "pass_D_le_U_strict": false,
+     "pass_rep_value": true,
+     "pass_rep_value_strict": true,
+     "opp_arriving_combos": 13.657375621613253,
+     "exempt": false,
+     "used_was_table": true,
+     "matrix_fill_cells": 0.41420118343195267,
+     "matrix_fill_mass": 0.0,
+     "Dm": 2.337246908164175,
+     "Dm_over_U": 2.506184966447691
+    }
+   },
+   "max_D_over_U": 2.005057805491948
+  }
+ },
+ "flop_failures_after_retry": [
+  [
+   "s11_t00_A",
+   [
+    "KhKs6c",
+    "AcKhJd"
+   ]
+  ]
+ ],
+ "frozen": [],
+ "complete": true,
+ "pass_D_le_U144": false,
+ "pass_rep_values": true,
+ "decision": "flop failure after CFR+ retry -> stop rule 7\uc7a5 (report)"
+}
