@@ -1,0 +1,62 @@
+{
+ "s2_w00_A": {
+  "node": 86,
+  "alpha": 1.0,
+  "cycling": false,
+  "weighted_value_first_seat": 2.3829
+ },
+ "s2_w01_A": {
+  "node": 293,
+  "alpha": 1.0,
+  "cycling": false,
+  "weighted_value_first_seat": 2.1236
+ },
+ "s2_w02_A": {
+  "node": 1407,
+  "alpha": 1.0,
+  "cycling": false,
+  "weighted_value_first_seat": 2.1061
+ },
+ "s2_w03_A": {
+  "node": 6839,
+  "alpha": 1.0,
+  "cycling": false,
+  "weighted_value_first_seat": 2.0184
+ },
+ "s2_w04_A": {
+  "node": 31731,
+  "alpha": 1.0,
+  "cycling": false,
+  "weighted_value_first_seat": 1.9466
+ },
+ "s2_w05_A": {
+  "node": 141263,
+  "alpha": 1.0,
+  "cycling": false,
+  "weighted_value_first_seat": 1.9204
+ },
+ "s2_w06_A": {
+  "node": 610227,
+  "alpha": 1.0,
+  "cycling": false,
+  "weighted_value_first_seat": 1.946
+ },
+ "s2_w07_A": {
+  "node": 31913,
+  "alpha": 1.0,
+  "cycling": false,
+  "weighted_value_first_seat": 1.6249
+ },
+ "s2_w08_A": {
+  "node": 7021,
+  "alpha": 1.0,
+  "cycling": false,
+  "weighted_value_first_seat": 1.7152
+ },
+ "s2_w09_A": {
+  "node": 141445,
+  "alpha": 1.0,
+  "cycling": false,
+  "weighted_value_first_seat": 1.6122
+ }
+}
