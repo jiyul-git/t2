@@ -28,7 +28,10 @@ jobs:
           if [ -n "$id" ]; then
             sudo mkdir -p /home/user && sudo chown "$USER" /home/user; mkdir -p $W
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > /tmp/p.zip && unzip -oq /tmp/p.zip -d $W && rm /tmp/p.zip
-            cp $W/ck_ok.gtop $W/ck.gtop; cat $W/ok_n > $W/next_n; echo "RESTORED solve_s$K1 at $(cat $W/ok_n)"
+            git fetch -q origin "$BR" && cur=$(git show FETCH_HEAD:data/ft$ST/step$K1/tables/manifest.json 2>/dev/null | sha256sum | cut -c1-16)
+            if [ -s $W/tables_sha ] && [ "$(cat $W/tables_sha)" = "$cur" ]; then
+              cp $W/ck_ok.gtop $W/ck.gtop; cat $W/ok_n > $W/next_n; echo "RESTORED solve_s$K1 at $(cat $W/ok_n) tables $cur"
+            else echo "SKIP_RESTORE tables changed ($(cat $W/tables_sha 2>/dev/null || echo none) -> $cur)"; rm -rf $W; fi
           else echo "no partial solve"; fi
       - name: step
         id: s
@@ -54,7 +57,7 @@ jobs:
           read ST K BR EXTRA < /tmp/gha_step.txt; K1=$((K+1)); W=/home/user/gto_ckpt/ft${ST}c/solve_s$K1; O=/tmp/partial
           echo "PST=$ST" >> $GITHUB_ENV; echo "PK1=$K1" >> $GITHUB_ENV; echo "PTAG=$(echo $BR | tr / _)" >> $GITHUB_ENV; rm -rf $O; mkdir -p $O
           if [ -s $W/ok_n ] && [ -s $W/ck_ok.gtop ]; then
-            n=$(cat $W/ok_n); cp $W/ck_ok.gtop $W/ok_n $O/; [ -s $W/final_n ] && cp $W/final_n $O/; [ -s $W/dump.jsonl ] && cp $W/dump.jsonl $O/
+            n=$(cat $W/ok_n); cp $W/ck_ok.gtop $W/ok_n $O/; sha256sum < data/ft$ST/step$K1/tables/manifest.json | cut -c1-16 > $O/tables_sha; [ -s $W/final_n ] && cp $W/final_n $O/; [ -s $W/dump.jsonl ] && cp $W/dump.jsonl $O/
             for f in $W/solve_*.json $W/exact_*.json; do [ -f "$f" ] || continue; m=$(basename $f .json); m=${m#*_}; [ "$m" -le "$n" ] && cp $f $O/; done
             echo "SAVE_PARTIAL $n"; ls $O | head
           fi
@@ -107,7 +110,10 @@ jobs:
           if [ -n "$id" ]; then
             sudo mkdir -p /home/user && sudo chown "$USER" /home/user; mkdir -p $W
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > /tmp/p.zip && unzip -oq /tmp/p.zip -d $W && rm /tmp/p.zip
-            cp $W/ck_ok.gtop $W/ck.gtop; cat $W/ok_n > $W/next_n; echo "RESTORED solve_s$K1 at $(cat $W/ok_n)"
+            git fetch -q origin "$BR" && cur=$(git show FETCH_HEAD:data/ft$ST/step$K1/tables/manifest.json 2>/dev/null | sha256sum | cut -c1-16)
+            if [ -s $W/tables_sha ] && [ "$(cat $W/tables_sha)" = "$cur" ]; then
+              cp $W/ck_ok.gtop $W/ck.gtop; cat $W/ok_n > $W/next_n; echo "RESTORED solve_s$K1 at $(cat $W/ok_n) tables $cur"
+            else echo "SKIP_RESTORE tables changed ($(cat $W/tables_sha 2>/dev/null || echo none) -> $cur)"; rm -rf $W; fi
           else echo "no partial solve"; fi
       - name: step
         id: s
@@ -133,7 +139,7 @@ jobs:
           read ST K BR EXTRA < /tmp/gha_step.txt; K1=$((K+1)); W=/home/user/gto_ckpt/ft${ST}c/solve_s$K1; O=/tmp/partial
           echo "PST=$ST" >> $GITHUB_ENV; echo "PK1=$K1" >> $GITHUB_ENV; echo "PTAG=$(echo $BR | tr / _)" >> $GITHUB_ENV; rm -rf $O; mkdir -p $O
           if [ -s $W/ok_n ] && [ -s $W/ck_ok.gtop ]; then
-            n=$(cat $W/ok_n); cp $W/ck_ok.gtop $W/ok_n $O/; [ -s $W/final_n ] && cp $W/final_n $O/; [ -s $W/dump.jsonl ] && cp $W/dump.jsonl $O/
+            n=$(cat $W/ok_n); cp $W/ck_ok.gtop $W/ok_n $O/; sha256sum < data/ft$ST/step$K1/tables/manifest.json | cut -c1-16 > $O/tables_sha; [ -s $W/final_n ] && cp $W/final_n $O/; [ -s $W/dump.jsonl ] && cp $W/dump.jsonl $O/
             for f in $W/solve_*.json $W/exact_*.json; do [ -f "$f" ] || continue; m=$(basename $f .json); m=${m#*_}; [ "$m" -le "$n" ] && cp $f $O/; done
             echo "SAVE_PARTIAL $n"; ls $O | head
           fi
@@ -186,7 +192,10 @@ jobs:
           if [ -n "$id" ]; then
             sudo mkdir -p /home/user && sudo chown "$USER" /home/user; mkdir -p $W
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > /tmp/p.zip && unzip -oq /tmp/p.zip -d $W && rm /tmp/p.zip
-            cp $W/ck_ok.gtop $W/ck.gtop; cat $W/ok_n > $W/next_n; echo "RESTORED solve_s$K1 at $(cat $W/ok_n)"
+            git fetch -q origin "$BR" && cur=$(git show FETCH_HEAD:data/ft$ST/step$K1/tables/manifest.json 2>/dev/null | sha256sum | cut -c1-16)
+            if [ -s $W/tables_sha ] && [ "$(cat $W/tables_sha)" = "$cur" ]; then
+              cp $W/ck_ok.gtop $W/ck.gtop; cat $W/ok_n > $W/next_n; echo "RESTORED solve_s$K1 at $(cat $W/ok_n) tables $cur"
+            else echo "SKIP_RESTORE tables changed ($(cat $W/tables_sha 2>/dev/null || echo none) -> $cur)"; rm -rf $W; fi
           else echo "no partial solve"; fi
       - name: step
         id: s
@@ -212,7 +221,7 @@ jobs:
           read ST K BR EXTRA < /tmp/gha_step.txt; K1=$((K+1)); W=/home/user/gto_ckpt/ft${ST}c/solve_s$K1; O=/tmp/partial
           echo "PST=$ST" >> $GITHUB_ENV; echo "PK1=$K1" >> $GITHUB_ENV; echo "PTAG=$(echo $BR | tr / _)" >> $GITHUB_ENV; rm -rf $O; mkdir -p $O
           if [ -s $W/ok_n ] && [ -s $W/ck_ok.gtop ]; then
-            n=$(cat $W/ok_n); cp $W/ck_ok.gtop $W/ok_n $O/; [ -s $W/final_n ] && cp $W/final_n $O/; [ -s $W/dump.jsonl ] && cp $W/dump.jsonl $O/
+            n=$(cat $W/ok_n); cp $W/ck_ok.gtop $W/ok_n $O/; sha256sum < data/ft$ST/step$K1/tables/manifest.json | cut -c1-16 > $O/tables_sha; [ -s $W/final_n ] && cp $W/final_n $O/; [ -s $W/dump.jsonl ] && cp $W/dump.jsonl $O/
             for f in $W/solve_*.json $W/exact_*.json; do [ -f "$f" ] || continue; m=$(basename $f .json); m=${m#*_}; [ "$m" -le "$n" ] && cp $f $O/; done
             echo "SAVE_PARTIAL $n"; ls $O | head
           fi
@@ -265,7 +274,10 @@ jobs:
           if [ -n "$id" ]; then
             sudo mkdir -p /home/user && sudo chown "$USER" /home/user; mkdir -p $W
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > /tmp/p.zip && unzip -oq /tmp/p.zip -d $W && rm /tmp/p.zip
-            cp $W/ck_ok.gtop $W/ck.gtop; cat $W/ok_n > $W/next_n; echo "RESTORED solve_s$K1 at $(cat $W/ok_n)"
+            git fetch -q origin "$BR" && cur=$(git show FETCH_HEAD:data/ft$ST/step$K1/tables/manifest.json 2>/dev/null | sha256sum | cut -c1-16)
+            if [ -s $W/tables_sha ] && [ "$(cat $W/tables_sha)" = "$cur" ]; then
+              cp $W/ck_ok.gtop $W/ck.gtop; cat $W/ok_n > $W/next_n; echo "RESTORED solve_s$K1 at $(cat $W/ok_n) tables $cur"
+            else echo "SKIP_RESTORE tables changed ($(cat $W/tables_sha 2>/dev/null || echo none) -> $cur)"; rm -rf $W; fi
           else echo "no partial solve"; fi
       - name: step
         id: s
@@ -291,7 +303,7 @@ jobs:
           read ST K BR EXTRA < /tmp/gha_step.txt; K1=$((K+1)); W=/home/user/gto_ckpt/ft${ST}c/solve_s$K1; O=/tmp/partial
           echo "PST=$ST" >> $GITHUB_ENV; echo "PK1=$K1" >> $GITHUB_ENV; echo "PTAG=$(echo $BR | tr / _)" >> $GITHUB_ENV; rm -rf $O; mkdir -p $O
           if [ -s $W/ok_n ] && [ -s $W/ck_ok.gtop ]; then
-            n=$(cat $W/ok_n); cp $W/ck_ok.gtop $W/ok_n $O/; [ -s $W/final_n ] && cp $W/final_n $O/; [ -s $W/dump.jsonl ] && cp $W/dump.jsonl $O/
+            n=$(cat $W/ok_n); cp $W/ck_ok.gtop $W/ok_n $O/; sha256sum < data/ft$ST/step$K1/tables/manifest.json | cut -c1-16 > $O/tables_sha; [ -s $W/final_n ] && cp $W/final_n $O/; [ -s $W/dump.jsonl ] && cp $W/dump.jsonl $O/
             for f in $W/solve_*.json $W/exact_*.json; do [ -f "$f" ] || continue; m=$(basename $f .json); m=${m#*_}; [ "$m" -le "$n" ] && cp $f $O/; done
             echo "SAVE_PARTIAL $n"; ls $O | head
           fi
@@ -325,8 +337,7 @@ jobs:
         run: tail -30 /home/user/gto_ckpt/ft*c/solve*.log 2>/dev/null || true; tail -5 /home/user/gto_ckpt/ft*c/prep*.log 2>/dev/null || true
   board:
     needs: [step1, step2, step3, step4]
-    # 12-01: 보드는 대기열 작업기(ft-pull, claude/gha_pull_main)가 뽑아 간다 → 여기서는 보드를 돌리지 않는다
-    if: ${{ false }}
+    if: ${{ !cancelled() && (needs.step1.outputs.done == '1' || needs.step2.outputs.done == '1' || needs.step3.outputs.done == '1' || needs.step4.outputs.done == '1') }}
     runs-on: ubuntu-latest
     timeout-minutes: 350
     strategy:
