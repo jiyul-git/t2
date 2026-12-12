@@ -1,0 +1,55 @@
+{
+ "rule": "retry exploitability <=0.6% pot accepted (accepted_above_target), else terminal stays static (ft_judge = lab autopilot rule)",
+ "boards": {
+  "s2_t00_A/AcKhJd": {
+   "first_pct_pot": 0.7187851749936358,
+   "retry_pct_pot": 0.45403695287193024,
+   "accepted": true
+  },
+  "s2_t00_A/KsJcTc": {
+   "first_pct_pot": 0.30916550704490015,
+   "retry_pct_pot": 0.3360955233843407,
+   "accepted": true
+  },
+  "s2_t05_A/4s3c3d": {
+   "first_pct_pot": 0.34450680068085837,
+   "retry_pct_pot": 0.5524490362279106,
+   "accepted": true
+  },
+  "s2_t06_A/AcKhJd": {
+   "first_pct_pot": 0.3459077698151791,
+   "retry_pct_pot": 0.3843139639011352,
+   "accepted": true
+  },
+  "s2_t07_A/AcKhJd": {
+   "first_pct_pot": 0.9114744630030573,
+   "retry_pct_pot": 0.5473222373796072,
+   "accepted": true
+  },
+  "s2_t08_A/AcKhJd": {
+   "first_pct_pot": 1.0298363793379184,
+   "retry_pct_pot": 0.3271608749038569,
+   "accepted": true
+  },
+  "s2_t26_A/4s3c3d": {
+   "first_pct_pot": 0.6708880940718024,
+   "retry_pct_pot": 0.3773535260428594,
+   "accepted": true
+  },
+  "s2_t26_B/AhTcTh": {
+   "first_pct_pot": 3.7572539350310588,
+   "retry_pct_pot": 10.167090776490442,
+   "accepted": false
+  },
+  "s2_t26_B/AhTdTh": {
+   "first_pct_pot": 3.7237530620698505,
+   "retry_pct_pot": 10.18791011299636,
+   "accepted": false
+  },
+  "s2_t46_A/AcKhJd": {
+   "first_pct_pot": 0.48450742476064634,
+   "retry_pct_pot": 0.3741311841622804,
+   "accepted": true
+  }
+ }
+}
