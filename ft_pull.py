@@ -106,7 +106,8 @@ def candidates(q, stacks, me):
             done = set(ls(br, 'data/ft%s/results/step%d' % (S, k)))
             if all('data/ft%s/results/step%d/%s/done.json' % (S, k, b) in done for b in bundles):
                 continue
-            rows.append((first.index(name) if name in first else len(first), S, k, n, bundles))
+            # 12-12: 내가 잡고 있던 보드를 맨 앞에(같은 이름으로 다시 띄운 작업기가 하던 보드를 이어서 한다 — 다른 보드를 뽑으면 돌던 계산을 끊는다)
+            rows.append((-1 if owner == me else (first.index(name) if name in first else len(first)), S, k, n, bundles))
         out += rows
     out.sort(key=lambda r: r[0])                       # 'first' 가 앞, 나머지는 스택 순서·보드 번호 그대로(정렬 안정)
     return [r[1:] for r in out]
