@@ -1,1 +1,1 @@
-60 9 claude/ft60_3way_s5 FT_JUDGE_ONLY=1
+100 2 claude/ft100_coord FT_JUDGE_ONLY=1
