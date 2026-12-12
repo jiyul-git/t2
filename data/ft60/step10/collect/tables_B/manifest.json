@@ -1,0 +1,33 @@
+{
+ "schema": "t2_hu_continuation_manifest_v1",
+ "tables": [
+  {
+   "file": "node10.json",
+   "line": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Limp 1|BB:Check"
+  },
+  {
+   "file": "node13.json",
+   "line": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Limp 1|BB:Raise 3.5|SB:Call 3.5"
+  },
+  {
+   "file": "node16.json",
+   "line": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Limp 1|BB:Raise 3.5|SB:3-bet 12.2|BB:Call 12.2"
+  },
+  {
+   "file": "node22.json",
+   "line": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Limp 1|BB:Raise 3.5|SB:3-bet 14|BB:Call 14"
+  },
+  {
+   "file": "node31.json",
+   "line": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Raise 3|BB:Call 3"
+  },
+  {
+   "file": "node34.json",
+   "line": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Raise 3|BB:3-bet 10.5|SB:Call 10.5"
+  },
+  {
+   "file": "node40.json",
+   "line": "UTG:Fold|UTG+1:Fold|UTG+2:Fold|LJ:Fold|HJ:Fold|CO:Fold|BTN:Fold|SB:Raise 3|BB:3-bet 12|SB:Call 12"
+  }
+ ]
+}
